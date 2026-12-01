@@ -39,27 +39,11 @@ def pure_function(relative, name, namespace):
 
 
 caps = literal('utils/dice/dice_presets.py', 'MAX_SPEED_PHASE')
-ns = {'MAX_SPEED_PHASE': caps, 'is_wet_lane': lambda *_: False}
-import math
-ns['math'] = math
-ns['get_phase_from_turn'] = pure_function('utils/race/race_dice.py', 'get_phase_from_turn', ns)
-ns['ACCELERATION_BASE'] = literal('utils/game/progression.py', 'ACCELERATION_BASE')
-ns['acceleration_power_factor'] = pure_function('utils/game/progression.py', 'acceleration_power_factor', ns)
-accelerate = pure_function('utils/game/progression.py', 'incrase_speed_by_acceleration', ns)
-scales = {}
-for style in caps:
-    scales[style] = []
-    for phase in range(1, 5):
-        player = {'style': style, 'current_max_speed': 0, 'race_profile': {'power': 10, 'speed': 0}}
-        accelerate({'turn': phase, 'max_turn': 4}, player, 1)
-        scales[style].append(round((player['current_max_speed'] - 0.3) / 15, 2))
+scales = {style: list(values) for style, values in literal('utils/game/progression.py', 'ACCELERATION_SCALE').items()}
 
-max_core_stat = assignment('utils/storage/database.py', 'MAX_CORE_STAT')
-if not isinstance(max_core_stat, ast.IfExp):
-    raise ValueError('MAX_CORE_STAT must retain its main/test conditional')
 max_core_stats = {
-    'main': ast.literal_eval(max_core_stat.body),
-    'test': ast.literal_eval(max_core_stat.orelse),
+    'main': literal('utils/game_config.py', 'MAIN_MAX_CORE_STAT'),
+    'test': literal('utils/game_config.py', 'TEST_MAX_CORE_STAT'),
 }
 
 
@@ -92,6 +76,7 @@ data = {
     'packLaneTolerance': literal('utils/race/rank_display.py', 'GOLD_LANE_TOLERANCE'),
     'blockStep': literal('utils/race/race_lane.py', 'LANE_BLOCK_PENALTY_STEP'),
     'blockCap': literal('utils/race/race_lane.py', 'LANE_BLOCK_PENALTY_CAP'),
+    'blockPowerFloor': literal('utils/race/race_lane.py', 'LANE_BLOCK_POWER_FLOOR'),
     'draftFactor': literal('utils/race/stamina_rules.py', 'DRAFTING_STAMINA_FACTOR'),
     'sunnyCost': literal('utils/race/stamina_rules.py', 'SUNNY_STAMINA_COST'),
     'raceExamples': [race_example(module, key) for module, key in [('nakayama', 'SprintersStakes'), ('tokyo', 'YasudaKinen'), ('hanshin', 'TakarazukaKinen'), ('kyoto', 'TennoShoSpring')]],
