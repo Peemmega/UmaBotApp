@@ -1,7 +1,8 @@
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { playSound } from "../utils/soundManager";
 import { BOT_API_BASE } from "../api/playerApi";
+import Toast from "./Toast";
 
 import plusIcon from "../assets/icons/add.webp";
 import minusIcon from "../assets/icons/reduce.webp";
@@ -18,6 +19,8 @@ const ZONE_FIELDS = [
   ["reduce_block_penalty", "ลดโทษ Blocked (10% ต่อระดับ สำหรับ Run ถัดไป)"],
 ];
 
+const MAX_PER_FIELD = 3;
+
 const normalizeBuild = (build = {}) => ({
   flat: build.flat ?? 0,
   add_dkh: build.add_dkh ?? 0,
@@ -28,12 +31,26 @@ const normalizeBuild = (build = {}) => ({
   reduce_block_penalty: build.reduce_block_penalty ?? 0,
 });
 
+const friendlyZoneError = (err) => {
+  const detail = String(err?.message || err);
+  const limit = detail.match(/at most (\d+) times: (.+)$/);
+  if (limit) {
+    const names = limit[2]
+      .split(",")
+      .map((key) => ZONE_FIELDS.find(([field]) => field === key.trim())?.[1] || key.trim());
+    return `เลือกได้ไม่เกิน ${limit[1]} ครั้งต่อรายการ: ${names.join(", ")}`;
+  }
+  return detail;
+};
+
 export default function ZoneEditModal({ userId, player, zone, onClose, onSaved }) {
   const [closing, setClosing] = useState(false);
   const [zoneName, setZoneName] = useState(zone?.name || "ชื่อ Zone");
   const [imageUrl, setImageUrl] = useState(zone?.image_url || "");
   const [editingName, setEditingName] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [toast, setToast] = useState(null);
+  const closeToast = useCallback(() => setToast(null), []);
 
   const originalBuild = useMemo(() => normalizeBuild(zone?.build), [zone]);
   const [draft, setDraft] = useState(originalBuild);
@@ -84,6 +101,7 @@ export default function ZoneEditModal({ userId, player, zone, onClose, onSaved }
 
     setDraft((prev) => {
       if (amount > 0 && remaining < cost) return prev;
+      if (amount > 0 && (prev[key] ?? 0) >= MAX_PER_FIELD) return prev;
 
       return {
         ...prev,
@@ -105,7 +123,10 @@ export default function ZoneEditModal({ userId, player, zone, onClose, onSaved }
       const cleanImageUrl = imageUrl.trim();
 
       if (cleanImageUrl && !/^https?:\/\//i.test(cleanImageUrl)) {
-        alert("กรุณาใส่ URL รูปที่ขึ้นต้นด้วย http:// หรือ https://");
+        setToast({
+          message: "กรุณาใส่ URL รูปที่ขึ้นต้นด้วย http:// หรือ https://",
+          type: "error",
+        });
         return;
       }
 
@@ -142,13 +163,14 @@ export default function ZoneEditModal({ userId, player, zone, onClose, onSaved }
       );
     } catch (err) {
       console.error(err);
-      alert(String(err));
+      setToast({ message: friendlyZoneError(err), type: "error" });
     } finally {
       setSaving(false);
     }
   };
 
   return createPortal(
+    <>
     <div className={`zone-edit-backdrop ${closing ? "closing" : ""}`} onClick={closeModal}>
       <div className={`zone-edit-modal ${closing ? "closing" : ""}`} onClick={(e) => e.stopPropagation()}>
         <div className="title-banner">
@@ -220,7 +242,7 @@ export default function ZoneEditModal({ userId, player, zone, onClose, onSaved }
                 <button
                   className="zone-adjust-btn plus"
                   onClick={() => changeValue(key, 1)}
-                  disabled={remaining < 1 || saving}
+                  disabled={remaining < 1 || (draft[key] ?? 0) >= MAX_PER_FIELD || saving}
                 >
                   <img src={plusIcon} />
                 </button>
@@ -243,7 +265,9 @@ export default function ZoneEditModal({ userId, player, zone, onClose, onSaved }
           </div>
         </div>
       </div>
-    </div>,
+    </div>
+    {toast && <Toast message={toast.message} type={toast.type} onClose={closeToast} />}
+    </>,
     document.body
   );
 }

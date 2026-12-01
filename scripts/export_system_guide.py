@@ -70,6 +70,7 @@ data = {
     'maxCoreStats': max_core_stats,
     'laneCosts': literal('utils/race/race_lane.py', 'LANE_STAMINA_BASE_COSTS'),
     'zoneValue': literal('utils/zone/zone_preset.py', 'ZONE_VALUE'),
+    'zoneMaxPerField': literal('utils/zone/zone_preset.py', 'ZONE_MAX_PER_FIELD'),
     'zonePointCost': literal('utils/zone/zone_preset.py', 'ZONE_POINT_COST'),
     'zonePoints': literal('utils/zone/zone_preset.py', 'DEFAULT_ZONE')['points'],
     'packRange': literal('utils/race/rank_display.py', 'BASE_GOLD_RANGE'),

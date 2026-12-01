@@ -217,6 +217,7 @@
     "race_speed": 2,
     "reduce_block_penalty": 10
   },
+  "zoneMaxPerField": 3,
   "zonePointCost": {
     "flat": 1,
     "add_dkh": 1,
