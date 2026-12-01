@@ -13,12 +13,16 @@ export default function useRaceSocket({ roomId, userId, onRoomState }) {
     let socket;
     let reconnectTimer;
     let stopped = false;
+    let retryCount = 0;
 
     const connect = () => {
       setStatus("connecting");
       socket = new WebSocket(getRaceSocketUrl(roomId, userId));
 
-      socket.onopen = () => setStatus("open");
+      socket.onopen = () => {
+        retryCount = 0;
+        setStatus("open");
+      };
       socket.onmessage = (event) => {
         try {
           const message = JSON.parse(event.data);
@@ -33,7 +37,10 @@ export default function useRaceSocket({ roomId, userId, onRoomState }) {
       socket.onclose = () => {
         if (stopped) return;
         setStatus("reconnecting");
-        reconnectTimer = window.setTimeout(connect, 1800);
+        // Exponential backoff (1.8s -> 15s cap) so a dead server is not hammered.
+        const delay = Math.min(1800 * 2 ** retryCount, 15000);
+        retryCount += 1;
+        reconnectTimer = window.setTimeout(connect, delay);
       };
     };
 

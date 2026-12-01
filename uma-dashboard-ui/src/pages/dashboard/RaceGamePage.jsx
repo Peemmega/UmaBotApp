@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import useVisiblePolling from "../../hooks/useVisiblePolling";
 import { AnimatePresence, motion } from "framer-motion";
 import { Reveal } from "../../components/ui";
 import {
@@ -34,7 +35,6 @@ import {
   rerollRaceTurn,
   runRaceTurn,
   startRaceRoom,
-  submitRaceTiming,
   useRaceBlock,
   useRaceRush,
   useRaceSkill,
@@ -53,7 +53,6 @@ import skillIcon from "../../assets/skill_icon/Velocity.webp";
 import { getRaceImage } from "../../utils/raceSchedule.js";
 import { describeRaceEffect, getRaceEffectDescriptor } from "../../utils/raceEffects";
 import { getSkillIcon } from "../../utils/getSkillIcon";
-import TimingRaceGauge from "../../components/TimingRaceGauge";
 import RaceDicePreviewImage from "../../components/RaceDicePreviewImage";
 import RacePositionTrack from "../../components/RacePositionTrack";
 import { resolveRaceAvatar } from "../../utils/avatar";
@@ -328,8 +327,12 @@ function roomRaceImageSource(race) {
   };
 }
 
-function hasHumanPlayers(roomData) {
-  return (roomData?.players || []).some((player) => !player.is_mob);
+// The room list summary already carries human_count / is_joined, so the lobby
+// no longer fetches every room's full detail just to filter it.
+function filterLobbyRooms(rooms, hiddenIds) {
+  return (rooms || []).filter(
+    (item) => !hiddenIds.has(item.room_id) && (item.human_count ?? 1) > 0
+  );
 }
 
 function hasOnlyBotsAfterLeave(roomData, userId) {
@@ -338,20 +341,6 @@ function hasOnlyBotsAfterLeave(roomData, userId) {
   );
 
   return remainingPlayers.length > 0 && remainingPlayers.every((player) => player.is_mob);
-}
-
-function isUserInRoom(roomData, userId) {
-  return (roomData?.players || []).some((player) => String(player.id) === String(userId));
-}
-
-function mergeRoomSummary(item, detail, userId) {
-  return {
-    ...item,
-    phase: detail?.phase || item.phase,
-    turn: detail?.turn ?? item.turn,
-    player_count: detail?.players?.length ?? item.player_count,
-    is_joined: isUserInRoom(detail, userId),
-  };
 }
 
 function getAptitudeRows(roomData, player) {
@@ -448,11 +437,9 @@ function getRaceStageBackground(roomData, fallback) {
     return { key: "waiting-main", src: RACE_STAGE_BG_BY_PATH_TYPE.main };
   }
 
-  const turn = roomData.race_mode === "web_timing"
-    ? Number(roomData.leader_distance) || 0
-    : Number(roomData.turn) || 0;
+  const turn = Number(roomData.turn) || 0;
   const maxTurn = Number(roomData.max_turn) || 0;
-  const isFinalTurn = roomData.race_mode !== "web_timing" && maxTurn > 0 && turn >= maxTurn;
+  const isFinalTurn = maxTurn > 0 && turn >= maxTurn;
   const pathType = Number(roomData.current_path?.type) || 1;
   const bgKey = roomData.phase === "ended" || isFinalTurn ? "end" : pathType;
 
@@ -544,7 +531,6 @@ function getFinalRaceScores(roomData) {
     : roomData?.result?.rankings?.length
       ? roomData.result.rankings
       : players;
-  const isWebTiming = roomData?.race_mode === "web_timing";
 
   return rankings
     .map((entry, index) => {
@@ -558,11 +544,7 @@ function getFinalRaceScores(roomData) {
       return {
         ...racer,
         rank: Number(entry.rank) || index + 1,
-        finalScore: Number(
-          isWebTiming
-            ? racer.distance
-            : racer.score ?? racer.total_score
-        ) || 0,
+        finalScore: Number(racer.score ?? racer.total_score) || 0,
       };
     })
     .sort((left, right) => left.rank - right.rank || right.finalScore - left.finalScore);
@@ -590,7 +572,6 @@ export default function RaceGamePage({
   const [rooms, setRooms] = useState([]);
   const [stages, setStages] = useState([]);
   const [selectedStage, setSelectedStage] = useState("Debut");
-  const [gameplayMode, setGameplayMode] = useState("manual");
   const [style, setStyle] = useState(getSavedRaceStyle);
   const [room, setRoom] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -653,8 +634,7 @@ export default function RaceGamePage({
     () => roomPlayers.find((player) => String(player.id) === String(userId)),
     [roomPlayers, userId]
   );
-  const isWebTiming = room?.race_mode === "web_timing";
-  const laneSystemEnabled = Boolean(room?.lane_system_enabled) && !isWebTiming;
+  const laneSystemEnabled = Boolean(room?.lane_system_enabled);
 
   const canRun =
     room?.phase === "running" &&
@@ -686,7 +666,6 @@ export default function RaceGamePage({
     (log) => Number(log.turn) === Number(room?.turn) && Boolean(log.payload?.roll_summary)
   );
   const showSunnyDiceOverlay =
-    !isWebTiming &&
     room?.weather?.condition === "sunny" &&
     hasCurrentTurnDiceResult;
 
@@ -777,13 +756,9 @@ export default function RaceGamePage({
 
   useEffect(() => stopRaceMusic, [stopRaceMusic]);
 
-  const leaderScore = isWebTiming
-    ? Number(room?.leader_distance) || 0
-    : Math.max(1, ...(room?.scoreboard || []).map((player) => Number(player.score) || 0));
+  const leaderScore = Math.max(1, ...(room?.scoreboard || []).map((player) => Number(player.score) || 0));
   const turnProgress = room
-    ? isWebTiming
-      ? Math.min(100, Math.max(0, (Number(room.leader_distance) || 0) / Math.max(1, Number(room.finish_distance) || 1) * 100))
-      : Math.min(100, Math.max(0, ((Number(room.turn) || 0) / Math.max(1, Number(room.max_turn) || 1)) * 100))
+    ? Math.min(100, Math.max(0, ((Number(room.turn) || 0) / Math.max(1, Number(room.max_turn) || 1)) * 100))
     : 0;
   const aptitudeRows = useMemo(
     () => getAptitudeRows(room, myPlayer),
@@ -829,8 +804,8 @@ export default function RaceGamePage({
   }, [room?.scoreboard]);
   const raceScorePlayers = useMemo(
     () => [...roomPlayers].sort((left, right) => {
-      const leftScore = Number(isWebTiming ? left.distance : scoreboardByName.get(normalizeRaceName(left.name))?.score ?? left.score) || 0;
-      const rightScore = Number(isWebTiming ? right.distance : scoreboardByName.get(normalizeRaceName(right.name))?.score ?? right.score) || 0;
+      const leftScore = Number(scoreboardByName.get(normalizeRaceName(left.name))?.score ?? left.score) || 0;
+      const rightScore = Number(scoreboardByName.get(normalizeRaceName(right.name))?.score ?? right.score) || 0;
       if (rightScore !== leftScore) return rightScore - leftScore;
 
       const leftRoll = latestRollByName.get(normalizeRaceName(left.name));
@@ -839,7 +814,7 @@ export default function RaceGamePage({
       const rightSpeed = getRunnerMaxSpeedValue(right, rightRoll) ?? -Infinity;
       return rightSpeed - leftSpeed;
     }),
-    [isWebTiming, latestRollByName, roomPlayers, scoreboardByName]
+    [latestRollByName, roomPlayers, scoreboardByName]
   );
   const myRaceRank = useMemo(() => {
     const scoreEntry = scoreboardByName.get(normalizeRaceName(myPlayer?.name));
@@ -854,10 +829,10 @@ export default function RaceGamePage({
     const state = getRunnerState(player, room);
     const avatar = getRunnerAvatar(player);
     const scoreEntry = scoreboardByName.get(normalizeRaceName(player.name)) || {};
-    const score = Number(isWebTiming ? player.distance : scoreEntry.score ?? player.score) || 0;
+    const score = Number(scoreEntry.score ?? player.score) || 0;
     const diff = score - leaderScore;
     const rank = scoreEntry.rank || index + 1;
-    const showPreview = !isWebTiming && Number(player.last_roll_turn) === Number(room?.turn);
+    const showPreview = Number(player.last_roll_turn) === Number(room?.turn);
 
     return (
       <motion.article
@@ -880,24 +855,12 @@ export default function RaceGamePage({
             <em>{scoreEntry.style || player.style}</em>
           </div>
           <div className="race-player-meta">
-            {isWebTiming ? (
-              <>
-                <span>{player.distance_left}m left</span>
-                <span>{player.progress_percent}%</span>
-                <span className="race-score-speed">P{player.phase} {player.tempo_level}</span>
-                <span>{player.current_speed} SPD</span>
-                {player.zone_active ? <span>Zone {player.zone_remaining_seconds}s</span> : null}
-              </>
-            ) : (
-              <>
-                <span><img src={staminaIcon} alt="Stamina" />{player.current_stamina ?? player.stamina_left}/{player.max_stamina ?? player.stamina_left}</span>
-                <span><img src={witIcon} alt="Wit" />{player.wit_mana}</span>
-                <span className="race-score-speed">{maxSpeed}</span>
-                <span>Lane {player.current_lane ?? 1}</span>
-                {player.drafting_active ? <span className="race-effect-chip is-draft">Draft Active</span> : null}
-                {player.blocked_count ? <span className="race-effect-chip is-blocked">? BLOCKED x{player.blocked_count}</span> : null}
-              </>
-            )}
+            <span><img src={staminaIcon} alt="Stamina" />{player.current_stamina ?? player.stamina_left}/{player.max_stamina ?? player.stamina_left}</span>
+            <span><img src={witIcon} alt="Wit" />{player.wit_mana}</span>
+            <span className="race-score-speed">{maxSpeed}</span>
+            <span>Lane {player.current_lane ?? 1}</span>
+            {player.drafting_active ? <span className="race-effect-chip is-draft">Draft Active</span> : null}
+            {player.blocked_count ? <span className="race-effect-chip is-blocked">? BLOCKED x{player.blocked_count}</span> : null}
             <span className={`race-score-diff ${diff === 0 ? "lead" : ""}`}>
               {diff === 0 ? <ChevronUp size={14} /> : diff}
             </span>
@@ -907,10 +870,7 @@ export default function RaceGamePage({
           </div>
         </div>
         <div className="race-score-card-total">
-          <strong>{score}{isWebTiming ? "m" : ""}</strong>
-          {isWebTiming && player.latest_timing_result ? (
-            <small>{player.latest_timing_result.tier} +{player.latest_timing_result.distance_gain}m</small>
-          ) : null}
+          <strong>{score}</strong>
         </div>
         {showPreview ? (
           <RaceDicePreviewImage
@@ -924,36 +884,10 @@ export default function RaceGamePage({
       </motion.article>
     );
   });
-  const raceLiveScoreCards = raceScorePlayers.map((player, index) => {
-    const avatar = getRunnerAvatar(player);
-    const scoreEntry = scoreboardByName.get(normalizeRaceName(player.name)) || {};
-    const score = Number(isWebTiming ? player.distance : scoreEntry.score ?? player.score) || 0;
-    const rank = scoreEntry.rank || index + 1;
-
-    return (
-      <motion.article
-        layout
-        className={`race-live-score-card ${String(player.id) === String(userId) ? "is-player" : ""}`}
-        key={player.id}
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.22 }}
-      >
-        <div className="race-live-score-avatar">
-          {avatar ? <img src={avatar} alt="" /> : <Bot size={24} />}
-          <span className="race-live-score-rank">
-            <img src={getRaceRankImageSrc(rank, true)} alt={`Rank ${rank}`} />
-          </span>
-        </div>
-        <strong>{score}m</strong>
-        <small>{player.name}</small>
-      </motion.article>
-    );
-  });
   const raceTrackPlayers = useMemo(
     () => raceScorePlayers.map((player, index) => {
       const scoreEntry = scoreboardByName.get(normalizeRaceName(player.name)) || {};
-      const score = Number(isWebTiming ? player.distance : scoreEntry.score ?? player.score) || 0;
+      const score = Number(scoreEntry.score ?? player.score) || 0;
 
       return {
         ...player,
@@ -963,7 +897,7 @@ export default function RaceGamePage({
         track_avatar: getRunnerAvatar(player),
       };
     }),
-    [isWebTiming, raceScorePlayers, scoreboardByName]
+    [raceScorePlayers, scoreboardByName]
   );
   const dicePresetRows = useMemo(
     () => getRaceDicePresetRows(room, diceTableColor),
@@ -995,21 +929,10 @@ export default function RaceGamePage({
     try {
       setLoading(true);
       setError("");
-      const data = await listRaceRooms();
+      const data = await listRaceRooms(userId);
       const extraHiddenIds = Array.isArray(extraHiddenRoomIds) ? extraHiddenRoomIds : [];
       const hiddenIds = new Set([...hiddenRoomIds, ...extraHiddenIds]);
-      const nextRooms = (data.rooms || []).filter((item) => !hiddenIds.has(item.room_id));
-      const visibleRooms = await Promise.all(
-        nextRooms.map(async (item) => {
-          try {
-            const detail = await getRaceRoom(item.room_id, userId);
-            return hasHumanPlayers(detail) ? mergeRoomSummary(item, detail, userId) : null;
-          } catch {
-            return item;
-          }
-        })
-      );
-      setRooms(visibleRooms.filter(Boolean));
+      setRooms(filterLobbyRooms(data.rooms, hiddenIds));
     } catch (err) {
       setError(String(err.message || err));
     } finally {
@@ -1019,8 +942,8 @@ export default function RaceGamePage({
 
   useEffect(() => {
     let mounted = true;
-    Promise.all([listRaceStages(), listRaceRooms()])
-      .then(async ([raceData, roomData]) => {
+    Promise.all([listRaceStages(), listRaceRooms(userId)])
+      .then(([raceData, roomData]) => {
         if (!mounted) return;
         const nextStages = raceData || [];
         setStages(nextStages);
@@ -1029,19 +952,7 @@ export default function RaceGamePage({
         } else if (nextStages[0]?.id) {
           setSelectedStage(nextStages[0].id);
         }
-        const visibleRooms = await Promise.all(
-          (roomData.rooms || [])
-            .filter((item) => !hiddenRoomIds.has(item.room_id))
-            .map(async (item) => {
-            try {
-              const detail = await getRaceRoom(item.room_id, userId);
-              return hasHumanPlayers(detail) ? mergeRoomSummary(item, detail, userId) : null;
-            } catch {
-              return item;
-            }
-          })
-        );
-        if (mounted) setRooms(visibleRooms.filter(Boolean));
+        setRooms(filterLobbyRooms(roomData.rooms, hiddenRoomIds));
       })
       .catch((err) => setError(String(err.message || err)));
     return () => {
@@ -1049,19 +960,17 @@ export default function RaceGamePage({
     };
   }, [hiddenRoomIds, userId]);
 
-  useEffect(() => {
-    if (!room?.room_id || !userId || socketStatus === "open") return undefined;
+  // Fallback polling only while the socket is down and the tab is visible.
+  const pollRaceRoom = useCallback(async () => {
+    if (!room?.room_id || !userId) return;
+    try {
+      setRoom(await getRaceRoom(room.room_id, userId));
+    } catch (err) {
+      setError(String(err.message || err));
+    }
+  }, [room?.room_id, userId]);
 
-    const intervalId = window.setInterval(async () => {
-      try {
-        setRoom(await getRaceRoom(room.room_id, userId));
-      } catch (err) {
-        setError(String(err.message || err));
-      }
-    }, 2200);
-
-    return () => window.clearInterval(intervalId);
-  }, [room?.room_id, socketStatus, userId]);
+  useVisiblePolling(pollRaceRoom, 2200, Boolean(room?.room_id && userId && socketStatus !== "open"));
 
   const runAction = async (label, action) => {
     if (requestRef.current) return;
@@ -1115,7 +1024,7 @@ export default function RaceGamePage({
   const handleCreate = () => {
     saveRaceStyleCookie(style);
     return runAction("create", () =>
-      createRaceRoom({ ...playerPayload, gameplay_mode: gameplayMode }, selectedStage)
+      createRaceRoom(playerPayload, selectedStage)
     );
   };
 
@@ -1151,25 +1060,6 @@ export default function RaceGamePage({
 
   const handleChangeLane = (targetLane) =>
     runAction("lane", () => changeRaceLane(room.room_id, userId, targetLane));
-
-  const timingRoomId = room?.room_id;
-  const handleTiming = useCallback(
-    async (timing) => {
-      try {
-        setError("");
-        const nextRoom = await submitRaceTiming(timingRoomId, {
-          ...timing,
-          user_id: String(userId),
-        });
-        setRoom(nextRoom);
-        return nextRoom;
-      } catch (err) {
-        setError(String(err.message || err));
-        throw err;
-      }
-    },
-    [timingRoomId, userId]
-  );
 
   const handleConfirmTurn = () =>
     runAction("confirm", () => confirmRaceTurn(room.room_id, playerPayload));
@@ -1231,13 +1121,6 @@ export default function RaceGamePage({
               ))}
             </select>
           </label>
-          <label>
-            Gameplay
-            <select value={gameplayMode} onChange={(event) => setGameplayMode(event.target.value)}>
-              <option value="manual">ทอยลูกเต๋า</option>
-              <option value="timing">Timing Gauge</option>
-            </select>
-          </label>
           <div className="race-style-tabs">
             {STYLE_OPTIONS.map((item) => (
               <button
@@ -1278,9 +1161,7 @@ export default function RaceGamePage({
                     </span>
                     <h3>{item.race_name}</h3>
                     <p>
-                      {item.race_mode === "web_timing"
-                        ? `${item.finish_distance || "Standard"}m finish`
-                        : `Turn ${item.max_turn}`} | {item.player_count} racers
+                      Turn {item.max_turn} | {item.player_count} racers
                     </p>
                   </div>
 
@@ -1311,7 +1192,7 @@ export default function RaceGamePage({
   }
 
   return (
-    <section className={`race-page race-hud-page ${isWebTiming ? "race-timing-page" : ""} ${fullscreen ? "race-fullscreen-page" : ""}`} onClickCapture={handleRaceButtonSound}>
+    <section className={`race-page race-hud-page ${fullscreen ? "race-fullscreen-page" : ""}`} onClickCapture={handleRaceButtonSound}>
       <header className="race-hero room race-hud-topbar">
         <div className="race-live-brand">
           <Trophy size={32} />
@@ -1333,21 +1214,21 @@ export default function RaceGamePage({
 
         <div className="race-hud-stat">
           <span>Distance</span>
-          <strong>{isWebTiming ? `${room.finish_distance}m` : room.distance}</strong>
+          <strong>{room.distance}</strong>
         </div>
 
         <div className="race-hud-stat race-hud-turn">
-          <span>{isWebTiming ? "Leader" : "Turn"}</span>
+          <span>Turn</span>
           <strong>
-            {isWebTiming ? `${room.leader_distance || 0}m` : room.turn}
-            <small>/{isWebTiming ? `${room.finish_distance}m` : room.max_turn}</small>
+            {room.turn}
+            <small>/{room.max_turn}</small>
           </strong>
           <div><span style={{ width: `${turnProgress}%` }} /></div>
         </div>
 
         <div className="race-hud-stat">
           <span>Phase</span>
-          <strong>{isWebTiming ? room.leader_phase : room.race_phase || room.phase}</strong>
+          <strong>{room.race_phase || room.phase}</strong>
         </div>
 
         <div className="race-top-actions">
@@ -1394,13 +1275,7 @@ export default function RaceGamePage({
             </div>
           </div>
           <div className="race-dice-preset-panel">
-            {isWebTiming ? (
-              <div className="race-distance-summary">
-                <span>Distance Race</span>
-                <strong>{myPlayer?.distance || 0} / {room.finish_distance}m</strong>
-                <em>{myPlayer?.distance_left ?? room.finish_distance}m left | {myPlayer?.phase || "Start"}</em>
-              </div>
-            ) : (
+            {(
               <>
                 <div className="race-dice-preset-head">
                   <span>Dice</span>
@@ -1486,11 +1361,6 @@ export default function RaceGamePage({
                 currentUserId={userId}
               />
             ) : null}
-            {isWebTiming ? (
-              <div className="race-live-scoreboard uma-scroll" aria-label="Live race scoreboard">
-                {raceLiveScoreCards}
-              </div>
-            ) : null}
             <AnimatePresence>
               {skillPreview && (
                 <RaceSkillPreview preview={skillPreview} />
@@ -1507,11 +1377,11 @@ export default function RaceGamePage({
             <div className="race-lane-info">
               <span>Race Info</span>
               <div className="race-info-summary">
-                <strong>{isWebTiming ? `${room.leader_distance || 0}m` : `Turn ${room.turn || 0}`}</strong>
-                <small>{isWebTiming ? `${room.finish_distance || 0}m finish` : `/${room.max_turn || "-"}`}</small>
+                <strong>{`Turn ${room.turn || 0}`}</strong>
+                <small>{`/${room.max_turn || "-"}`}</small>
               </div>
               <div className="race-info-details">
-                <span>{room.track || "Track"} · {isWebTiming ? `${room.finish_distance || 0}m` : room.distance || "Distance"}</span>
+                <span>{room.track || "Track"} · {room.distance || "Distance"}</span>
                 <span>{room.current_path?.label || "Start"}</span>
               </div>
               <div className="race-info-effects" aria-label="Active race effects">
@@ -1534,7 +1404,6 @@ export default function RaceGamePage({
                   const canChangeLane =
                     room?.phase === "running" &&
                     !isRaceEnded(room) &&
-                    !isWebTiming &&
                     !actionBusy;
                   return (
                     <button
@@ -1556,18 +1425,6 @@ export default function RaceGamePage({
             </div>
           </section>
         ) : null}
-
-        {isWebTiming && (
-          <section className="race-timing-control-panel">
-            <TimingRaceGauge
-              active={room.phase === "running" && room.gameplay_mode === "timing"}
-              gauge={room.timing_gauges?.[String(userId)] || room.timing_gauge}
-              timingConfig={room.timing_config}
-              runningStyle={myPlayer?.style || style}
-              onSubmit={handleTiming}
-            />
-          </section>
-        )}
 
         <aside className="race-score-panel race-hud-panel">
           <div className="race-info-panel-header">
@@ -1618,7 +1475,7 @@ export default function RaceGamePage({
           )}
         </aside>
 
-        <aside className={`race-command-panel race-hud-panel uma-scroll ${room.phase === "running" ? "is-running" : ""} ${room.phase === "running" && room.gameplay_mode === "timing" ? "is-timing" : ""}`}>
+        <aside className={`race-command-panel race-hud-panel uma-scroll ${room.phase === "running" ? "is-running" : ""}`}>
           {room.phase === "waiting" ? (
             <>
               <div className="race-bot-picker">
@@ -1676,34 +1533,6 @@ export default function RaceGamePage({
               <DoorOpen size={20} />
               Leave Room
             </button>
-          ) : room.gameplay_mode === "timing" ? (
-            <>
-              <div className="race-auto-run-card">
-                <Flag size={20} />
-                <div>
-                  <strong>Auto Running</strong>
-                  <span>Hit the timing gauge once each cycle.</span>
-                </div>
-              </div>
-              <button
-                type="button"
-                className="race-skill-toggle race-skill-btn"
-                onClick={() => setShowSkills((value) => !value)}
-              >
-                <Sparkles size={22} />
-                Skill
-              </button>
-              <RaceSkillMenu
-                actionBusy={actionBusy}
-                actionsLocked={hasRolledThisTurn}
-                myPlayer={myPlayer}
-                onSkill={handleSkill}
-                onZone={handleZone}
-                setSkillPreview={setSkillPreview}
-                showSkills={showSkills}
-                skillDetailsById={skillDetailsById}
-              />
-            </>
           ) : isConfirmingTurn ? (
             <>
               <button
@@ -1937,10 +1766,9 @@ function RaceSkillPreview({ preview }) {
 function RaceWinnerModal({ winner, room, onLeave }) {
   const winnerName = winner?.name || winner?.username || "Winner";
   const winnerStyle = winner?.style || winner?.running_style || "-";
-  const winnerScore = winner?.distance ?? winner?.score ?? winner?.total_score ?? 0;
-  const winnerUnit = winner?.distance !== undefined ? "m" : " score";
+  const winnerScore = winner?.score ?? winner?.total_score ?? 0;
+  const winnerUnit = " score";
   const winnerAvatar = getRunnerAvatar(winner);
-  const isWebTiming = room?.race_mode === "web_timing";
   const finalScores = getFinalRaceScores(room);
 
   return (
@@ -1988,7 +1816,7 @@ function RaceWinnerModal({ winner, room, onLeave }) {
                     {avatar ? <img src={avatar} alt="" /> : <Bot size={18} />}
                   </div>
                   <strong>{player.name || player.username || "Racer"}</strong>
-                  <b>{player.finalScore}{isWebTiming ? "m" : " pts"}</b>
+                  <b>{player.finalScore} pts</b>
                 </div>
               );
             })}

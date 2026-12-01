@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import useVisiblePolling from "../../hooks/useVisiblePolling";
 import CardTable from "../../components/tcg/CardTable";
 import DeckSelect from "../../components/tcg/DeckSelect";
 import {
@@ -132,21 +133,17 @@ export default function CardGamePage({
     if (mode === "online" && !room) refreshRooms();
   }, [mode, refreshRooms, room]);
 
-  useEffect(() => {
-    if (!room?.room_id || !userId || socketStatus === "open") return undefined;
+  // Fallback polling only while the socket is down and the tab is visible.
+  const pollRoom = useCallback(async () => {
+    if (!room?.room_id || !userId) return;
+    try {
+      setRoom(await getRoom(room.room_id, userId));
+    } catch (err) {
+      setOnlineError(String(err.message || err));
+    }
+  }, [room?.room_id, userId]);
 
-    const pollRoom = async () => {
-      try {
-        const nextRoom = await getRoom(room.room_id, userId);
-        setRoom(nextRoom);
-      } catch (err) {
-        setOnlineError(String(err.message || err));
-      }
-    };
-
-    const intervalId = window.setInterval(pollRoom, 2500);
-    return () => window.clearInterval(intervalId);
-  }, [room?.room_id, socketStatus, userId]);
+  useVisiblePolling(pollRoom, 2500, Boolean(room?.room_id && userId && socketStatus !== "open"));
 
   const handleCreateRoom = async () => {
     if (createRoomRequestRef.current) return;

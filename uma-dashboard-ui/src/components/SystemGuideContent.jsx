@@ -36,20 +36,23 @@ function Table({ title, headings, rows }) {
 
 const fatigueFormula = (config) => (
   Number.isFinite(config?.stamina_penalty_base_percent) && Number.isFinite(config?.stamina_penalty_guts_reduction)
-    ? `max(0, ${config.stamina_penalty_base_percent} - ${config.stamina_penalty_guts_reduction} * Guts)%`
+    ? (config.stamina_penalty_guts_reduction > 0
+      ? `max(0, ${config.stamina_penalty_base_percent} - ${config.stamina_penalty_guts_reduction} * Guts)%`
+      : `${config.stamina_penalty_base_percent}%`)
     : "ไม่สามารถโหลดค่าโทษจากบอทได้"
 );
 
 export function StatsSkillsZoneGuide() {
   const { config } = useGameConfig();
   const fatigueAtFive = Number.isFinite(config?.stamina_penalty_base_percent) && Number.isFinite(config?.stamina_penalty_guts_reduction)
+    && config.stamina_penalty_guts_reduction > 0
     ? Math.max(0, config.stamina_penalty_base_percent - 5 * config.stamina_penalty_guts_reduction)
     : null;
   const stats = [
     { name: "Speed", icon: speedIcon, color: "#289ed0", summary: "ขยายเพดานความเร็วและเพิ่มแต้มทุกครั้งที่วิ่ง", items: ["โบนัสผล Run +2 × Speed", "เพิ่มความเร็วเริ่มต้น +0.5 × Speed", "เพดานความเร็วใช้ Speed หลังคูณ Distance aptitude และปัดเป็นจำนวนเต็ม", "ความเร็วเริ่มต้นยังเป็นค่าของสายวิ่ง แล้วค่อยเร่งขึ้นถึงเพดาน"], example: "Speed 5 → โบนัส Run +10 และความเร็วเริ่มต้น +2.5; ถ้าความถนัดระยะ G เพดานเพิ่ม +5" },
-    { name: "Stamina", icon: staminaIcon, color: "#e5787b", summary: "พลังสำรองที่พาคุณวิ่งจนถึงเทิร์นสุดท้าย", items: ["Stamina เริ่มต้น = 800 + (100 × Stamina)", "โบนัสผล Run +1 × Stamina", "เมื่อพลังไม่พอจ่าย Run จะถูกลดผลตามค่า Guts แต่ยังวิ่งต่อได้"], example: "Stamina 5 → เริ่มแข่งด้วยพลัง 1,300 และโบนัส Run +5" },
+    { name: "Stamina", icon: staminaIcon, color: "#e5787b", summary: "พลังสำรองที่พาคุณวิ่งจนถึงเทิร์นสุดท้าย", items: ["Stamina เริ่มต้น = 800 + (100 × Stamina)", "โบนัสผล Run +1 × Stamina", "เมื่อพลังไม่พอจ่าย Run จะเกิด Fatigue ลดผล Run แต่ยังวิ่งต่อได้ (ไม่ขึ้นกับ Guts)"], example: "Stamina 5 → เริ่มแข่งด้วยพลัง 1,300 และโบนัส Run +5" },
     { name: "Power", icon: powerIcon, color: "#dd9a27", summary: "เร่งความเร็ว ฝ่าเลนแออัด และรับมือกับเนินขึ้น", items: ["เพิ่มโบนัส Run ตาม Power; บนเนินขึ้นโบนัสนี้ ×3", "ลดโทษ Blocked 1 จุดเปอร์เซ็นต์ต่อ Power 1 แต้ม", "ความเร่งต่อครั้ง = (0.8 + (ค่าสายวิ่ง × Power ×2 ×ระดับความเร่ง)) × Track aptitude", "Track aptitude มีผลกับความเร่งเท่านั้น ไม่เปลี่ยนค่า Power ที่ใช้คำนวณส่วนอื่น"], example: "Power 5 → โทษถูกบัง 1 คนลดจาก 10% เหลือ 5%" },
-    { name: "Guts", icon: gutIcon, color: "#d974ab", summary: "แรงฮึดช่วงท้ายและการรับมือเมื่อพลังเริ่มหมด", items: ["Phase 3–4 ได้โบนัส Run พื้นฐาน +1 × Guts", "เพิ่ม +3 × Guts ต่อคู่แข่ง 1 คนที่คะแนน Run ของเราวิ่งชนจนถูกบัง (นับสูงสุด 2 คน) โบนัสนี้ไม่ถูกลดด้วยโทษ Blocked", "เทิร์นถัดไปนำโบนัส Guts ที่ใช้จริง (รวมโบนัสจากการถูกบัง) มาหาร 2 (ปัดลง) แล้วใช้ค่าที่สูงกว่าระหว่างโบนัสนี้กับโบนัสปัจจุบัน โดยไม่ต่ำกว่า +1 × Guts; reroll ไม่ทำให้โบนัสลดซ้ำในเทิร์นเดียวกัน", "Phase 3–4 ขณะ In Pack ลดต้นทุน Stamina ของเลนลง 2% × Guts", `เมื่อ Stamina ไม่พอจ่าย Run, Fatigue ลดผล Run = ${fatigueFormula(config)}`], example: `Guts 5: พื้นฐาน +5; บัง 1 คน +15, บัง 2 คนขึ้นไป +30 (รวมพื้นฐาน +35) เทิร์นถัดไปเหลือ +17 ถ้าไม่ถูกบังอีก (ขั้นต่ำ +5); In Pack ลดต้นทุน Stamina ของเลน 10%${fatigueAtFive === null ? "" : `; Fatigue ลดผล ${fatigueAtFive}%`}` },
+    { name: "Guts", icon: gutIcon, color: "#d974ab", summary: "แรงฮึดช่วงท้ายและการรับมือเมื่อพลังเริ่มหมด", items: ["Phase 3–4 ได้โบนัส Run พื้นฐาน +1 × Guts", "เพิ่ม +3 × Guts ต่อคู่แข่ง 1 คนที่คะแนน Run ของเราวิ่งชนจนถูกบัง (นับสูงสุด 2 คน) โบนัสนี้ไม่ถูกลดด้วยโทษ Blocked", "เทิร์นถัดไปนำโบนัส Guts ที่ใช้จริง (รวมโบนัสจากการถูกบัง) มาหาร 2 (ปัดลง) แล้วใช้ค่าที่สูงกว่าระหว่างโบนัสนี้กับโบนัสปัจจุบัน โดยไม่ต่ำกว่า +1 × Guts; reroll ไม่ทำให้โบนัสลดซ้ำในเทิร์นเดียวกัน", "Phase 3–4 ขณะ In Pack ลดต้นทุน Stamina ของเลนลง 2% × Guts", ...(config?.stamina_penalty_guts_reduction > 0 ? [`เมื่อ Stamina ไม่พอจ่าย Run, Fatigue ลดผล Run = ${fatigueFormula(config)}`] : [])], example: `Guts 5: พื้นฐาน +5; บัง 1 คน +15, บัง 2 คนขึ้นไป +30 (รวมพื้นฐาน +35) เทิร์นถัดไปเหลือ +17 ถ้าไม่ถูกบังอีก (ขั้นต่ำ +5); In Pack ลดต้นทุน Stamina ของเลน 10%${fatigueAtFive === null ? "" : `; Fatigue ลดผล ${fatigueAtFive}%`}` },
     { name: "Wit", icon: witIcon, color: "#20a993", summary: "ทรัพยากรสกิล โอกาสแก้เต๋า และการอ่านเส้นทาง", items: ["Mana เริ่มต้น = 100 + (10 × Wit)", "ฟื้น Mana ต่อเทิร์น = round((10 + 2 × Wit) × Style aptitude)", "Wit Reroll 2 สิทธิ์ต่อการแข่ง ใช้ได้เมื่อผลรวมเต๋าที่เลือก ก่อนโบนัส ต่ำกว่า round(25 × Wit × Style aptitude)", "Wit เพิ่ม floor / cap ของเต๋าบนโค้งและเนินลง"], example: "Wit 5, ความถนัดสาย G → Mana 150, ฟื้น 20 ต่อเทิร์น, เกณฑ์ Reroll ต่ำกว่า 125" },
   ];
   const zoneRows = [

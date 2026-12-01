@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import useVisiblePolling from "../../hooks/useVisiblePolling";
 import { createPortal } from "react-dom";
 import { ArrowLeft, CalendarClock, Check, ChevronRight, Clock3, DoorOpen, LockKeyhole, Pencil, Plus, RefreshCw, Search, Users } from "lucide-react";
 import { cancelRoomBooking, createRoomBooking, getRoomBookingOptions, joinRoomBooking, listRoomBookings, updateRoomBooking, withdrawRoomBooking } from "../../api/roomBookingApi";
@@ -535,9 +536,9 @@ export default function RoomBookingPage({ userId, accountRole, username }) {
 
   useEffect(() => {
     refresh();
-    const timer = window.setInterval(refresh, 60000);
-    return () => window.clearInterval(timer);
   }, [refresh]);
+
+  useVisiblePolling(refresh, 60000);
 
   // Runs one room action (join / cancel / withdraw), then reloads the list.
   const runRoomAction = async (room, action) => {

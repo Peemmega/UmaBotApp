@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import useVisiblePolling from "../hooks/useVisiblePolling";
 import { AnimatePresence } from "framer-motion";
 import "../styles/dashboard.css";
 import "../styles/mailbox.css";
@@ -492,13 +493,9 @@ export default function DashboardPage({
 
     previousUnreadCount.current = null;
     loadUnreadCount();
-
-    const interval = setInterval(() => {
-      loadUnreadCount();
-    }, 60000);
-
-    return () => clearInterval(interval);
   }, [activeProfileType, userId]);
+
+  useVisiblePolling(loadUnreadCount, 60000, Boolean(userId));
 
   const enableNotifications = async () => {
     if (typeof Notification === "undefined") return;
