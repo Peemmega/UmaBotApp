@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Play } from "lucide-react";
 import { Badge, Button } from "./ui";
 import { BOT_API_BASE } from "../api/playerApi";
+import { fetchRaceHistory } from "../api/raceHistoryApi";
 import { mainStats, aptitudeRows } from "../data/dashboardConfig";
 import StatCell from "./StatCell";
 import AptitudeItem from "./AptitudeItem";
@@ -111,7 +112,7 @@ export default function RaceHistoryDetailModal({ raceId, fallback, onClose, onOp
     const controller = new AbortController();
     setLoading(true);
     setError("");
-    fetch(`${BOT_API_BASE}/race-history/${encodeURIComponent(raceId)}`, { signal: controller.signal })
+    fetchRaceHistory(`/race-history/${encodeURIComponent(raceId)}`, { signal: controller.signal })
       .then((res) => res.ok ? res.json() : Promise.reject(new Error("Could not load race detail")))
       .then((data) => setDetail(data))
       .catch((requestError) => {

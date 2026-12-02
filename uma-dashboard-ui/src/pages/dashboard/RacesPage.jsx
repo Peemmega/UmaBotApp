@@ -10,6 +10,7 @@ import SharedRaceHistoryDetailModal from "../../components/RaceHistoryDetailModa
 import { Badge, Button, FilterTabs, GameCard, Pagination, SearchInput, SectionHeader } from "../../components/ui";
 import { StaggerContainer, StaggerItem } from "../../components/AnimatedStagger";
 import { BOT_API_BASE } from "../../api/playerApi";
+import { fetchRaceHistory } from "../../api/raceHistoryApi";
 import { IS_MAIN_WEB } from "../../api/appConfig";
 
 
@@ -142,7 +143,7 @@ export default function RacesPage({ userId, profileType = "trainee", raceId, onO
     });
     if (historyRecordType !== "all") params.set("record_type", historyRecordType);
 
-    fetch(`${BOT_API_BASE}/race-history?${params}`, {
+    fetchRaceHistory(`/race-history?${params}`, {
       signal: controller.signal,
     })
       .then((res) => res.ok ? res.json() : Promise.reject(new Error("Could not load race history")))
@@ -589,7 +590,7 @@ function RaceHistoryDetailModal({ raceId, fallback, onClose }) {
     const controller = new AbortController();
     setLoading(true);
     setError("");
-    fetch(`${BOT_API_BASE}/race-history/${encodeURIComponent(raceId)}`, { signal: controller.signal })
+    fetchRaceHistory(`/race-history/${encodeURIComponent(raceId)}`, { signal: controller.signal })
       .then((res) => res.ok ? res.json() : Promise.reject(new Error("Could not load race detail")))
       .then((data) => setDetail(data))
       .catch((requestError) => {

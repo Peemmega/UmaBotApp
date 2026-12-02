@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { BOT_API_BASE } from "../api/playerApi";
+import { fetchRaceHistory } from "../api/raceHistoryApi";
 import RaceHistoryDetailModal from "./RaceHistoryDetailModal";
 import { Pagination } from "./ui";
 
@@ -42,7 +42,7 @@ export default function ProfileRaceStats({ userId }) {
         const allRaces = [];
         let offset = 0;
         while (true) {
-          const response = await fetch(`${BOT_API_BASE}/player/${encodeURIComponent(userId)}/race-history?limit=100&offset=${offset}`, { signal: controller.signal });
+          const response = await fetchRaceHistory(`/player/${encodeURIComponent(userId)}/race-history?limit=100&offset=${offset}`, { signal: controller.signal });
           if (!response.ok) throw new Error("ไม่สามารถโหลดประวัติการแข่งได้");
           const data = await response.json();
           const batch = Array.isArray(data?.races) ? data.races : [];

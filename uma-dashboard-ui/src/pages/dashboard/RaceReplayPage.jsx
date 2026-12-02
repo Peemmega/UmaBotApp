@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight, Flag, Focus, ListChecks, Pause, Play, RotateCcw, X } from "lucide-react";
 import { BOT_API_BASE } from "../../api/playerApi";
+import { fetchRaceHistory } from "../../api/raceHistoryApi";
 import staminaIcon from "../../assets/icons/Stamina.webp";
 import speedIcon from "../../assets/icons/Speed.webp";
 import powerIcon from "../../assets/icons/Power.webp";
@@ -194,7 +195,7 @@ export default function RaceReplayPage({ raceId, onBack }) {
   useEffect(() => {
     if (!raceId) return undefined;
     const controller = new AbortController();
-    fetch(`${BOT_API_BASE}/race-history/${encodeURIComponent(raceId)}`, { signal: controller.signal })
+    fetchRaceHistory(`/race-history/${encodeURIComponent(raceId)}`, { signal: controller.signal })
       .then((response) => response.ok ? response.json() : Promise.reject(new Error("Could not load race replay")))
       .then((detail) => {
         if (controller.signal.aborted) return;

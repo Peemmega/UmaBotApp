@@ -450,6 +450,48 @@ async def proxy_room_bookings(request: Request, booking_path: str = ""):
         return JSONResponse({"detail": "Bot service unavailable"}, status_code=503)
 
 
+@app.get("/api/race-history")
+@app.get("/api/race-history/{race_id}")
+@app.get("/api/player/{profile_id}/race-history")
+@app.get("/api/trainer/{profile_id}/race-history")
+async def proxy_race_history(request: Request, race_id: str = "", profile_id: str = ""):
+    """Forward race-history reads with the logged-in viewer attached.
+
+    The bot API only shows practice races to their entrants, the entrants'
+    trainers and admins, so the viewer id must come from the signed session
+    rather than from the browser.
+    """
+    if not BOT_API_BASE:
+        return JSONResponse({"detail": "Bot service is not configured"}, status_code=503)
+    secret = os.getenv("ADMIN_DATA_SECRET", "")
+    if not secret:
+        return JSONResponse({"detail": "Race history service is not configured"}, status_code=503)
+
+    user = request.session.get("discord_user") or {}
+    viewer_id = str(user.get("id", ""))
+    path = request.url.path.removeprefix("/api")
+    query_items = [(key, value) for key, value in request.query_params.multi_items() if key != "viewer_id"]
+    if viewer_id.isdigit():
+        query_items.append(("viewer_id", viewer_id))
+    query = urlencode(query_items)
+    timestamp = str(int(time.time()))
+    message = b".".join((timestamp.encode(), b"GET", path.encode(), query.encode(), b""))
+    signature = hmac.new(secret.encode(), message, hashlib.sha256).hexdigest()
+    url = BOT_API_BASE + path + (f"?{query}" if query else "")
+    try:
+        async with httpx.AsyncClient(timeout=20.0, follow_redirects=False) as client:
+            response = await client.get(
+                url,
+                headers={
+                    "X-Room-Booking-Timestamp": timestamp,
+                    "X-Room-Booking-Signature": signature,
+                },
+            )
+        return JSONResponse(response.json(), status_code=response.status_code, headers={"Cache-Control": "no-store"})
+    except (httpx.HTTPError, ValueError):
+        return JSONResponse({"detail": "Bot service unavailable"}, status_code=503)
+
+
 @app.get("/api/bot-stats/")
 def get_bot_stats():
     conn = None
