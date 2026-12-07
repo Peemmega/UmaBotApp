@@ -24,25 +24,23 @@ export default function ProfileStatsSheet({
       </div>
       {statsEditor}
 
-      <div className="title-banner stats-sheet-aptitude-title">
+      <div className="stats-sheet-aptitude-title">
         <h2><img src={horseshoeIcon} alt="" className="aptitude-title-icon" />ค่าความถนัด</h2>
         {aptitudeAction}
       </div>
-      <div className="padding-content">
-        <div className="aptitude-table">
-          {aptitudeRows.map((row) => (
-            <div className="aptitude-row" key={row.title}>
-              <div className="aptitude-row-title">{row.title}</div>
-              <div className="aptitude-row-items">
-                {row.items.map((item) => (
-                  <AptitudeItem key={item.key} label={item.label} value={player?.[item.key]} icon={aptitudeIcons[item.key]} />
-                ))}
-              </div>
+      <div className="apt-groups">
+        {aptitudeRows.map((row) => (
+          <div className="apt-group" key={row.title} data-count={row.items.length}>
+            <div className="apt-group-title">{row.title}</div>
+            <div className="apt-group-items">
+              {row.items.map((item) => (
+                <AptitudeItem key={item.key} label={item.label} value={player?.[item.key]} icon={aptitudeIcons[item.key]} />
+              ))}
             </div>
-          ))}
-        </div>
-        {aptitudeEditor}
+          </div>
+        ))}
       </div>
+      {aptitudeEditor}
     </section>
   );
 }

@@ -929,3 +929,42 @@
   .profile-redesign .profile-identity-card .resource-icon { width: 20px; height: 20px; }
   .profile-redesign .profile-section-nav button { padding: 7px 11px; }
 }
+
+/* ---- Stats sheet v2: more breathing room, aptitude groups ---- */
+.profile-redesign .stats-sheet { padding: clamp(22px, 3vw, 36px); }
+.profile-redesign .stats-sheet .profile-section-header { margin: 0 auto 22px; }
+.stat-overview { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(20px, 4vw, 56px); }
+.stat-radar { max-width: 380px; }
+.stat-overview-list { gap: 12px; }
+.stat-overview-row { grid-template-columns: 46px minmax(0, 1fr) auto 34px; gap: 14px; padding: 11px 18px 11px 12px; border-radius: 18px; }
+.stat-overview-icon { width: 46px; height: 46px; border-radius: 14px; }
+.stat-overview-body { display: grid; gap: 7px; min-width: 0; }
+.stat-overview-name { color: #263f39; font-size: 16px; font-weight: 900; text-align: left; line-height: 1.1; }
+.stat-overview-bar { display: block; height: 7px; border-radius: 999px; background: #e9f0e8; overflow: hidden; }
+.stat-overview-bar i { display: block; height: 100%; border-radius: inherit; transition: width .3s ease; }
+.stat-overview-row .grade-image { height: 34px; }
+.stat-overview-value { font-size: 26px; }
+
+.stats-sheet-divider { margin: 34px 0 26px; }
+.profile-redesign .stats-sheet .stats-sheet-aptitude-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0 0 16px; padding: 0; border: 0; background: transparent; }
+.profile-redesign .stats-sheet .stats-sheet-aptitude-title h2 { display: flex; align-items: center; gap: 10px; margin: 0; color: var(--profile-green-deep); font-size: clamp(20px, 2vw, 26px); }
+
+.apt-groups { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr) minmax(0, 1.9fr); gap: 16px; }
+.apt-group { display: grid; gap: 12px; align-content: start; padding: 16px; border: 1px solid #e1ece0; border-radius: 18px; background: linear-gradient(160deg, #fbfdfb, #f3f9f2); }
+.apt-group-title { display: flex; align-items: center; gap: 8px; color: var(--profile-green, #3f8f48); font-size: 15px; font-weight: 900; }
+.apt-group-title::after { content: ""; flex: 1; height: 1px; background: #d9e8d7; }
+.apt-group-items { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.apt-group[data-count="2"] .apt-group-items { grid-template-columns: minmax(0, 1fr); }
+.profile-redesign .apt-group .aptitude-item { min-height: 46px; padding: 6px 12px; border: 1px solid #e3ebe3; border-radius: 12px; background: #fff; box-shadow: none; }
+.apt-group .aptitude-name { font-weight: 800; }
+.apt-group .aptitude-grade-image { height: 28px; }
+
+@media (max-width: 1100px) {
+  .apt-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .apt-group:first-child { grid-column: 1 / -1; }
+  .apt-group[data-count="2"] .apt-group-items { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  .apt-groups { grid-template-columns: minmax(0, 1fr); }
+  .stat-overview-row { padding: 9px 12px 9px 9px; gap: 10px; }
+}

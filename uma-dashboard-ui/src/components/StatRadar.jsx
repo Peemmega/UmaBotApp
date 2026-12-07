@@ -1,10 +1,11 @@
 import { statMeta } from "../data/statMeta";
 
-const SIZE = 320;
+const SIZE = 340;
 const C = SIZE / 2;
-const R = 92; // pentagon radius at max stat
-const ICON_R = 134; // distance of the stat badges from the centre
-const BADGE = 21;
+const R = 112; // pentagon radius at the chart scale
+const ICON_R = 144; // distance of the stat badges from the centre
+const BADGE = 20;
+const MIN_SCALE = 8; // keep typical stats readable instead of a tiny polygon on a 12-point scale
 
 const point = (index, radius) => {
   const angle = -Math.PI / 2 + (index * 2 * Math.PI) / statMeta.length;
@@ -13,7 +14,8 @@ const point = (index, radius) => {
 const toPoints = (radii) => radii.map((r, i) => point(i, r).join(",")).join(" ");
 
 export default function StatRadar({ values, max = 12, className = "" }) {
-  const safeMax = Math.max(1, max);
+  const highest = Math.max(...statMeta.map(({ key }) => Number(values?.[key]) || 0));
+  const safeMax = Math.min(Math.max(1, max), Math.max(MIN_SCALE, highest));
   const total = statMeta.reduce((sum, { key }) => sum + (Number(values?.[key]) || 0), 0);
   const dataRadii = statMeta.map(({ key }) => R * Math.min(1, Math.max(0, (Number(values?.[key]) || 0) / safeMax)));
 
