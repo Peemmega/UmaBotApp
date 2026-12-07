@@ -704,7 +704,11 @@ function CharacterProfilePage({ character, userId, detail, loading, error, onClo
           {profileTheme !== "npc" && <div className="character-profile-fans"><span>{isTrainer ? "Total Fans" : "Fans Point"}</span><strong>{formatFans(fans)}</strong></div>}
         </header>
 
+        <div className="cp-layout">
+          <div className="cp-primary">
         {!error && <BasicProfileSection userId={userId} character={character} initialProfile={detail?.basicProfile} loading={loading} onUpdated={onBasicProfileUpdated} />}
+          </div>
+          <div className="cp-secondary">
 
         {loading ? <p className="character-profile-status">กำลังโหลดโปรไฟล์...</p> : error ? <p className="character-profile-status is-error">{error}</p> : isTrainer ? (
           <section className="character-profile-section">
@@ -743,11 +747,11 @@ function CharacterProfilePage({ character, userId, detail, loading, error, onClo
             })}><img src={toAbsoluteBotUrl(traineeTrainer.image_url) || DEFAULT_AVATAR_URL} alt={traineeTrainer.username} /><span>เทรนเนอร์</span><strong>{traineeTrainer.username || traineeTrainer.name}</strong></button>}
             <section className="character-profile-section">
               <h3 className="character-aptitude-title"><img src={horseshoeIcon} alt="" />ค่าความถนัด</h3>
-              <div className="aptitude-table character-aptitude-table">
+              <div className="apt-groups character-apt-groups">
                 {aptitudeRows.map((row) => (
-                  <div className="aptitude-row" key={row.title}>
-                    <div className="aptitude-row-title">{row.title}</div>
-                    <div className="aptitude-row-items">
+                  <div className="apt-group" key={row.title} data-count={row.items.length}>
+                    <div className="apt-group-title">{row.title}</div>
+                    <div className="apt-group-items">
                       {row.items.map((item) => (
                         <AptitudeItem key={item.key} label={item.label} value={profile[item.key]} icon={aptitudeIcons[item.key]} />
                       ))}
@@ -756,7 +760,12 @@ function CharacterProfilePage({ character, userId, detail, loading, error, onClo
                 ))}
               </div>
             </section>
-            <section className="character-profile-section">
+          </>
+        ) : null}
+          </div>
+        </div>
+        {!loading && !error && profileTheme === "trainee" && (
+            <section className="character-profile-section character-race-section">
               <div className="character-profile-section-heading">
                 <h3>ประวัติการแข่ง ({filteredRaceHistory.length})</h3>
                 <label className="character-race-record-filter">
@@ -801,8 +810,7 @@ function CharacterProfilePage({ character, userId, detail, loading, error, onClo
                 />
               </div> : <p className="character-profile-empty">ไม่พบประวัติการแข่งขันตามประเภทที่เลือก</p>) : <p className="character-profile-empty">ยังไม่มีประวัติการแข่งขัน</p>}
             </section>
-          </>
-        ) : null}
+        )}
       </motion.section>
     </motion.div>
   );

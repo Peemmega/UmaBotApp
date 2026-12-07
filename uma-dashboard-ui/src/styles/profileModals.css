@@ -1,0 +1,122 @@
+/* =====================================================================
+   Profile modals: aptitude / zone / skill presets (shared look, phone + PC)
+   All colours come from the role theme tokens.
+   ===================================================================== */
+body .profile-modal.ui-dialog { display: flex; flex-direction: column; padding: 0; overflow: hidden; width: min(100%, 880px); max-height: calc(100dvh - 32px); }
+body .profile-modal .ui-dialog-heading { flex: none; padding: 20px 72px 14px 24px; }
+body .profile-modal .ui-dialog-heading h2 { font-size: var(--fs-section, 18px); font-weight: 700; }
+body .profile-modal .ui-dialog-heading p { font-size: 13px; }
+body .profile-modal-form { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; }
+body .profile-modal-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 16px 24px; overscroll-behavior: contain; }
+body .profile-modal-footer { flex: none; display: flex; align-items: center; gap: 10px; padding: 12px 24px; border-top: 1px solid var(--uma-border); background: var(--uma-surface); }
+body .profile-modal-spacer { flex: 1; }
+body .profile-modal-error { margin: 0 24px 8px; color: #b4343f; font-size: 13px; font-weight: 600; }
+
+body .profile-modal-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 8px 18px; border: 1px solid transparent; border-radius: 10px; background: linear-gradient(135deg, var(--uma-primary), var(--uma-primary-dark)); color: #fff; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: filter .15s ease, transform .15s ease; }
+body .profile-modal-btn:hover:not(:disabled) { filter: brightness(1.06); }
+body .profile-modal-btn:active:not(:disabled) { transform: scale(.98); }
+body .profile-modal-btn:disabled { opacity: .5; cursor: not-allowed; }
+body .profile-modal-btn.is-secondary { background: var(--uma-surface); color: var(--uma-ink); border-color: var(--uma-border-strong); }
+body .profile-modal-btn.is-ghost { background: transparent; color: var(--uma-muted); border-color: transparent; padding-inline: 10px; }
+body .profile-modal-btn.is-danger { background: var(--uma-surface); color: #b4343f; border-color: #e6c3c6; }
+
+/* ---- Aptitude ---- */
+body .apt-modal-body { display: grid; gap: 14px; }
+body .apt-modal-group { margin: 0; padding: 12px 14px 14px; border: 1px solid var(--uma-border); border-radius: 14px; background: color-mix(in srgb, var(--uma-bg-soft) 50%, var(--uma-surface)); min-width: 0; }
+body .apt-modal-group legend { padding: 0 8px; color: var(--uma-primary-dark); font-size: 13px; font-weight: 700; }
+body .apt-modal-items { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 18px; }
+body .apt-modal-item { display: grid; gap: 6px; min-width: 0; }
+body .apt-modal-name { display: flex; align-items: baseline; justify-content: space-between; font-size: 13px; font-weight: 600; color: var(--uma-ink); }
+body .apt-modal-name b { color: var(--uma-primary-dark); font-size: 15px; }
+body .apt-rank-pills { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
+body .apt-rank-pill { min-height: 34px; padding: 0; border: 1px solid var(--uma-border-strong); border-radius: 8px; background: var(--uma-surface); color: var(--uma-muted); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: background .15s ease, color .15s ease, transform .15s ease; }
+body .apt-rank-pill:hover:not(:disabled):not(.is-selected) { background: var(--uma-bg-soft); color: var(--uma-primary-dark); }
+body .apt-rank-pill.is-selected { background: linear-gradient(135deg, var(--uma-primary), var(--uma-primary-dark)); border-color: transparent; color: #fff; transform: translateY(-1px); }
+body .apt-rank-pill:disabled { opacity: .35; cursor: not-allowed; }
+
+/* ---- Zone ---- */
+body .zone-modal .edit-points-badge { top: 16px; right: 64px; }
+body .zone-modal-body { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 20px; align-items: start; }
+body .zone-modal-visual { display: grid; gap: 12px; position: sticky; top: 0; }
+body .zone-modal-image { aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid var(--uma-border); border-radius: 12px; background: var(--uma-bg-soft); }
+body .zone-modal-image img { width: 100%; height: 100%; object-fit: cover; display: block; }
+body .zone-modal-image .zone-image-placeholder { display: grid; place-items: center; height: 100%; color: var(--uma-muted); font-size: 13px; }
+body .zone-modal-field { display: grid; gap: 5px; font-size: 12px; font-weight: 600; color: var(--uma-muted); }
+body .zone-modal-field input { width: 100%; min-height: 38px; padding: 7px 11px; border: 1px solid var(--uma-border-strong); border-radius: 10px; background: var(--uma-surface); color: var(--uma-ink); font: inherit; font-size: 14px; font-weight: 400; }
+body .zone-modal-field input:focus-visible { outline: 2px solid var(--uma-primary); outline-offset: 1px; }
+body .zone-modal-effects { display: grid; gap: 8px; }
+body .zone-effect-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 9px 12px; border: 1px solid var(--uma-border); border-radius: 12px; background: var(--uma-surface); }
+body .zone-effect-label { font-size: 13px; line-height: 1.4; color: var(--uma-ink); font-weight: 500; }
+body .zone-effect-pips { display: flex; gap: 4px; }
+body .zone-effect-pips i { width: 18px; height: 6px; border-radius: 3px; background: var(--uma-border-strong); transition: background .2s ease; }
+body .zone-effect-pips i.is-on { background: var(--uma-primary); }
+body .zone-effect-controls { display: flex; align-items: center; gap: 8px; }
+body .zone-step-btn { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 1px solid var(--uma-border-strong); border-radius: 9px; background: var(--uma-surface); color: var(--uma-primary-dark); cursor: pointer; }
+body .zone-step-btn:hover:not(:disabled) { background: var(--uma-bg-soft); }
+body .zone-step-btn:disabled { opacity: .35; cursor: not-allowed; }
+body .zone-effect-value { min-width: 18px; text-align: center; font-size: 16px; font-weight: 700; color: var(--uma-ink); }
+
+/* ---- Skill presets ---- */
+body .preset-modal-body { display: grid; gap: 14px; align-content: start; }
+body .preset-current { display: grid; gap: 8px; padding: 12px 14px; border: 1px solid var(--uma-border); border-radius: 14px; background: color-mix(in srgb, var(--uma-bg-soft) 50%, var(--uma-surface)); }
+body .preset-current-label { color: var(--uma-primary-dark); font-size: 12px; font-weight: 700; letter-spacing: .06em; }
+body .preset-chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+body .preset-chip { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 6px 8px; border: 1px solid var(--uma-border); border-radius: 10px; background: var(--uma-surface); }
+body .preset-chip.is-empty { border-style: dashed; color: var(--uma-muted); font-size: 12px; }
+body .preset-chip-index { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; background: var(--uma-primary); color: #fff; font-size: 11px; font-weight: 700; }
+body .preset-chip .skill-icon-box { flex: none; width: 26px; height: 26px; }
+body .preset-chip-name { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 500; }
+body .preset-chip .skill-loadout-cd { flex: none; font-size: 11px; }
+body .preset-message { margin: 0; padding: 8px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; background: var(--uma-bg-soft); color: var(--uma-primary-dark); }
+body .preset-message.is-error { background: #fdecee; color: #b4343f; }
+body .preset-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+body .preset-card { display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1px solid var(--uma-border); border-radius: 14px; background: var(--uma-surface); }
+body .preset-card.is-active { border-color: var(--uma-primary); box-shadow: 0 0 0 1px var(--uma-primary); }
+body .preset-card.is-empty { background: color-mix(in srgb, var(--uma-bg-soft) 40%, var(--uma-surface)); }
+body .preset-card-head { display: flex; align-items: center; gap: 8px; }
+body .preset-slot { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: var(--uma-primary); color: #fff; font-size: 13px; font-weight: 700; }
+body .preset-name { flex: 1; min-width: 0; min-height: 32px; padding: 4px 8px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--uma-ink); font: inherit; font-size: 14px; font-weight: 600; }
+body .preset-name:hover, body .preset-name:focus { border-color: var(--uma-border-strong); background: var(--uma-surface); outline: none; }
+body .preset-badge { flex: none; padding: 2px 8px; border-radius: 999px; background: var(--uma-primary); color: #fff; font-size: 11px; font-weight: 600; }
+body .preset-card .preset-chips { grid-template-columns: 1fr; gap: 6px; }
+body .preset-empty { flex: 1; margin: 0; padding: 18px 8px; text-align: center; color: var(--uma-muted); font-size: 12px; line-height: 1.6; }
+body .preset-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
+body .preset-actions .profile-modal-btn { flex: 1 1 auto; min-height: 34px; padding: 6px 12px; }
+body .preset-loading { margin: 0; text-align: center; color: var(--uma-muted); font-size: 13px; }
+
+/* ---- Phones / narrow ---- */
+@media (max-width: 760px) {
+  body .profile-modal.ui-dialog { width: 100%; max-height: calc(100dvh - 16px); }
+  body .profile-modal .ui-dialog-heading { padding: 16px 56px 10px 16px; }
+  body .profile-modal-body { padding: 12px 16px; }
+  body .profile-modal-footer { padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); }
+  body .apt-modal-items { grid-template-columns: 1fr; }
+  body .zone-modal-body { grid-template-columns: 1fr; gap: 14px; }
+  body .zone-modal-visual { position: static; grid-template-columns: 1fr 1fr; }
+  body .zone-modal-image { grid-column: 1 / -1; }
+  body .zone-modal .edit-points-badge { position: static; margin: 0 16px 4px; justify-content: space-between; box-shadow: none; }
+  body .zone-effect-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 6px; }
+  body .zone-effect-pips { grid-column: 1; grid-row: 2; }
+  body .zone-effect-controls { grid-column: 2; grid-row: 1 / span 2; }
+  body .preset-grid { grid-template-columns: 1fr; }
+  body .preset-chips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body .preset-card .preset-chips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ---- refinements ---- */
+body .zone-modal-visual { align-content: start; align-items: start; }
+body .zone-modal-field { align-content: start; }
+body .skill-loadout-cd { background: var(--uma-bg-soft); color: var(--uma-primary-dark); }
+@media (min-width: 761px) {
+  body .apt-rank-pill { min-height: 30px; font-size: 12px; }
+  body .apt-modal-body { gap: 10px; }
+  body .apt-modal-group { padding: 8px 14px 12px; }
+  body .apt-modal-items { gap: 8px 18px; }
+}
+@media (max-width: 760px) {
+  body .zone-modal .edit-points-badge { margin: 10px 16px 0; }
+  body .zone-modal .edit-points-total { display: inline; }
+  body .preset-chips, body .preset-card .preset-chips { grid-template-columns: 1fr; gap: 5px; }
+  body .preset-chip { padding: 5px 8px; }
+  body .zone-modal-visual { grid-template-columns: 1fr; }
+}

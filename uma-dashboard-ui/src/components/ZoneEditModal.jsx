@@ -1,13 +1,10 @@
 import React, { useCallback, useMemo, useState } from "react";
-import { createPortal } from "react-dom";
+import { Dialog } from "./ui";
 import { playSound } from "../utils/soundManager";
 import { BOT_API_BASE } from "../api/playerApi";
 import Toast from "./Toast";
 
-import plusIcon from "../assets/icons/add.webp";
-import minusIcon from "../assets/icons/reduce.webp";
-import resetIcon from "../assets/icons/reset.webp";
-import editIcon from "../assets/icons/change_icon.webp";
+import { Minus, Plus, RotateCcw } from "lucide-react";
 
 const ZONE_FIELDS = [
   ["flat", "เพิ่มแต้มผลรวม"],
@@ -44,10 +41,8 @@ const friendlyZoneError = (err) => {
 };
 
 export default function ZoneEditModal({ userId, player, zone, onClose, onSaved }) {
-  const [closing, setClosing] = useState(false);
   const [zoneName, setZoneName] = useState(zone?.name || "ชื่อ Zone");
   const [imageUrl, setImageUrl] = useState(zone?.image_url || "");
-  const [editingName, setEditingName] = useState(false);
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState(null);
   const closeToast = useCallback(() => setToast(null), []);
@@ -83,17 +78,9 @@ export default function ZoneEditModal({ userId, player, zone, onClose, onSaved }
   const remaining = MAX_ZONE_POINT - usedPoints;
 
   const closeModal = () => {
+    if (saving) return;
     playSound("close");
-    setClosing(true);
-    setTimeout(onClose, 180);
-  };
-
-  const handleImageUpload = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    const localUrl = URL.createObjectURL(file);
-    setImageUrl(localUrl);
+    onClose();
   };
 
   const changeValue = (key, amount) => {
@@ -169,105 +156,57 @@ export default function ZoneEditModal({ userId, player, zone, onClose, onSaved }
     }
   };
 
-  return createPortal(
+  return (
     <>
-    <div className={`zone-edit-backdrop ${closing ? "closing" : ""}`} onClick={closeModal}>
-      <div className={`zone-edit-modal ${closing ? "closing" : ""}`} onClick={(e) => e.stopPropagation()}>
-        <div className="title-banner">
-          <h2>จัดการโซน</h2>
+      <Dialog className="profile-modal zone-modal" backdropClassName="modal-backdrop" title="จัดการโซน" description="ตั้งชื่อ รูป และกระจายแต้ม Zone ให้เข้ากับสไตล์การวิ่ง" closeDisabled={saving} onClose={closeModal}>
+        <div className="edit-points-badge" aria-live="polite">
+          <span className="edit-points-text"><small>Zone pt คงเหลือ</small><strong>{remaining}</strong></span>
+          <span className="edit-points-total">/ {MAX_ZONE_POINT}</span>
         </div>
 
-        <div className="zone-edit-body">
-          <div className="zone-edit-image-frame">
-            {imageUrl ? (
-              <img src={imageUrl} className="zone-edit-main-image" />
-            ) : (
-              <div className="zone-image-placeholder">รูปโซน</div>
-            )}
-          </div>
+        <div className="profile-modal-body zone-modal-body">
+          <section className="zone-modal-visual" aria-label="ภาพและชื่อโซน">
+            <div className="zone-modal-image">
+              {imageUrl ? <img src={imageUrl} alt="" /> : <div className="zone-image-placeholder">รูปโซน</div>}
+            </div>
+            <label className="zone-modal-field">
+              <span>Image URL</span>
+              <input value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="https://..." inputMode="url" />
+            </label>
+            <label className="zone-modal-field">
+              <span>ชื่อโซน</span>
+              <input value={zoneName} onChange={(e) => setZoneName(e.target.value)} maxLength={32} />
+            </label>
+          </section>
 
-          <input
-            className="zone-image-url-input"
-            value={imageUrl}
-            onChange={(e) => setImageUrl(e.target.value)}
-            placeholder="วาง Image URL เช่น https://..."
-          />
-
-          <div className="zone-edit-name-wrap">
-            {editingName ? (
-              <input
-                value={zoneName}
-                onChange={(e) => setZoneName(e.target.value)}
-                className="zone-edit-name-input"
-                maxLength={32}
-                autoFocus
-              />
-            ) : (
-              <div className="zone-edit-name-display">{zoneName}</div>
-            )}
-
-            <button
-              className="zone-name-edit-small"
-              onClick={() => {
-                playSound("click");
-                setEditingName((prev) => !prev);
-              }}
-            >
-              <img src={editIcon} alt="edit name" />
-            </button>
-          </div>
-
-          <div className="zone-divider" />
-
-          <div className="zone-point-line">
-            <span>Zone pt คงเหลือ</span>
-            <strong>{remaining}</strong>
-          </div>
-
-          <div className="zone-edit-list">
-            {ZONE_FIELDS.map(([key, label]) => (
-              <div className="zone-edit-row" key={key}>
-                <div className="zone-edit-label">{label}</div>
-
-                <button
-                  className="zone-adjust-btn"
-                  onClick={() => changeValue(key, -1)}
-                  disabled={(draft[key] ?? 0) <= 0 || saving}
-                >
-                  <img src={minusIcon} />
-                </button>
-
-                <div className="zone-edit-value">{draft[key] ?? 0}</div>
-
-                <button
-                  className="zone-adjust-btn plus"
-                  onClick={() => changeValue(key, 1)}
-                  disabled={remaining < 1 || (draft[key] ?? 0) >= MAX_PER_FIELD || saving}
-                >
-                  <img src={plusIcon} />
-                </button>
-              </div>
-            ))}
-          </div>
-
-          <div className="zone-edit-actions">
-            <button className="zone-cancel-btn" onClick={closeModal}>
-              ยกเลิก
-            </button>
-
-            <button className="zone-save-btn" onClick={saveZone} disabled={saving}>
-              {saving ? "กำลังบันทึก..." : "บันทึก"}
-            </button>
-
-            <button className="zone-reset-btn" onClick={resetDraft}>
-              <img src={resetIcon} />
-            </button>
-          </div>
+          <section className="zone-modal-effects" aria-label="ปรับผลของโซน">
+            {ZONE_FIELDS.map(([key, label]) => {
+              const value = draft[key] ?? 0;
+              return (
+                <div className="zone-effect-row" key={key}>
+                  <div className="zone-effect-label">{label}</div>
+                  <div className="zone-effect-pips" aria-hidden="true">
+                    {Array.from({ length: MAX_PER_FIELD }, (_, i) => <i key={i} className={i < value ? "is-on" : ""} />)}
+                  </div>
+                  <div className="zone-effect-controls">
+                    <button type="button" className="zone-step-btn" aria-label={`ลด ${label}`} onClick={() => changeValue(key, -1)} disabled={value <= 0 || saving}><Minus size={16} /></button>
+                    <output className="zone-effect-value">{value}</output>
+                    <button type="button" className="zone-step-btn" aria-label={`เพิ่ม ${label}`} onClick={() => changeValue(key, 1)} disabled={remaining < 1 || value >= MAX_PER_FIELD || saving}><Plus size={16} /></button>
+                  </div>
+                </div>
+              );
+            })}
+          </section>
         </div>
-      </div>
-    </div>
-    {toast && <Toast message={toast.message} type={toast.type} onClose={closeToast} />}
-    </>,
-    document.body
+
+        <footer className="profile-modal-footer">
+          <button type="button" className="profile-modal-btn is-ghost" onClick={resetDraft} disabled={saving}><RotateCcw size={15} /> รีเซ็ต</button>
+          <span className="profile-modal-spacer" />
+          <button type="button" className="profile-modal-btn is-secondary" onClick={closeModal} disabled={saving}>ยกเลิก</button>
+          <button type="button" className="profile-modal-btn" onClick={saveZone} disabled={saving}>{saving ? "กำลังบันทึก..." : "บันทึก"}</button>
+        </footer>
+      </Dialog>
+      {toast && <Toast message={toast.message} type={toast.type} onClose={closeToast} />}
+    </>
   );
 }

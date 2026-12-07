@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import { createPortal } from "react-dom";
+import { Dialog } from "./ui";
 import { BOT_API_BASE } from "../api/playerApi";
 import { getSkillIcon } from "../utils/getSkillIcon";
 import { playSound } from "../utils/soundManager";
-import "./SkillLoadoutPresetModal.css";
 
 const PRESET_SLOTS = [1, 2, 3];
 
@@ -16,12 +15,12 @@ async function presetRequest(path, options) {
 
 function SkillChip({ skill, index }) {
   return (
-    <div className={`skill-preset-chip${skill ? "" : " is-empty"}`} title={skill?.name || "ว่าง"}>
-      <span className="skill-preset-chip-index">{index + 1}</span>
+    <div className={`preset-chip${skill ? "" : " is-empty"}`} title={skill?.name || "ว่าง"}>
+      <span className="preset-chip-index">{index + 1}</span>
       {skill ? (
         <>
           <div className="skill-icon-box">{getSkillIcon(skill.icon)}</div>
-          <span className="skill-preset-chip-name">{skill.name}</span>
+          <span className="preset-chip-name">{skill.name}</span>
           <span className="skill-loadout-cd">{skill.cost ?? 0}</span>
         </>
       ) : <span className="skill-loadout-empty">ว่าง</span>}
@@ -70,12 +69,6 @@ export default function SkillLoadoutPresetModal({ userId, currentSkillIds, onClo
   useEffect(() => {
     loadPresets();
   }, [userId]);
-
-  useEffect(() => {
-    const closeOnEscape = (event) => event.key === "Escape" && onClose();
-    window.addEventListener("keydown", closeOnEscape);
-    return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [onClose]);
 
   const savePreset = async (slot, hasPreset) => {
     if (busySlot !== null) return;
@@ -149,36 +142,21 @@ export default function SkillLoadoutPresetModal({ userId, currentSkillIds, onClo
     [skillCatalog]
   );
 
-  return createPortal(
-    <div className="skill-preset-backdrop" onMouseDown={onClose}>
-      <section
-        className="skill-preset-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="skill-preset-title"
-        onMouseDown={(event) => event.stopPropagation()}
-      >
-        <header className="skill-preset-header">
-          <div>
-            <span>Skill Loadout</span>
-            <h2 id="skill-preset-title">ชุดสกิลที่บันทึกไว้</h2>
-            <p>เก็บชุดสกิลที่ใช้บ่อยได้ {PRESET_SLOTS.length} ชุด สลับได้ในคลิกเดียว</p>
-          </div>
-          <button type="button" onClick={onClose} aria-label="Close presets">×</button>
-        </header>
-
-        <div className="skill-preset-current">
-          <span className="skill-preset-current-label">กำลังใช้อยู่</span>
-          <div className="skill-preset-chips">
+  return (
+    <Dialog className="profile-modal preset-modal" backdropClassName="modal-backdrop" title="ชุดสกิลที่บันทึกไว้" description={`เก็บชุดสกิลที่ใช้บ่อยได้ ${PRESET_SLOTS.length} ชุด สลับได้ในคลิกเดียว`} closeDisabled={busySlot !== null} onClose={onClose}>
+      <div className="profile-modal-body preset-modal-body">
+        <section className="preset-current" aria-label="สกิลที่ใช้อยู่">
+          <span className="preset-current-label">กำลังใช้อยู่</span>
+          <div className="preset-chips">
             {currentSkillIds.map((skillId, index) => (
               <SkillChip key={index} index={index} skill={skillId ? skillById.get(String(skillId)) : null} />
             ))}
           </div>
-        </div>
+        </section>
 
-        {message ? <p className={`skill-preset-message is-${messageType}`} role="status">{message}</p> : null}
+        {message ? <p className={`preset-message is-${messageType}`} role="status">{message}</p> : null}
 
-        <div className="skill-preset-list">
+        <div className="preset-grid">
           {PRESET_SLOTS.map((slot) => {
             const preset = presetBySlot.get(slot);
             const isBusy = busySlot !== null;
@@ -186,53 +164,52 @@ export default function SkillLoadoutPresetModal({ userId, currentSkillIds, onClo
             const isActive = preset ? sameLoadout(skillIds) : false;
 
             return (
-              <article className={`skill-preset-item${isActive ? " is-active" : ""}${preset ? "" : " is-empty"}`} key={slot}>
-                <div className="skill-preset-item-head">
-                  <span className="skill-preset-slot">{slot}</span>
+              <article className={`preset-card${isActive ? " is-active" : ""}${preset ? "" : " is-empty"}`} key={slot}>
+                <header className="preset-card-head">
+                  <span className="preset-slot">{slot}</span>
                   <input
-                    className="skill-preset-name"
+                    className="preset-name"
                     aria-label={`ชื่อ preset ช่อง ${slot}`}
                     value={names[slot] ?? preset?.name ?? `Preset ${slot}`}
                     maxLength={32}
                     onChange={(event) => setNames((current) => ({ ...current, [slot]: event.target.value }))}
                   />
-                  {isActive ? <span className="skill-preset-badge">ใช้งานอยู่</span> : null}
-                </div>
+                  {isActive ? <span className="preset-badge">ใช้งานอยู่</span> : null}
+                </header>
 
                 {preset ? (
-                  <div className="skill-preset-chips">
+                  <div className="preset-chips">
                     {skillIds.map((skillId, index) => (
                       <SkillChip key={`${slot}-${index}`} index={index} skill={skillId ? skillById.get(String(skillId)) : null} />
                     ))}
                   </div>
                 ) : (
-                  <p className="skill-preset-empty">ช่องว่าง — กด "บันทึก" เพื่อเก็บสกิลที่ใช้อยู่ตอนนี้</p>
+                  <p className="preset-empty">ช่องว่าง — กด "บันทึก" เพื่อเก็บสกิลที่ใช้อยู่ตอนนี้</p>
                 )}
 
-                <div className="skill-preset-actions">
+                <div className="preset-actions">
                   {preset ? (
-                    <button type="button" onClick={() => applyPreset(slot)} disabled={isBusy || isActive}>
+                    <button type="button" className="profile-modal-btn" onClick={() => applyPreset(slot)} disabled={isBusy || isActive}>
                       {busySlot === slot ? "กำลังโหลด..." : "ใช้ชุดนี้"}
                     </button>
                   ) : null}
                   <button
                     type="button"
-                    className={preset ? "is-secondary" : ""}
+                    className={`profile-modal-btn${preset ? " is-secondary" : ""}`}
                     onClick={() => savePreset(slot, Boolean(preset))}
                     disabled={isBusy}
                   >
                     {preset ? "บันทึกทับ" : "บันทึก"}
                   </button>
-                  {preset ? <button type="button" className="is-danger" onClick={() => deletePreset(slot)} disabled={isBusy}>ลบ</button> : null}
+                  {preset ? <button type="button" className="profile-modal-btn is-danger" onClick={() => deletePreset(slot)} disabled={isBusy}>ลบ</button> : null}
                 </div>
               </article>
             );
           })}
         </div>
 
-        {loading ? <p className="skill-preset-loading">กำลังโหลด preset...</p> : null}
-      </section>
-    </div>,
-    document.body
+        {loading ? <p className="preset-loading">กำลังโหลด preset...</p> : null}
+      </div>
+    </Dialog>
   );
 }

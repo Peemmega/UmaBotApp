@@ -46,7 +46,7 @@
 @media (min-width: 761px) {
   body .app-shell { padding-top: calc(var(--ui-topbar-height, 64px) + 20px); padding-bottom: 32px; }
   body .page-transition, body .app-shell-main, body .dashboard-shell { gap: var(--ui-gap); }
-  body .home-hero { margin-top: -20px; }
+  body .home-hero { margin-top: -28px; }
 
   /* Page headers: shorter, still clear hierarchy */
   body .ui-section-header { padding: 16px 22px 14px; gap: 14px; }
@@ -417,3 +417,18 @@ body .ui-dialog { border-radius: var(--uma-radius-lg); box-shadow: 0 16px 48px #
   body .topbar .dashboard-actions .danger-btn .topbar-action-label { display: none; }
   body .topbar .dashboard-actions .danger-btn { width: 36px; min-width: 36px; padding-inline: 0; }
 }
+
+/* ---- Fill leftover space instead of leaving gaps ---- */
+/* Home: the monthly event card grows its banner to match the news grid */
+body .home-month-panel .home-month-carousel { flex: 1; }
+body .home-month-panel .home-month-slide { flex: 1; display: flex; min-height: 0; }
+body .home-month-panel .home-month-slide > .news-listing-card { flex: 1; display: flex; flex-direction: column; width: 100%; }
+body .home-month-panel .news-listing-banner { flex: 1 1 auto; height: auto; min-height: 150px; max-height: 320px; object-fit: cover; }
+body .home-month-panel .news-listing-content { flex: 0 0 auto; }
+/* Profile lower panels: loadout rows share the height of the zone card */
+body .profile-redesign .skill-loadout-card { display: flex; flex-direction: column; height: 100%; }
+body .profile-redesign .skill-loadout-list { flex: 1 1 auto; grid-auto-rows: 1fr; align-content: stretch; }
+body .profile-redesign .skill-loadout-preset-bar { margin-top: 0; padding-bottom: 14px; }
+/* Edit stats modal: no dead space under the buttons */
+body .stats-modal .edit-stats-actions { margin: 6px 0 0; padding: 10px 24px 18px; }
+body .stats-modal .save-message:empty { display: none; }

@@ -374,12 +374,8 @@ export default function SkillsPage({ userId, username, onSkillEquipped }) {
               <div className="skill-icon-box">
                 {getSkillIcon(skill.icon)}
               </div>
-              {/* <div className="skill-id">{skill.id}</div> */}
-              <h3>{skill.name}</h3>
-            </div>
-
-            <div className="skill-main-row">
-              <div className="skill-content">
+              <div className="skill-title-block">
+                <h3>{skill.name}</h3>
                 <div className="content-meta-row">
                   <span>CD&nbsp; {skill.cooldown}</span>
                   <span className="skill-cost">
@@ -388,7 +384,11 @@ export default function SkillsPage({ userId, username, onSkillEquipped }) {
                   </span>
                   <span>{skill.target}</span>
                 </div>
+              </div>
+            </div>
 
+            <div className="skill-main-row">
+              <div className="skill-content">
                 <div className="skill-trigger">
                   <strong>เงื่อนไข:</strong> {skill.trigger}
                 </div>

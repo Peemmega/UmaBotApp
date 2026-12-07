@@ -5,6 +5,9 @@ import './index.css'
 import App from './App.jsx'
 import './styles/academyUi.css'
 import './styles/density.css'
+import './styles/profileModals.css'
+import './styles/charactersRedesign.css'
+import './styles/skillsRedesign.css'
 
 import { setupDiscordDeepLink } from "./services/discordAuth";
 
