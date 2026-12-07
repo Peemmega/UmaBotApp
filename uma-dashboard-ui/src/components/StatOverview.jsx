@@ -2,6 +2,11 @@ import { statMeta } from "../data/statMeta";
 import { getGradeImage, statLetter } from "../utils/grade";
 import { useGameConfig } from "../api/useGameConfig";
 import StatRadar from "./StatRadar";
+import useCountUp from "../hooks/useCountUp";
+
+function CountValue({ value }) {
+  return <>{useCountUp(value)}</>;
+}
 
 // Radar chart + one row per stat. Used on the profile sheet and as the live preview in the edit modal.
 export default function StatOverview({ values }) {
@@ -22,7 +27,7 @@ export default function StatOverview({ values }) {
                 <span className="stat-overview-bar"><i style={{ width: `${Math.min(100, (value / max) * 100)}%`, background: color }} /></span>
               </span>
               <img src={getGradeImage(letter)} alt={letter} className="grade-image" />
-              <span className="stat-overview-value">{value}</span>
+              <span className="stat-overview-value"><CountValue value={value} /></span>
             </li>
           );
         })}

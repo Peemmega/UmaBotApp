@@ -1,4 +1,5 @@
 import { statMeta } from "../data/statMeta";
+import useCountUp from "../hooks/useCountUp";
 
 const SIZE = 340;
 const C = SIZE / 2;
@@ -17,6 +18,7 @@ export default function StatRadar({ values, max = 12, className = "" }) {
   const highest = Math.max(...statMeta.map(({ key }) => Number(values?.[key]) || 0));
   const safeMax = Math.min(Math.max(1, max), Math.max(MIN_SCALE, highest));
   const total = statMeta.reduce((sum, { key }) => sum + (Number(values?.[key]) || 0), 0);
+  const shownTotal = useCountUp(total, 700);
   const dataRadii = statMeta.map(({ key }) => R * Math.min(1, Math.max(0, (Number(values?.[key]) || 0) / safeMax)));
 
   return (
@@ -38,7 +40,7 @@ export default function StatRadar({ values, max = 12, className = "" }) {
           </g>
         );
       })}
-      <text className="stat-radar-total" x={C} y={C} textAnchor="middle" dominantBaseline="central">{total}</text>
+      <text className="stat-radar-total" x={C} y={C} textAnchor="middle" dominantBaseline="central">{shownTotal}</text>
     </svg>
   );
 }

@@ -1,3 +1,5 @@
+import { useId } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { gameNavItems } from "../../design/navigation";
 import { playSound } from "../../utils/soundManager";
 
@@ -7,6 +9,8 @@ export default function GameNav({
   items = gameNavItems,
   profileType = "trainee",
 }) {
+  const barId = useId();
+  const reducedMotion = useReducedMotion();
   const baseItems = items.filter(
     (item) => item.key !== "tcg" && item.key !== "race"
   );
@@ -21,7 +25,9 @@ export default function GameNav({
         const Icon = item.Icon;
         const contents = (
           <>
-            <span className="game-nav-active-bar" aria-hidden="true" />
+            {isActive
+              ? <motion.span layoutId={`nav-bar-${barId}`} className="game-nav-active-bar" aria-hidden="true" transition={reducedMotion ? { duration: 0 } : { type: "spring", stiffness: 520, damping: 38 }} />
+              : <span className="game-nav-active-bar" aria-hidden="true" />}
             <span className="sidebar-icon game-nav-icon" aria-hidden="true">
               {Icon ? <Icon size={21} strokeWidth={2.6} /> : item.icon}
             </span>

@@ -21,8 +21,8 @@ export default function PageTransition({ children, className = "" }) {
   return (
     <motion.div
       className={`page-transition ${className}`.trim()}
-      initial={prefersReducedMotion ? false : { opacity: 0 }}
-      animate={{ opacity: 1 }}
+      initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0 }}
       transition={transition}
     >

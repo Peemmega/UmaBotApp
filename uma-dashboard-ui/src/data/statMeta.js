@@ -16,7 +16,8 @@ export const statMeta = [
     effects: (v) => [
       `เพิ่มคะแนนเมื่อทอย +${fmt(v)} (บนเนินขึ้น +${fmt(3 * v)})`,
       `ลดโทษ Blocked −${fmt(v)}%`,
-      `ความเร่งต่อครั้ง +${fmt(0.14 * v)} ถึง +${fmt(0.28 * v)}`,
+      // 0.6 + (0.1 × Power × 2)
+      `ความเร่งต่อครั้ง +${Number((0.6 + 0.1 * v * 2).toFixed(2))}`,
     ] },
   { key: "gut", label: "Guts", icon: gutIcon, color: "#ec407a", soft: "#ffe1eb",
     effects: (v, config) => {

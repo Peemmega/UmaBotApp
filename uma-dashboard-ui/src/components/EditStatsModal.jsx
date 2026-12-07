@@ -115,6 +115,7 @@ export default function EditStatsModal({ userId, player, onClose, onSaved, freeS
           <span className="edit-points-total">/ {totalPool}</span>
         </div>}
 
+        <div className="edit-stats-body">
         <div className="edit-stats-preview"><StatOverview values={draftStats} /></div>
 
         <div className="edit-stats-list">
@@ -147,6 +148,7 @@ export default function EditStatsModal({ userId, player, onClose, onSaved, freeS
               </div>
             );
           })}
+        </div>
         </div>
 
         <div className="edit-stats-actions">

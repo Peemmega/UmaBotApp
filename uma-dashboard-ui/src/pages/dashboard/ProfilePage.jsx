@@ -327,7 +327,7 @@ export default function ProfilePage({
       <>
       <StaggerContainer className={`dashboard-shell profile-stagger profile-redesign role-profile role-profile-${profileType}`}>
         <StaggerItem>
-          <section className="profile-card profile-identity-card profile-hero" id="profile-overview">
+          <section className={`profile-card profile-identity-card profile-hero${activeProfilePage === "overview" ? "" : " is-compact"}`} id="profile-overview">
             <div className="profile-hero-art" aria-hidden="true" />
             <div className="profile-body">
               <div className="profile-avatar-wrap">
@@ -518,7 +518,7 @@ export default function ProfilePage({
       <StaggerContainer className="dashboard-shell profile-stagger profile-redesign">
           {readOnly && <StaggerItem><button type="button" className="team-member-profile-back-button" onClick={onBack}>← กลับทีมของฉัน</button></StaggerItem>}
           <StaggerItem>
-          <section className="profile-card profile-identity-card profile-hero" id="profile-overview">
+          <section className={`profile-card profile-identity-card profile-hero${activeProfilePage === "overview" ? "" : " is-compact"}`} id="profile-overview">
             <div className="profile-hero-art" aria-hidden="true" />
             <div className="profile-body">
               <div className="profile-avatar-wrap">
