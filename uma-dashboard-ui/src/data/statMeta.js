@@ -13,9 +13,25 @@ export const statMeta = [
   { key: "stamina", label: "Stamina", icon: staminaIcon, color: "#ff4a0a", soft: "#ffe3e4",
     effects: (v) => [`พลังเริ่มต้น ${800 + 100 * v}`, `เพิ่มคะแนนเมื่อทอย +${fmt(v)}`] },
   { key: "power", label: "Power", icon: powerIcon, color: "#ffc72c", soft: "#fff0cf",
-    effects: (v) => [`ลดโทษ Blocked −${fmt(v)}%`, "เพิ่มโบนัสทอยตาม Power (เนินขึ้น ×3)"] },
+    effects: (v) => [
+      `เพิ่มคะแนนเมื่อทอย +${fmt(v)} (บนเนินขึ้น +${fmt(3 * v)})`,
+      `ลดโทษ Blocked −${fmt(v)}%`,
+      `ความเร่งต่อครั้ง +${fmt(0.14 * v)} ถึง +${fmt(0.28 * v)} (ตามสายวิ่ง × ความถนัดสนาม)`,
+    ] },
   { key: "gut", label: "Guts", icon: gutIcon, color: "#ec407a", soft: "#ffe1eb",
-    effects: (v) => [`Phase 3–4 โบนัสทอย +${fmt(v)}`, `In Pack ลดต้นทุน Stamina −${fmt(2 * v)}%`] },
+    effects: (v, config) => {
+      const base = config?.stamina_penalty_base_percent;
+      const reduction = config?.stamina_penalty_guts_reduction;
+      const fatigue = Number.isFinite(base) && Number.isFinite(reduction) && reduction > 0
+        ? [`Fatigue ลดผล Run เหลือ ${fmt(Math.max(0, base - reduction * v))}%`] : [];
+      return [
+        `Phase 3–4 เพิ่มคะแนนเมื่อทอย +${fmt(v)}`,
+        `ถูกบังชน +${fmt(3 * v)} ต่อคู่แข่ง (สูงสุด 2 คน = +${fmt(6 * v)})`,
+        `เทิร์นถัดไปคงโบนัสครึ่งหนึ่ง (ขั้นต่ำ +${fmt(v)})`,
+        `In Pack Phase 3–4 ลดต้นทุน Stamina −${fmt(2 * v)}%`,
+        ...fatigue,
+      ];
+    } },
   { key: "wit", label: "Wit", icon: witIcon, color: "#69e08c", soft: "#d9f7f1",
     effects: (v) => [`Mana เริ่มต้น ${100 + 10 * v}`, `ฟื้น Mana ต่อเทิร์น +${10 + 2 * v}`] },
 ];

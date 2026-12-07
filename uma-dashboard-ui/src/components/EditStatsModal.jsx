@@ -129,7 +129,7 @@ export default function EditStatsModal({ userId, player, onClose, onSaved, freeS
               <div className="edit-stat-row" key={key} data-stat={key}>
                 <span className="stat-overview-icon" style={{ background: soft }}><img src={icon} alt="" /></span>
                 <div className="edit-stat-label">{label}</div>
-                <ul className="edit-stat-effects">{effects(value).map((line) => <li key={line}>{line}</li>)}</ul>
+                <ul className="edit-stat-effects">{effects(value, config).map((line) => <li key={line}>{line}</li>)}</ul>
 
                 <div className="edit-stat-controls">
                   <button

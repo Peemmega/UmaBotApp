@@ -899,3 +899,33 @@
   .edit-stat-row { grid-template-columns: 43px minmax(0, 1fr) auto; row-gap: 4px; }
   .edit-stat-row .edit-stat-effects { grid-column: 1 / -1; order: 5; }
 }
+
+/* ---- Compact identity hero (desktop) ---- */
+@media (min-width: 901px) {
+  .profile-redesign .profile-hero { min-height: 0; }
+  .profile-redesign .profile-hero-art { height: 190px; }
+  .profile-redesign .profile-identity-card .profile-body {
+    grid-template-columns: minmax(150px, 16%) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) 58px;
+    min-height: 0;
+    padding: 12px 16px 12px;
+    gap: 8px 20px;
+  }
+  .profile-redesign .profile-identity-card .profile-avatar-wrap { padding: 6px 6px 7px; border-radius: 14px; }
+  .profile-redesign .profile-identity-card .profile-avatar { flex: none; height: auto; }
+  .profile-redesign .profile-identity-card .profile-image-btn,
+  .profile-redesign .profile-identity-card .profile-image-upload-btn { padding: 4px 9px; font-size: 10px; }
+  .profile-redesign .profile-identity-card .profile-identity-kicker { margin-bottom: 1px; font-size: 11px; }
+  .profile-redesign .profile-identity-card .profile-name { font-size: clamp(22px, 2vw, 28px); line-height: 1.15; }
+  .profile-redesign .profile-identity-card .profile-id { margin-top: 6px; }
+  .profile-redesign .profile-identity-card .profile-discord-id { gap: 6px; padding: 5px 10px; font-size: 12px; }
+  .profile-redesign .profile-identity-card .profile-discord-id img { width: 18px; height: 18px; }
+  .profile-redesign .profile-identity-card .profile-edit-info-btn { margin-top: 6px; padding: 5px 11px; font-size: 11px; }
+  .profile-redesign .profile-identity-card .profile-edit-info-btn img { width: 15px; height: 15px; }
+  .profile-redesign .profile-identity-card .profile-resources { padding: 4px 10px; border-radius: 14px; }
+  .profile-redesign .profile-identity-card .resource-label { font-size: 10px; }
+  .profile-redesign .profile-identity-card .resource-pill { min-height: 26px; gap: 7px; }
+  .profile-redesign .profile-identity-card .resource-value { font-size: 17px; }
+  .profile-redesign .profile-identity-card .resource-icon { width: 20px; height: 20px; }
+  .profile-redesign .profile-section-nav button { padding: 7px 11px; }
+}
