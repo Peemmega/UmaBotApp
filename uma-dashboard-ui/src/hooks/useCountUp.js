@@ -7,11 +7,10 @@ export default function useCountUp(target, duration = 600) {
   const fromRef = useRef(0);
   const firstRun = useRef(true);
 
+  const reduced = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
   useEffect(() => {
-    if (typeof window === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setValue(end);
-      return undefined;
-    }
+    if (reduced) return undefined;
     const from = firstRun.current ? 0 : fromRef.current;
     firstRun.current = false;
     const start = performance.now();
@@ -26,7 +25,7 @@ export default function useCountUp(target, duration = 600) {
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [end, duration]);
+  }, [end, duration, reduced]);
 
-  return value;
+  return reduced ? end : value;
 }
