@@ -1,8 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { mainStats, aptitudeRows } from "../../data/dashboardConfig";
-import StatCell from "../../components/StatCell";
-import AptitudeItem from "../../components/AptitudeItem";
+import ProfileStatsSheet from "../../components/ProfileStatsSheet";
 import EditAptitudes from "../../components/EditAptitudes";
 import ResourcePill from "../../components/ResourcePill";
 import EditStatsModal from "../../components/EditStatsModal";
@@ -14,7 +12,7 @@ import skillIcon from "../../assets/icons/skillPoint.webp";
 import editIcon from "../../assets/icons/change_icon.webp";
 import discordIcon from "../../assets/icons/discord_icon.webp";
 import { playSound } from "../../utils/soundManager";
-import { Badge, SearchInput, SectionHeader } from "../../components/ui";
+import { Badge, SearchInput } from "../../components/ui";
 import { StaggerContainer, StaggerItem } from "../../components/AnimatedStagger";
 import ProfileImageCropModal from "../../components/ProfileImageCropModal";
 import SkillLoadoutPanel from "../../components/SkillLoadoutPanel";
@@ -22,7 +20,6 @@ import ProfileSkillLibrary from "../../components/ProfileSkillLibrary";
 import ProfileRaceStats from "../../components/ProfileRaceStats";
 import BasicProfileEditor from "../../components/BasicProfileEditor";
 import "../../styles/profilePage.css";
-import horseshoeIcon from "../../assets/icons/horseshoe.webp";
 
 const fansIcon = `${BOT_API_BASE}/app/assets/icons/fans.png`;
 const aptitudeIcons = {
@@ -414,23 +411,19 @@ export default function ProfilePage({
 
         {isTrainer && activeProfilePage === "stats" && <div className="profile-stats-page">
             <div className="profile-data-panel">
-              <StaggerItem><section className="sheet-card main-stats-card padding_container">
-                <div className="section-header-row"><div className="main-stats-header">
-                  <SectionHeader title="ค่าสถานะพื้นฐาน" kicker="Trainer Sheet" className="profile-section-header" />
-                  <button type="button" className={`update-stats-btn ${isEditStatsOpen ? "active" : ""}`} aria-expanded={isEditStatsOpen} onClick={() => setIsEditStatsOpen((prev) => !prev)}>
-                    <svg className="update-stats-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 11h3v6H3zm5-7h3v13H8zm5 4h3v9h-3z" fill="currentColor" /></svg>
-                    {isEditStatsOpen ? "ปิดปรับแต่ง Stats" : "ปรับแต่ง Stats"}
-                  </button>
-                </div></div>
-                <div className="stats-grid">{mainStats.map((item) => <StatCell key={item.key} statKey={item.key} label={item.label} value={profilePlayer?.[item.key]} />)}</div>
-                {isEditStatsOpen && <EditStatsModal userId={userId} player={player} freeStats onClose={() => setIsEditStatsOpen(false)} onSaved={(updated) => {
+              <StaggerItem><ProfileStatsSheet
+                player={profilePlayer}
+                kicker="Trainer Sheet"
+                aptitudeIcons={aptitudeIcons}
+                isEditStatsOpen={isEditStatsOpen}
+                onToggleEdit={() => setIsEditStatsOpen((prev) => !prev)}
+                statsEditor={isEditStatsOpen && <EditStatsModal userId={userId} player={player} freeStats onClose={() => setIsEditStatsOpen(false)} onSaved={(updated) => {
                   updateProfilePlayer((prev) => ({ ...prev, ...updated }));
                   setIsEditStatsOpen(false);
                 }} />}
-              </section></StaggerItem>
-              <StaggerItem><section className="sheet-card"><div className="title-banner trainer-aptitude-heading"><h2>Aptitudes</h2><button type="button" className="update-stats-btn" aria-expanded={editingAptitudes} onClick={() => setEditingAptitudes((open) => !open)}>{editingAptitudes ? "ปิดปรับ Aptitude" : "ปรับ Aptitude"}</button></div><div className="padding-content"><div className="aptitude-table">
-                {aptitudeRows.map((row) => <div className="aptitude-row" key={row.title}><div className="aptitude-row-title">{row.title}</div><div className="aptitude-row-items">{row.items.map((item) => <AptitudeItem key={item.key} label={item.label} value={profilePlayer?.[item.key]} icon={aptitudeIcons[item.key]} />)}</div></div>)}
-              </div>{editingAptitudes && <EditAptitudes player={profilePlayer} onCancel={() => setEditingAptitudes(false)} onSaved={(updated) => { updateProfilePlayer((prev) => ({ ...prev, ...updated })); setEditingAptitudes(false); }} />}</div></section></StaggerItem>
+                aptitudeAction={<button type="button" className="update-stats-btn" aria-expanded={editingAptitudes} onClick={() => setEditingAptitudes((open) => !open)}>{editingAptitudes ? "ปิดปรับ Aptitude" : "ปรับ Aptitude"}</button>}
+                aptitudeEditor={editingAptitudes && <EditAptitudes player={profilePlayer} onCancel={() => setEditingAptitudes(false)} onSaved={(updated) => { updateProfilePlayer((prev) => ({ ...prev, ...updated })); setEditingAptitudes(false); }} />}
+              /></StaggerItem>
             </div>
 
             <div className="profile-lower-grid">
@@ -621,49 +614,16 @@ export default function ProfilePage({
           {activeProfilePage === "stats" && <div className="profile-stats-page">
           <div className="profile-data-panel">
           <StaggerItem>
-          <section className="sheet-card main-stats-card padding_container">
-            <div className="section-header-row">
-              <div className="main-stats-header">
-                <SectionHeader
-                  title="ค่าสถานะพื้นฐาน"
-                  kicker="Trainee Sheet"
-                  className="profile-section-header"
-                />
-
-                {!readOnly && <button
-                  type="button"
-                  className={`update-stats-btn ${isEditStatsOpen ? "active" : ""}`}
-                  aria-expanded={isEditStatsOpen}
-                  onClick={() => {
-                    if (isEditStatsOpen) {
-                      playSound("close");
-
-                    } else {
-                      playSound("open");
-                    }
-                    setIsEditStatsOpen((prev) => !prev);
-                  }}
-                >
-                  <svg className="update-stats-icon" viewBox="0 0 20 20" aria-hidden="true">
-                    <path d="M3 11h3v6H3zm5-7h3v13H8zm5 4h3v9h-3z" fill="currentColor" />
-                  </svg>
-                  {isEditStatsOpen ? "ปิดปรับแต่ง Stats" : "ปรับแต่ง Stats"}
-                </button>}
-              </div>
-            </div>
-
-            <div className="stats-grid">
-              {mainStats.map((item) => (
-                <StatCell
-                  key={item.key}
-                  statKey={item.key}
-                  label={item.label}
-                  value={profilePlayer?.[item.key]}
-                />
-              ))}
-            </div>
-
-            {!readOnly && isEditStatsOpen && (
+          <ProfileStatsSheet
+            player={profilePlayer}
+            kicker="Trainee Sheet"
+            aptitudeIcons={aptitudeIcons}
+            isEditStatsOpen={isEditStatsOpen}
+            onToggleEdit={readOnly ? null : () => {
+              playSound(isEditStatsOpen ? "close" : "open");
+              setIsEditStatsOpen((prev) => !prev);
+            }}
+            statsEditor={!readOnly && isEditStatsOpen && (
               <EditStatsModal
                 userId={userId}
                 player={player}
@@ -677,35 +637,7 @@ export default function ProfilePage({
                 }}
               />
             )}
-          </section>
-          </StaggerItem>
-
-          <StaggerItem>
-          <section className="sheet-card">
-            <div className="title-banner">
-              <h2><img src={horseshoeIcon} alt="" className="aptitude-title-icon" />ค่าความถนัด</h2>
-            </div>
-
-            <div className="padding-content">
-              <div className="aptitude-table">
-                {aptitudeRows.map((row) => (
-                  <div className="aptitude-row" key={row.title}>
-                    <div className="aptitude-row-title">{row.title}</div>
-                    <div className="aptitude-row-items">
-                      {row.items.map((item) => (
-                        <AptitudeItem
-                          key={item.key}
-                          label={item.label}
-                          value={profilePlayer?.[item.key]}
-                          icon={aptitudeIcons[item.key]}
-                        />
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
+          />
           </StaggerItem>
 
           </div>

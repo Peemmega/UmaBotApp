@@ -8,13 +8,9 @@ import { BOT_API_BASE } from "../api/playerApi";
 import { APP_BASE_URL } from "../api/appConfig";
 import { useGameConfig } from "../api/useGameConfig";
 
-const STAT_KEYS = [
-  ["speed", "Speed"],
-  ["stamina", "Stamina"],
-  ["power", "Power"],
-  ["gut", "Gut"],
-  ["wit", "Wit"],
-];
+import { statMeta } from "../data/statMeta";
+import StatOverview from "./StatOverview";
+
 export default function EditStatsModal({ userId, player, onClose, onSaved, freeStats = false }) {
   const { config, error: configError } = useGameConfig();
   const maxStat = config?.max_core_stat;
@@ -123,13 +119,17 @@ export default function EditStatsModal({ userId, player, onClose, onSaved, freeS
 
   return (
     <Dialog className="stats-modal stats-modal-wide" backdropClassName="modal-backdrop" title="ปรับค่าสถานะ" description={freeStats ? "ปรับค่าสถานะ Trainer โดยไม่ใช้ Stats Points" : "จัดสรร Stats Points ให้พร้อมสำหรับการฝึกและการแข่งขัน"} closeDisabled={saving} onClose={onClose}>
-        <div className="edit-stats-grid">
-          {STAT_KEYS.map(([key, label]) => {
+        <div className="edit-stats-preview"><StatOverview values={draftStats} /></div>
+
+        <div className="edit-stats-list">
+          {statMeta.map(({ key, label, icon, soft, effects }) => {
             const value = draftStats[key] ?? 1;
 
             return (
-              <div className="edit-stat-card" key={key}>
+              <div className="edit-stat-row" key={key} data-stat={key}>
+                <span className="stat-overview-icon" style={{ background: soft }}><img src={icon} alt="" /></span>
                 <div className="edit-stat-label">{label}</div>
+                <ul className="edit-stat-effects">{effects(value).map((line) => <li key={line}>{line}</li>)}</ul>
 
                 <div className="edit-stat-controls">
                   <button
