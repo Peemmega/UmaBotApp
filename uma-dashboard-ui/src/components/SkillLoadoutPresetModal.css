@@ -1,3 +1,38 @@
+/* ---------- Entry button on the Skill Loadout card ---------- */
+.skill-loadout-preset-bar {
+  display: flex;
+  padding: 2px 12px 14px;
+}
+
+.skill-loadout-preset-button {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: 1px dashed var(--uma-border-strong);
+  border-radius: var(--uma-radius-md);
+  background: var(--uma-primary-faint);
+  color: var(--uma-primary-dark);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background var(--uma-duration-base), border-color var(--uma-duration-base), transform var(--uma-duration-base);
+}
+
+.skill-loadout-preset-button:hover,
+.skill-loadout-preset-button:focus-visible {
+  background: var(--uma-gradient-primary);
+  border-style: solid;
+  border-color: transparent;
+  color: var(--uma-on-primary);
+  outline: none;
+  transform: translateY(-1px);
+}
+
+/* ---------- Modal shell ---------- */
 .skill-preset-backdrop {
   position: fixed;
   inset: 0;
@@ -5,81 +40,245 @@
   display: grid;
   place-items: center;
   padding: 16px;
-  background: rgba(28, 20, 40, 0.52);
+  background: rgba(24, 40, 30, 0.5);
   backdrop-filter: blur(8px);
   overscroll-behavior: contain;
 }
 
-.skill-loadout-preset-bar {
-  display: flex;
-  justify-content: right;
-  padding: 6px 18px 12px;
-}
-
-.skill-loadout-preset-button {
-  border: 0;
-  border-radius: 10px;
-  padding: 8px 5%;
-  background: var(--uma-gradient-primary);
-  color: white;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 900;
-  text-shadow: 0 0 8px #1010102e;
-  cursor: pointer;
-}
-
 .skill-preset-modal {
-  width: min(680px, 100%);
+  width: min(640px, 100%);
   max-height: calc(100dvh - 32px);
   overflow-y: auto;
-  border: 1px solid rgba(255, 255, 255, 0.75);
-  border-radius: 20px;
+  border: 1px solid var(--uma-border);
+  border-radius: var(--uma-radius-xl);
   background: var(--uma-surface);
   box-shadow: var(--uma-shadow-pop);
+  animation: skill-preset-pop var(--uma-duration-slow) var(--uma-ease-pop);
+}
+
+@keyframes skill-preset-pop {
+  from { opacity: 0; transform: translateY(10px) scale(0.97); }
+  to { opacity: 1; transform: none; }
 }
 
 .skill-preset-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
   padding: 18px 22px;
-  color: white;
-  background: var(--uma-gradient-training);
+  background: var(--uma-gradient-panel);
+  color: var(--uma-ink);
+  border-bottom: 1px solid var(--uma-border);
 }
 
-.skill-preset-header span { font-size: 12px; font-weight: 900; text-transform: uppercase; }
-.skill-preset-header h2 { margin: 3px 0 0; font-size: 26px; font-weight: 1000; text-shadow: 0 0 8px #1010102e;}
-.skill-preset-header button { width: 34px; height: 34px; border: 0; border-radius: 50%; background: rgba(255,255,255,.18); color: white; font-size: 24px; cursor: pointer; }
-.skill-preset-intro, .skill-preset-message, .skill-preset-loading { margin: 16px 20px; color: var(--uma-ink-soft); font-weight: 700; }
-.skill-preset-message { margin: 14px 20px 0; padding: 9px 12px; border-radius: 10px; color: var(--uma-primary-dark); background: color-mix(in srgb, var(--uma-primary) 10%, white); }
-.skill-preset-message.is-success { color: #3f8a1f; background: rgba(236, 252, 203, 0.9); }
-.skill-preset-message.is-error { color: #a63a4d; background: rgba(255, 228, 232, 0.9); }
-.skill-preset-loading { margin-top: 0; text-align: center; }
-.skill-preset-list { padding-top: 14px; }
+.skill-preset-header span {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: var(--uma-radius-pill);
+  background: var(--uma-primary);
+  color: var(--uma-on-primary);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
 
-.skill-preset-list { display: grid; gap: 12px; padding: 0 20px 20px; }
-.skill-preset-item { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px; align-items: start; padding: 14px; border: 1px solid color-mix(in srgb, var(--uma-primary) 25%, transparent); border-radius: 14px; background: color-mix(in srgb, var(--uma-primary) 5%, var(--uma-surface)); }
-.skill-preset-slot { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; color: white; background: var(--uma-primary); font-weight: 1000; }
-.skill-preset-content { min-width: 0; }
-.skill-preset-content label { display: grid; gap: 5px; color: var(--uma-ink); font-size: 12px; font-weight: 900; }
-.skill-preset-content input { width: 100%; border: 1px solid color-mix(in srgb, var(--uma-primary) 30%, transparent); border-radius: 9px; padding: 8px 10px; background: white; color: var(--uma-ink); font: inherit; font-weight: 800; }
-.skill-preset-content p { margin: 8px 0 0; overflow-wrap: anywhere; color: var(--uma-ink-soft); font-size: 13px; }
-.skill-preset-skill-list { margin-top: 10px; gap: 7px; }
-.skill-preset-skill-list .skill-loadout-item { min-height: 0; padding: 9px; cursor: default; }
-.skill-preset-skill-list .skill-loadout-name { font-size: 13px; }
-.skill-preset-item.is-active { border-color: rgba(111, 185, 47, 0.7); background: color-mix(in srgb, #8fd34a 10%, var(--uma-surface)); }
-.skill-preset-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 12px; }
-.skill-preset-actions button { min-width: 72px; border: 0; border-radius: 9px; padding: 7px 14px; background: var(--uma-gradient-primary); color: white; font: inherit; font-size: 13px; font-weight: 900; text-shadow: 0 0 8px #1010102e; cursor: pointer; transition: transform .15s ease, box-shadow .15s ease, opacity .15s ease; }
-.skill-preset-actions button:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 5px 13px rgba(59, 41, 66, 0.18); }
-.skill-preset-actions .is-secondary { color: var(--uma-primary-dark); background: color-mix(in srgb, var(--uma-primary) 12%, white); border: 1px solid color-mix(in srgb, var(--uma-primary) 35%, transparent); text-shadow: none; }
-.skill-preset-actions .is-danger { background: #b94b5e; }
-.skill-preset-actions button:disabled { cursor: not-allowed; opacity: .5; }
-.skill-preset-badge { margin-right: auto; padding: 4px 10px; border-radius: 999px; background: rgba(236, 252, 203, 0.9); color: #4b9c24; font-size: 12px; font-weight: 900; }
+.skill-preset-header h2 { margin: 8px 0 0; font-size: 22px; font-weight: 800; text-shadow: none; }
+.skill-preset-header p { margin: 4px 0 0; color: var(--uma-muted); font-size: 13px; font-weight: 600; }
+
+.skill-preset-header button {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--uma-border);
+  border-radius: 50%;
+  background: var(--uma-surface);
+  color: var(--uma-ink);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background var(--uma-duration-fast), transform var(--uma-duration-fast);
+}
+
+.skill-preset-header button:hover { background: var(--uma-primary-faint); transform: rotate(90deg); }
+
+/* ---------- Current loadout strip ---------- */
+.skill-preset-current {
+  display: grid;
+  gap: 8px;
+  margin: 16px 20px 0;
+  padding: 12px 14px;
+  border-radius: var(--uma-radius-md);
+  background: var(--uma-surface-tint);
+  border: 1px solid var(--uma-border);
+}
+
+.skill-preset-current-label {
+  color: var(--uma-primary-dark);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+/* ---------- Status message ---------- */
+.skill-preset-message {
+  margin: 14px 20px 0;
+  padding: 9px 12px;
+  border-radius: var(--uma-radius-sm);
+  background: var(--uma-primary-faint);
+  color: var(--uma-primary-dark);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.skill-preset-message.is-success { background: color-mix(in srgb, var(--uma-success) 16%, var(--uma-surface)); color: color-mix(in srgb, var(--uma-success) 60%, #0b3a22); }
+.skill-preset-message.is-error { background: color-mix(in srgb, var(--uma-danger) 14%, var(--uma-surface)); color: color-mix(in srgb, var(--uma-danger) 70%, #4a0f18); }
+
+/* ---------- Preset cards ---------- */
+.skill-preset-list { display: grid; gap: 14px; padding: 16px 20px 20px; }
+
+.skill-preset-item {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--uma-border);
+  border-radius: var(--uma-radius-lg);
+  background: var(--uma-surface);
+  box-shadow: var(--uma-shadow-soft);
+  transition: border-color var(--uma-duration-base), box-shadow var(--uma-duration-base);
+}
+
+.skill-preset-item:hover { border-color: var(--uma-border-strong); }
+
+.skill-preset-item.is-active {
+  border-color: var(--uma-primary);
+  background: linear-gradient(180deg, var(--uma-surface), var(--uma-surface-tint));
+  box-shadow: var(--uma-focus-ring);
+}
+
+.skill-preset-item.is-empty { border-style: dashed; box-shadow: none; background: var(--uma-surface-raised); }
+
+.skill-preset-item-head { display: flex; align-items: center; gap: 10px; }
+
+.skill-preset-slot {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--uma-radius-sm);
+  background: var(--uma-gradient-primary);
+  color: var(--uma-on-primary);
+  font-weight: 900;
+}
+
+.skill-preset-name {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--uma-radius-sm);
+  background: transparent;
+  color: var(--uma-ink);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  transition: border-color var(--uma-duration-fast), background var(--uma-duration-fast);
+}
+
+.skill-preset-name:hover { border-color: var(--uma-border); }
+.skill-preset-name:focus { outline: none; border-color: var(--uma-primary); background: var(--uma-surface); box-shadow: var(--uma-focus-ring); }
+
+.skill-preset-badge {
+  flex: none;
+  padding: 3px 10px;
+  border-radius: var(--uma-radius-pill);
+  background: var(--uma-primary);
+  color: var(--uma-on-primary);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.skill-preset-empty { margin: 0; color: var(--uma-muted); font-size: 13px; font-weight: 600; }
+
+/* ---------- Skill chips (2 x 2) ---------- */
+.skill-preset-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+
+.skill-preset-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--uma-border);
+  border-radius: var(--uma-radius-sm);
+  background: var(--uma-surface);
+}
+
+.skill-preset-chip.is-empty { border-style: dashed; background: transparent; }
+.skill-preset-chip .skill-icon-box { flex: none; width: 32px; height: 32px; }
+
+.skill-preset-chip-index {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--uma-radius-xs);
+  background: var(--uma-primary-faint);
+  color: var(--uma-primary-dark);
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.skill-preset-chip-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--uma-ink);
+  font-size: 13px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.skill-preset-chip .skill-loadout-cd { flex: none; padding: 3px 7px; }
+
+/* ---------- Actions ---------- */
+.skill-preset-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+
+.skill-preset-actions button {
+  min-width: 84px;
+  padding: 8px 16px;
+  border: 1px solid transparent;
+  border-radius: var(--uma-radius-sm);
+  background: var(--uma-gradient-primary);
+  color: var(--uma-on-primary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform var(--uma-duration-fast), box-shadow var(--uma-duration-fast), opacity var(--uma-duration-fast);
+}
+
+.skill-preset-actions button:hover:not(:disabled) { transform: translateY(-1px); box-shadow: var(--uma-shadow-soft); }
+.skill-preset-actions button:focus-visible { outline: none; box-shadow: var(--uma-focus-ring); }
+.skill-preset-actions .is-secondary { background: var(--uma-surface); border-color: var(--uma-border-strong); color: var(--uma-primary-dark); }
+.skill-preset-actions .is-danger { min-width: 0; background: transparent; border-color: color-mix(in srgb, var(--uma-danger) 45%, transparent); color: var(--uma-danger); }
+.skill-preset-actions button:disabled { cursor: not-allowed; opacity: 0.5; }
+
+.skill-preset-loading { margin: 0 20px 16px; text-align: center; color: var(--uma-muted); font-weight: 700; }
 
 @media (max-width: 560px) {
-  .skill-preset-item { grid-template-columns: 30px minmax(0, 1fr); }
-  .skill-preset-actions { grid-column: 2; justify-content: flex-start; }
-  .skill-preset-skill-list { grid-template-columns: 1fr; }
+  .skill-preset-chips { grid-template-columns: 1fr; }
+  .skill-preset-actions { justify-content: stretch; }
+  .skill-preset-actions button { flex: 1; }
+  .skill-preset-header h2 { font-size: 19px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skill-preset-modal { animation: none; }
 }

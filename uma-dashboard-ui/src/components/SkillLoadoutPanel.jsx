@@ -108,7 +108,7 @@ export default function SkillLoadoutPanel({ userId, username, player, refreshKey
       {!readOnly && <div className="skill-loadout-preset-bar">
         <button type="button" className="skill-loadout-preset-button" onClick={() => setIsPresetOpen(true)}>
           <Settings size={18} aria-hidden="true" />
-          <span>จัดการสกิลล่วงหน้า</span>
+          <span>จัดการชุดสกิล (Presets)</span>
         </button>
       </div>}
 

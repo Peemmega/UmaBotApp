@@ -1845,11 +1845,11 @@ html {
 }
 
 .skill-loadout-item {
-  min-height: 48px;
-  padding: 7px 9px;
-  border-radius: var(--uma-radius-sm);
-  background: rgba(255, 255, 255);
-  border: 1px solid rgba(123, 79, 145, 0.12);
+  min-height: 54px;
+  padding: 7px 10px;
+  border-radius: var(--uma-radius-md);
+  background: var(--uma-surface);
+  border: 1px solid var(--uma-border);
   display: flex;
   align-items: center;
   gap: 10px;
@@ -1910,7 +1910,13 @@ html {
 
 .skill-loadout-empty {
   color: var(--uma-muted);
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+button.skill-loadout-item:disabled {
+  border-style: dashed;
+  background: var(--uma-surface-raised);
 }
 
 .skill-loadout-detail-backdrop {
