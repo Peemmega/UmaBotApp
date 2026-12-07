@@ -421,7 +421,7 @@ export default function ProfilePage({
                   updateProfilePlayer((prev) => ({ ...prev, ...updated }));
                   setIsEditStatsOpen(false);
                 }} />}
-                aptitudeAction={<button type="button" className="update-stats-btn" aria-expanded={editingAptitudes} onClick={() => setEditingAptitudes((open) => !open)}>{editingAptitudes ? "ปิดปรับ Aptitude" : "ปรับ Aptitude"}</button>}
+                aptitudeAction={<button type="button" className={`stats-panel-btn ${editingAptitudes ? "active" : ""}`} aria-expanded={editingAptitudes} onClick={() => setEditingAptitudes((open) => !open)}>{editingAptitudes ? "ปิดปรับ Aptitude" : "ปรับ Aptitude"}</button>}
                 aptitudeEditor={editingAptitudes && <EditAptitudes player={profilePlayer} onCancel={() => setEditingAptitudes(false)} onSaved={(updated) => { updateProfilePlayer((prev) => ({ ...prev, ...updated })); setEditingAptitudes(false); }} />}
               /></StaggerItem>
             </div>

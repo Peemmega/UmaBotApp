@@ -3,6 +3,8 @@
 :root {
   --ui-gap: 18px;
   --ui-card-pad: 18px;
+  /* One gutter + one content width for every page, the topbar and the home hero copy. */
+  --ui-gutter: clamp(16px, 3.6vw, 15%);
 }
 
 /* ---- Topbar: one row (brand | nav | actions) on desktop ---- */
@@ -69,46 +71,6 @@
   body .home-lower-note { margin-top: 16px; padding: 16px 20px; }
 }
 
-/* ---- Profile stats sheet: radar | stats | aptitudes in one view ---- */
-body .stats-sheet { padding: 18px 22px 20px; }
-body .stats-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
-body .stats-sheet-head .profile-section-header { margin: 0; padding: 0; text-align: left; justify-self: start; justify-content: flex-start; }
-body .stats-sheet-head .ui-section-header-title { font-size: clamp(20px, 1.8vw, 26px); }
-body .stats-sheet-head .update-stats-btn { position: static; grid-column: auto; grid-row: auto; justify-self: auto; padding: 9px 16px; font-size: 13px; border-radius: 14px; }
-body .stats-sheet-aptitude-title { margin: 0 0 10px; }
-body .stats-sheet-aptitude-title h2 { font-size: 18px; }
-body .stats-sheet-aptitude-title .aptitude-title-icon { width: 22px; height: 22px; }
-
-@media (min-width: 1100px) {
-  body .stats-sheet-body { display: grid; grid-template-columns: 250px minmax(0, 1fr) minmax(0, 1.05fr); gap: 22px; align-items: center; }
-  body .stats-sheet-body > .stat-overview { display: contents; }
-  body .stats-sheet-body .stat-radar { max-width: 250px; }
-  body .stat-overview-list { gap: 8px; }
-  body .stat-overview-row { padding: 7px 14px 7px 9px; gap: 11px; border-radius: 14px; grid-template-columns: 38px minmax(0, 1fr) auto 28px; }
-  body .stat-overview-icon { width: 38px; height: 38px; border-radius: 11px; }
-  body .stat-overview-icon img { width: 25px; height: 25px; }
-  body .stat-overview-name { font-size: 14px; }
-  body .stat-overview-row .grade-image { height: 28px; }
-  body .stat-overview-value { font-size: 22px; }
-  body .stat-overview-body { gap: 5px; }
-  body .stats-sheet-apt .apt-groups { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  body .stats-sheet-apt .apt-group { padding: 10px 12px; gap: 8px; border-radius: 14px; grid-template-columns: 64px minmax(0, 1fr); align-items: center; }
-  body .stats-sheet-apt .apt-group-title { font-size: 13px; }
-  body .stats-sheet-apt .apt-group-title::after { display: none; }
-  body .stats-sheet-apt .apt-group-items { gap: 6px; }
-  body .stats-sheet-apt .apt-group[data-count="2"] .apt-group-items { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  body .stats-sheet-apt .aptitude-item { min-height: 34px; padding: 3px 9px; border-radius: 10px; }
-  body .stats-sheet-apt .aptitude-grade-image { height: 22px; }
-  body .stats-sheet-apt .aptitude-name { font-size: 12px; }
-}
-@media (max-width: 1099px) {
-  body .stats-sheet-body { display: grid; gap: 18px; }
-  body .stats-sheet-apt .apt-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
-body .stats-sheet-head .ui-section-header { padding: 0; }
-body .stats-sheet-head .ui-section-header * { text-align: left; }
-@media (min-width: 1100px) { body .stats-sheet-body { align-items: start; } body .stats-sheet-body .stat-radar { align-self: center; } body .stats-sheet-body .stat-overview-list { align-self: center; } }
 
 /* ---- Profile hero collapses to a slim bar on non-overview tabs (desktop) ---- */
 @media (min-width: 901px) {
@@ -133,10 +95,6 @@ body .stats-sheet-head .ui-section-header * { text-align: left; }
   body .profile-redesign .profile-hero.is-compact .profile-resources { grid-column: 3; grid-row: 1; }
 }
 
-body .profile-redesign .stats-sheet { padding: 16px 22px 20px; }
-body .profile-redesign .stats-sheet .stats-sheet-head { margin: 0 0 14px; }
-body .profile-redesign .stats-sheet .stats-sheet-head .profile-section-header { margin: 0; padding: 0; justify-self: start; text-align: left; justify-content: flex-start; width: auto; }
-body .profile-redesign .stats-sheet .stats-sheet-head .ui-section-header-title { font-size: clamp(20px, 1.8vw, 26px); }
 
 /* ---- Directory pages (skills / races / characters): compact toolbars, denser grids ---- */
 @media (min-width: 901px) {
@@ -199,3 +157,219 @@ body .profile-redesign .stats-sheet .stats-sheet-head .ui-section-header-title {
   body .edit-stats-actions { padding: 8px 24px 16px; }
 }
 @media (max-width: 899px) { body .edit-stats-body { display: block; } }
+
+/* ---- One container: topbar, pages and home sections share the same left/right edges ---- */
+@media (min-width: 761px) {
+  body .app-shell { padding-left: var(--ui-gutter); padding-right: var(--ui-gutter); }
+  body .topbar { padding-left: max(var(--ui-gutter), calc((100% - var(--ui-page-width)) / 2)); padding-right: max(var(--ui-gutter), calc((100% - var(--ui-page-width)) / 2)); }
+  body :is(.news-page, .tools-page, .room-booking-page, .skills-page, .characters-page, .home-page, .system-guide, .tutorials-page, .races-page) { width: 100%; max-width: none; margin-inline: 0; }
+  body :is(.home-events, .home-lower-note) { width: 100%; max-width: none; margin-inline: 0; }
+  body .home-hero-copy { width: min(var(--ui-page-width), calc(100% - 2 * var(--ui-gutter))); }
+}
+
+/* =====================================================================
+   Typography system: one scale, four weights (400 / 500 / 700 / 800).
+   display 44 · title 26 · section 20 · card 16 · body 14 · small 12 · kicker 11
+   ===================================================================== */
+:root {
+  --fs-display: clamp(32px, 3.4vw, 44px);
+  --fs-title: 26px;
+  --fs-section: 20px;
+  --fs-card: 16px;
+  --fs-body: 14px;
+  --fs-small: 12px;
+  --fs-kicker: 11px;
+}
+
+/* Kickers / eyebrows */
+body :is(.ui-section-header-kicker, .topbar-kicker, .home-eyebrow, .booking-eyebrow, .home-month-kicker, .profile-identity-kicker, .ui-section-header .ui-section-header-kicker),
+body .profile-redesign .profile-identity-card .profile-identity-kicker { font-size: var(--fs-kicker); font-weight: 800; letter-spacing: .12em; line-height: 1.2; }
+
+/* Page titles */
+body :is(.ui-section-header-title, .booking-create-heading h2, .room-booking-title-wrap h2, .news-page h1, .tools-page h1) { font-size: var(--fs-title); font-weight: 800; line-height: 1.25; letter-spacing: -.01em; }
+body .profile-redesign .profile-identity-card .profile-name, body .profile-redesign .profile-hero .profile-name { font-size: var(--fs-title); font-weight: 800; }
+body .home-page .home-hero h1, body .home-hero h1 { font-size: var(--fs-display); font-weight: 800; line-height: 1.25; letter-spacing: -.02em; }
+
+/* Section titles */
+body :is(.home-section-heading h2, .news-month-title h2, .commu-system-heading h2, .title-banner :is(h2, h3), .basic-profile-editor h2, .system-guide-section h2, .stats-sheet-aptitude-title h2, .ui-dialog-heading h2) { font-size: var(--fs-section); font-weight: 800; line-height: 1.3; letter-spacing: 0; }
+body .commu-system-heading h2 { font-size: calc(var(--fs-section) + 6px); }
+body .profile-redesign .profile-section-header .ui-section-header-title { font-size: var(--fs-title); }
+
+/* Card titles */
+body :is(.commu-system-caption h3, .home-month-heading h3, .news-listing-card h3, .news-entry-card h3, .tutorial-card h3, .booking-room-card h3, .zone-name-row h3, .skill-card h3, .character-card h3) { font-size: var(--fs-card); font-weight: 700; line-height: 1.4; }
+body :is(.ui-empty-state strong, .page-placeholder strong, .booking-empty strong, .booking-empty h3, .ui-game-card.page-empty-state strong) { font-size: var(--fs-card); font-weight: 700; }
+
+/* Body / helper text / controls */
+body :is(.ui-empty-state, .page-placeholder, .news-empty, .ui-game-card.page-empty-state span, .home-hero-copy p, .news-listing-card p) { font-size: var(--fs-body); line-height: 1.65; }
+body :is(.news-listing-meta time, .home-month-position, .home-month-count) { font-size: var(--fs-small); }
+body select, body select option { font-size: var(--fs-body); }
+body select { font-weight: 500; }
+body :is(.green-btn, .white-btn, .ui-button, .filter-btn, .home-primary-action, .home-secondary-action, .basic-profile-editor-actions button, .update-stats-btn) { font-size: 13px; font-weight: 700; }
+body .basic-profile-editor-actions button { font-size: 14px; }
+
+/* Wit calculator table: compact so all 12 rows fit */
+body :is(.wit-label-cell, .wit-turn-heading, .wit-table th, .wit-table td) { font-size: 15px; font-weight: 700; }
+body .wit-table :is(th, td) { padding-block: 9px; }
+body .wit-rate-card strong { font-size: 22px; }
+
+/* ---- Basic profile editor: 3 short fields per row, tighter controls ---- */
+body .basic-profile-editor { padding: 18px 22px 20px; border-radius: 18px; }
+body .basic-profile-editor-heading { padding-bottom: 12px; }
+body .basic-profile-editor-heading > div > span { font-size: var(--fs-kicker); letter-spacing: .12em; }
+body .basic-profile-editor-heading h2 { margin: 2px 0 0; padding: 0; text-indent: 0; font-size: var(--fs-section); }
+body .basic-profile-editor-heading button, body .basic-profile-editor-actions button { min-height: 38px; padding: 8px 14px; font-size: 13px; }
+body .basic-profile-editor-field > span { font-size: 13px; }
+body .basic-profile-editor-field small, body .basic-profile-editor-error, body .basic-profile-editor-notice, body .basic-profile-editor-message { font-size: var(--fs-small); }
+body .basic-profile-editor-field :is(input, select, textarea) { min-height: 38px; padding: 7px 11px; font-size: var(--fs-body); }
+body .basic-profile-editor-field textarea { min-height: 64px; }
+body .basic-profile-editor-copy p, body .basic-profile-editor-intro { font-size: var(--fs-body); }
+@media (min-width: 1000px) {
+  body .basic-profile-editor-form { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px 14px; padding-top: 14px; }
+  body .basic-profile-editor-form > .basic-profile-editor-field { grid-column: span 2; }
+  body .basic-profile-editor-form > .basic-profile-editor-field.is-wide, body .basic-profile-editor-form > .is-wide { grid-column: 1 / -1; }
+}
+body .basic-profile-editor-heading, body .basic-profile-editor-heading * { text-align: left; }
+
+/* =====================================================================
+   Race replay: back link on top, sticky runner list, compact playback
+   ===================================================================== */
+body .race-replay-page { display: flex; flex-direction: column; gap: 14px; }
+body .race-replay-page .replay-heading { order: -1; margin-top: 0; }
+body .replay-back { min-height: 34px; padding: 5px 12px; font-size: 13px; font-weight: 700; }
+body .replay-race-title, body .replay-race-title h1 { text-align: left; }
+body .replay-race-title h1 { margin: 0; font-size: var(--fs-section); font-weight: 800; line-height: 1.3; }
+body .replay-stage-context { margin-top: 10px; padding: 7px 12px; }
+body .replay-stage-turn { font-size: 13px; }
+@media (min-width: 1001px) {
+  body .replay-workspace { grid-template-columns: minmax(0, 1.7fr) minmax(340px, 1fr); gap: 16px; }
+  body .replay-field-column { gap: 12px; }
+  body .replay-field { padding: 16px 18px 0; border-radius: 16px; }
+  body .replay-field-axis { padding: 10px 0 8px; font-size: 12px; }
+  body .race-replay-page .race-replay-stage { height: clamp(250px, 36vh, 330px); }
+  body .race-replay-page .race-player-marker { width: 38px; height: 38px; border-width: 3px; }
+  body .race-replay-page .race-player-marker__fallback { font-size: 15px; }
+  body .replay-field-key { padding: 10px 0; font-size: 12px; }
+  body .replay-playback { padding: 12px 18px 10px; border-radius: 14px; }
+  body .replay-phase-controls { margin-bottom: 10px; }
+  body .replay-phase-controls button { min-height: 30px; font-size: 12px; }
+  body .replay-transport button { height: 34px; }
+  body .replay-scrubber { margin: 12px 0 8px; font-size: 12px; }
+  body .replay-turn-list button { min-height: 36px; flex-basis: 34px; gap: 3px; }
+  body .replay-runners { position: sticky; top: calc(var(--ui-topbar-height, 64px) + 14px); max-height: calc(100vh - var(--ui-topbar-height, 64px) - 28px); border-radius: 16px; }
+  body .replay-runners-heading { padding: 14px 16px 10px; }
+  body .replay-runner-list { flex: 1 1 auto; max-height: none; }
+  body .replay-runner-select { padding: 12px 14px 8px; }
+  body .replay-runner-content { padding: 0 14px 10px 49px; }
+  body .replay-actions { margin-top: 8px; gap: 6px; }
+  body .replay-run-details { margin-top: 8px; }
+}
+body .replay-runner-name > strong { font-size: 14px; }
+body .replay-runner-score strong { font-size: 18px; }
+body .replay-actions li { font-size: 13px; }
+body .replay-lane-labels small { display: none; }
+body .replay-lane-labels > span { font-size: 14px; }
+body .replay-runner-content, body .replay-runner-content * { text-align: left; }
+body .replay-runner-content .replay-run-details dd { text-align: right; }
+body .replay-no-actions { margin: 6px 0 0; }
+
+
+/* =====================================================================
+   Profile stats sheet: two equal panels (stats | aptitudes), theme tokens only
+   ===================================================================== */
+body .stats-sheet { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: stretch; padding: 0; border: 0; background: transparent; box-shadow: none; }
+@media (min-width: 1100px) { body .stats-sheet { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+body .stats-panel { display: flex; flex-direction: column; gap: 14px; padding: 18px 20px 20px; border: 1px solid var(--uma-border); border-radius: var(--uma-radius-lg); background: var(--uma-surface); box-shadow: var(--uma-shadow-soft); }
+body .stats-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+body .stats-panel-head > div { display: grid; gap: 2px; text-align: left; }
+body .stats-panel-kicker { color: var(--uma-primary-dark); font-size: var(--fs-kicker); font-weight: 800; letter-spacing: .12em; text-transform: uppercase; line-height: 1.2; }
+body .stats-panel-head h2 { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--uma-ink); font-size: var(--fs-section); font-weight: 800; line-height: 1.3; text-align: left; }
+body .stats-panel-head .aptitude-title-icon { width: 22px; height: 22px; object-fit: contain; }
+
+/* One button style for both actions, driven by the active theme */
+body .stats-panel-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 36px; padding: 7px 14px; border: 0; border-radius: 12px; background: linear-gradient(135deg, var(--uma-primary), var(--uma-primary-dark)); color: #fff; font: inherit; font-size: 13px; font-weight: 700; line-height: 1; box-shadow: 0 3px 0 color-mix(in srgb, var(--uma-primary-dark) 78%, #000), 0 6px 12px color-mix(in srgb, var(--uma-primary-dark) 18%, transparent); cursor: pointer; transition: transform .18s ease, box-shadow .18s ease, filter .18s ease; position: static; }
+body .stats-panel-btn:hover { transform: translateY(-1px); filter: brightness(1.05); }
+body .stats-panel-btn:active, body .stats-panel-btn.active { transform: translateY(2px); box-shadow: 0 1px 0 color-mix(in srgb, var(--uma-primary-dark) 78%, #000); }
+body .stats-panel-btn svg { width: 16px; height: 16px; flex: none; }
+
+/* Stats panel: radar + rows */
+body .stats-panel .stat-overview { grid-template-columns: 190px minmax(0, 1fr); gap: 18px; align-items: center; flex: 1; }
+body .stats-panel .stat-radar { max-width: 190px; }
+body .stats-panel .stat-radar-area { fill: color-mix(in srgb, var(--uma-primary) 72%, transparent); stroke: var(--uma-primary-dark); }
+body .stats-panel .stat-overview-list { gap: 8px; }
+body .stats-panel .stat-overview-row { grid-template-columns: 38px minmax(0, 1fr) auto 28px; gap: 11px; padding: 7px 14px 7px 9px; border-radius: 14px; border-color: var(--uma-border); background: var(--uma-surface); box-shadow: none; }
+body .stats-panel .stat-overview-icon { width: 38px; height: 38px; border-radius: 11px; }
+body .stats-panel .stat-overview-icon img { width: 25px; height: 25px; }
+body .stats-panel .stat-overview-name { font-size: 14px; }
+body .stats-panel .stat-overview-body { gap: 5px; }
+body .stats-panel .stat-overview-row .grade-image { height: 28px; }
+body .stats-panel .stat-overview-value { font-size: 22px; }
+
+/* Aptitude panel: three evenly spaced groups, one row of chips each */
+body .stats-panel .apt-groups { display: grid; grid-template-rows: repeat(3, 1fr); gap: 10px; flex: 1; }
+body .stats-panel .apt-group { display: grid; align-content: center; gap: 8px; padding: 10px 12px; border: 1px solid var(--uma-border); border-radius: 14px; background: color-mix(in srgb, var(--uma-bg-soft) 55%, var(--uma-surface)); }
+body .stats-panel .apt-group-title { display: flex; align-items: center; gap: 8px; color: var(--uma-primary-dark); font-size: 13px; font-weight: 800; }
+body .stats-panel .apt-group-title::after { content: ""; flex: 1; height: 1px; background: var(--uma-border); }
+body .stats-panel .apt-group-items { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+body .stats-panel .apt-group[data-count="2"] .apt-group-items { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+body .stats-panel .aptitude-item { min-height: 40px; padding: 4px 9px; border: 1px solid var(--uma-border); border-radius: 10px; background: var(--uma-surface); box-shadow: none; gap: 4px; }
+body .stats-panel .aptitude-name { font-size: 13px; font-weight: 700; }
+body .stats-panel .aptitude-grade-image { height: 24px; }
+body .stats-panel .aptitude-icon { width: 22px; height: 22px; font-size: 13px; }
+@media (max-width: 1099px) {
+  body .stats-panel .stat-overview { grid-template-columns: 170px minmax(0, 1fr); }
+  body .stats-panel .apt-group-items { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) { body .stats-panel .stat-overview { grid-template-columns: 1fr; } }
+
+/* Stats page: panels sit directly on the page background (no wrapper card) */
+body .profile-data-panel:has(> * > .stats-sheet), body .profile-data-panel:has(.stats-sheet) { padding: 0; border: 0; background: transparent; box-shadow: none; }
+body .profile-data-panel:has(.stats-sheet)::before, body .profile-data-panel:has(.stats-sheet)::after { display: none; }
+body .stats-panel .apt-groups { grid-template-columns: minmax(0, 1fr); }
+body .profile-redesign .stats-sheet { padding: 0; border: 0; background: transparent; box-shadow: none; }
+body .stats-panel .apt-group[data-count="4"] .aptitude-icon { display: none; }
+body .stats-panel .apt-group[data-count="4"] .aptitude-item { padding: 4px 8px; }
+body .stats-panel .stat-overview { grid-template-columns: 200px minmax(0, 1fr); }
+body .stats-panel .stat-radar { max-width: 200px; }
+
+/* =====================================================================
+   Profile on phones / narrow screens
+   ===================================================================== */
+@media (max-width: 900px) {
+  body .stats-panel { padding: 14px 14px 16px; }
+  body .stats-panel .stat-overview { grid-template-columns: 1fr; gap: 12px; }
+  body .stats-panel .stat-radar { max-width: 220px; margin-inline: auto; }
+  body .stats-panel .apt-groups { grid-template-rows: none; }
+  body .stats-panel .apt-group-items { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body .stats-panel .apt-group[data-count="4"] .aptitude-icon { display: grid; }
+}
+@media (max-width: 520px) {
+  body .profile-redesign { gap: 12px; }
+  body .profile-redesign .profile-identity-card .profile-body { grid-template-columns: 84px minmax(0, 1fr); grid-template-rows: auto auto; padding: 14px 12px 12px; gap: 10px 12px; min-height: 0; }
+  body .profile-redesign .profile-identity-card .profile-avatar-wrap { grid-row: 1; padding: 4px 4px 6px; transform: none; border-radius: 14px; }
+  body .profile-redesign .profile-identity-card .profile-avatar { transform: none; height: 76px; }
+  body .profile-redesign .profile-identity-card .profile-avatar-actions { transform: none; }
+  body .profile-redesign .profile-identity-card .profile-identity-kicker { display: none; }
+  body .profile-redesign .profile-identity-card .profile-info { padding: 8px 10px; border-radius: 12px; background: color-mix(in srgb, var(--uma-surface) 88%, transparent); }
+  body .profile-redesign .profile-identity-card .profile-name { font-size: 20px; }
+  body .profile-redesign .profile-identity-card .profile-resources { grid-column: 1 / -1; grid-row: 2; }
+  body .profile-redesign .profile-hero-art { height: 100%; }
+  /* tabs stay reachable while scrolling */
+  body .profile-redesign .profile-section-nav { position: sticky; top: calc(var(--ui-topbar-height, 56px) + 6px); z-index: 20; overflow-x: auto; scrollbar-width: none; backdrop-filter: blur(8px); }
+  body .profile-redesign .profile-section-nav button { flex: 1 0 auto; white-space: nowrap; }
+  /* basic info form: short fields share a row */
+  body .basic-profile-editor { padding: 14px 14px 16px; }
+  body .basic-profile-editor-form { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  body .basic-profile-editor-form > .basic-profile-editor-field { grid-column: span 1; }
+  body .basic-profile-editor-form > .is-wide, body .basic-profile-editor-form > .basic-profile-editor-field.is-wide { grid-column: 1 / -1; }
+  body .basic-profile-editor-form > .basic-profile-editor-field:has(.basic-profile-editor-date), body .basic-profile-editor-form > .basic-profile-editor-field:has(textarea:not([rows="1"])) { grid-column: 1 / -1; }
+  body .basic-profile-editor-heading { flex-wrap: wrap; }
+}
+@media (max-width: 900px) {
+  body .profile-redesign .profile-hero, body .profile-redesign .profile-identity-card { min-height: 0; }
+  body .profile-redesign .profile-identity-card .profile-body { min-height: 0; padding-bottom: 12px; }
+}
+
+/* Remaining green accents follow the role theme */
+body .profile-redesign :is(.profile-image-upload-btn, .trainer-team-invite-action button) { background: var(--uma-gradient-primary); border-color: transparent; color: #fff; }
+body[data-profile-theme="trainer"] .aptitude-title-icon, body.profile-theme-trainer .aptitude-title-icon { filter: hue-rotate(190deg); }
+body[data-profile-theme="npc"] .aptitude-title-icon, body.profile-theme-npc .aptitude-title-icon { filter: grayscale(.85); }

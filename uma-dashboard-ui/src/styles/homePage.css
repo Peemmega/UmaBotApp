@@ -30,9 +30,9 @@
   justify-items: start; 
   width: min(70%, 1200px); 
   padding: 52px clamp(20px,5vw,30px); }
-.home-eyebrow { display: inline-flex; align-items: center; gap: 8px; color: #a44b63; font-size: 11px; font-weight: 900; letter-spacing: .16em; }
+.home-eyebrow { display: inline-flex; align-items: center; gap: 8px; color: #a44b63; font-size: 11px; font-weight: 800; letter-spacing: .16em; }
 .home-hero h1 { margin: 18px 0 13px; color: var(--home-navy); font-size: clamp(34px, 4.2vw, 58px); line-height: 1.12; letter-spacing: -.045em; }
-.home-page .home-hero h1 { margin: 20px 0 16px; font-size: clamp(40px, 4.5vw, 66px); font-weight: 850; line-height: 1.28; letter-spacing: -.035em; }
+.home-page .home-hero h1 { margin: 20px 0 16px; font-size: clamp(40px, 4.5vw, 66px); font-weight: 800; line-height: 1.28; letter-spacing: -.035em; }
 .home-hero h1 span { color: var(--home-coral); }
 .home-hero-copy p { margin: 0; color: #5f5d69; font-size: 15px; line-height: 1.9; }
 .home-page .home-hero-copy p { max-width: 660px; font-size: clamp(15px, 1.2vw, 18px); line-height: 1.85; }
@@ -53,7 +53,7 @@
 .home-page .home-section-heading p { font-size: clamp(14px, 1.05vw, 16px); line-height: 1.7; }
 .home-view-all { flex: 0 0 auto; padding: 10px 0 5px; background: transparent; color: #b44b61; font-size: 12px; font-weight: 800; }
 .home-page .home-view-all { font-size: clamp(13px, .95vw, 15px); }
-.home-event-summary { display: flex; justify-content: space-between; gap: 12px; margin: 0 2px 11px; color: var(--home-muted); font-size: 10px; font-weight: 850; letter-spacing: .1em; }
+.home-event-summary { display: flex; justify-content: space-between; gap: 12px; margin: 0 2px 11px; color: var(--home-muted); font-size: 10px; font-weight: 800; letter-spacing: .1em; }
 .home-event-summary span:last-child { letter-spacing: 0; }
 .home-event-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: clamp(205px, 25vh, 245px); gap: 13px; }
 .home-event-item { position: relative; height: 100%; min-width: 0; min-height: 0; align-self: stretch; }
@@ -90,7 +90,7 @@
 .home-month-panel .home-month-slide { display: flex; min-height: 0; flex: 1; }
 .home-month-panel .home-month-slide > .news-listing-card { flex: 1; }
 .home-news-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 13px; }
-.home-news-filters button { min-height: 34px; padding: 6px 12px; border: 1px solid #e9e4ea; border-radius: 8px 3px 15px 8px; background: #fff; color: #74717d; font: inherit; font-size: 11px; font-weight: 750; cursor: pointer; transition: background 150ms ease, color 150ms ease, border-color 150ms ease, box-shadow 150ms ease; }
+.home-news-filters button { min-height: 34px; padding: 6px 12px; border: 1px solid #e9e4ea; border-radius: 8px 3px 15px 8px; background: #fff; color: #74717d; font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; transition: background 150ms ease, color 150ms ease, border-color 150ms ease, box-shadow 150ms ease; }
 .home-page .home-news-filters button { font-size: 13px; }
 .home-news-filters button:hover { border-color: #e6a9b6; color: #a84760; }
 .home-news-filters button.is-active { border-color: var(--uma-primary); background: var(--uma-primary); color: #fff; box-shadow: 0 4px 12px #db6b8130; }
@@ -103,7 +103,7 @@
 .home-lower-note div { display: grid; gap: 3px; min-width: 0; }
 .home-lower-note strong { color: var(--home-navy); font-size: 13px; }
 .home-lower-note div span { color: var(--home-muted); font-size: 11px; }
-.home-lower-note button { margin-left: auto; flex: 0 0 auto; padding: 8px 0 8px 12px; background: transparent; color: #b44b61; font-size: 11px; font-weight: 850; }
+.home-lower-note button { margin-left: auto; flex: 0 0 auto; padding: 8px 0 8px 12px; background: transparent; color: #b44b61; font-size: 11px; font-weight: 800; }
 .home-page .home-lower-note strong { font-size: 16px; }
 .home-page .home-lower-note div span { font-size: 13px; line-height: 1.65; }
 .home-page .home-lower-note button { font-size: 13px; }
@@ -112,7 +112,7 @@
 .home-page .home-event-item .news-listing-card.is-compact .news-listing-content h3 { font-size: clamp(14px, 1.15vw, 17px); line-height: 1.45; }
 .home-page .home-event-item .news-listing-card.is-compact p { font-size: 12px; line-height: 1.5; }
 .home-page .home-event-item .news-listing-card.is-compact .news-listing-details { font-size: 12px; }
-.home-page .home-event-item .news-listing-card.is-compact .news-listing-content p { color: #526357; font-weight: 550; -webkit-line-clamp: 3; }
+.home-page .home-event-item .news-listing-card.is-compact .news-listing-content p { color: #526357; font-weight: 500; -webkit-line-clamp: 3; }
 
 @media (min-width: 1021px) {
   .home-upcoming-panel { display: flex; min-height: 0; flex-direction: column; align-self: stretch; }

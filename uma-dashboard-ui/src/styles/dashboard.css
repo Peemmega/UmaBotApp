@@ -27,7 +27,7 @@ body {
 .title-banner h3 {
   margin: 0;
   font-size: clamp(16px,6vw,20px);
-  font-weight: 600;
+  font-weight: 700;
   color: white;
 }
 
@@ -67,7 +67,7 @@ body {
   background: linear-gradient(135deg, #7bbf59, #4caf50);
   color: white;
   font-size: 16px;
-  font-weight: 900;
+  font-weight: 800;
   cursor: pointer;
 }
 
@@ -88,7 +88,7 @@ body {
   background: linear-gradient(180deg, #8dd62c 0%, #7cc61e 100%);
   color: white;
   font-size: clamp(15px, 2vw, 24px);
-  font-weight: 900;
+  font-weight: 800;
 }
 
 .stat-icon {
@@ -113,7 +113,7 @@ body {
 
 .aptitude-row-title {
   font-size: clamp(18px, 3vw, 22px);
-  font-weight: 900;
+  font-weight: 800;
   color: #7c3f15;
   text-align: center;
 }
@@ -131,7 +131,7 @@ body {
 
 .aptitude-name {
   font-size: clamp(16px, 3vw, 18px);
-  font-weight: 900;
+  font-weight: 800;
   color: #7c3f15;
 }
 
@@ -167,7 +167,7 @@ body {
 
 .edit-stats-points-value {
   font-size: 26px;
-  font-weight: 900;
+  font-weight: 800;
   color: #166534;
   line-height: 1.1;
   margin-top: 4px;
@@ -196,7 +196,7 @@ body {
 
 .edit-stat-label {
   font-size: 18px;
-  font-weight: 900;
+  font-weight: 800;
   color: #7c3f15;
 }
 
@@ -216,7 +216,7 @@ body {
 .edit-stat-value {
   min-width: 42px;
   font-size: 30px;
-  font-weight: 900;
+  font-weight: 800;
   color: #1f2937;
 }
 
@@ -267,7 +267,7 @@ body {
 
 .stat-value {
   font-size: clamp(20px,5vw,24px);
-  font-weight: 900;
+  font-weight: 800;
   min-width: 24px;
   color: #7c3f15;
   text-align: center;
@@ -279,7 +279,7 @@ body {
   border-radius: 999px;
   padding: 12px 24px;
   font-size: 16px;
-  font-weight: 900;
+  font-weight: 800;
   cursor: pointer;
 }
 
@@ -371,7 +371,7 @@ body {
 .rename-header h2 {
   margin: 0;
   font-size: 30px;
-  font-weight: 900;
+  font-weight: 800;
 }
 
 .rename-close-btn {
@@ -382,7 +382,7 @@ body {
   background: var(--uma-primary-dark);
   color: white;
   font-size: 22px;
-  font-weight: 900;
+  font-weight: 800;
   cursor: pointer;
 }
 
@@ -394,7 +394,7 @@ body {
 .rename-label {
   color: #7c3f15;
   font-size: 20px;
-  font-weight: 900;
+  font-weight: 800;
   margin-bottom: 12px;
 }
 
@@ -406,7 +406,7 @@ body {
   color: #7c3f15;
   background: white;
   font-size: 24px;
-  font-weight: 900;
+  font-weight: 800;
   text-align: center;
   outline: none;
 }
@@ -509,7 +509,7 @@ body {
 .title-banner h2 {
   margin: 0;
   font-size: clamp(17px, 2.1vw, 23px);
-  font-weight: 1000;
+  font-weight: 800;
   color: var(--uma-ink);
   text-shadow: none;
 }
@@ -536,7 +536,7 @@ body {
   margin: 0 0 4px;
   color: var(--uma-primary-dark);
   font-size: 16px;
-  font-weight: 900;
+  font-weight: 800;
   text-align: left;
 }
 
@@ -639,7 +639,7 @@ body {
 }
 
 .profile-crop-modal header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.profile-crop-modal header span { color: #338454; font-size: 12px; font-weight: 900; text-transform: uppercase; }
+.profile-crop-modal header span { color: #338454; font-size: 12px; font-weight: 800; text-transform: uppercase; }
 .profile-crop-modal header h2 { margin: 3px 0 0; color: var(--uma-ink); font-size: 22px; }
 .profile-crop-modal header button { width: 32px; height: 32px; border: 0; border-radius: 50%; background: #edf5ea; color: var(--uma-ink); font-size: 24px; cursor: pointer; }
 .profile-crop-modal > p { margin: 12px 0 18px; color: #617264; font-size: 13px; font-weight: 700; }
@@ -659,10 +659,10 @@ body {
 }
 .profile-crop-viewport:active { cursor: grabbing; }
 .profile-crop-viewport img { position: absolute; max-width: none; user-select: none; pointer-events: none; }
-.profile-crop-zoom { display: grid; grid-template-columns: 42px 1fr; align-items: center; gap: 12px; margin: 18px auto; color: #387b50; font-size: 13px; font-weight: 900; max-width: 320px; }
+.profile-crop-zoom { display: grid; grid-template-columns: 42px 1fr; align-items: center; gap: 12px; margin: 18px auto; color: #387b50; font-size: 13px; font-weight: 800; max-width: 320px; }
 .profile-crop-zoom input { accent-color: #35a962; }
 .profile-crop-modal footer { display: flex; justify-content: flex-end; gap: 10px; }
-.profile-crop-modal footer button { border: 0; border-radius: 10px; padding: 10px 14px; font-weight: 900; cursor: pointer; }
+.profile-crop-modal footer button { border: 0; border-radius: 10px; padding: 10px 14px; font-weight: 800; cursor: pointer; }
 .profile-crop-cancel { color: #5d6860; background: #e9efea; }
 .profile-crop-save { color: #fff; background: linear-gradient(135deg, #23964e, #55c96f); }
 .profile-crop-save:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -701,7 +701,7 @@ body {
   gap: 6px;
   color: var(--uma-ink);
   font-size: 14px;
-  font-weight: 900;
+  font-weight: 800;
   text-align: left;
 }
 
@@ -801,7 +801,7 @@ body {
   font-size: 17px;
 }
 
-.trainer-team-profile-link { color: var(--uma-primary); font-size: 12px; font-weight: 900; }
+.trainer-team-profile-link { color: var(--uma-primary); font-size: 12px; font-weight: 800; }
 
 .trainer-team-toolbar {
   display: grid;
@@ -882,8 +882,8 @@ body {
 }
 
 .team-member-profile-avatar-placeholder { display: grid; place-items: center; background: rgba(255,255,255,.18); font-size: 42px; }
-.team-member-profile-hero > div > span { font-size: 12px; font-weight: 900; opacity: .88; }
-.team-member-profile-hero h2 { margin: 6px 0 4px; font-size: 29px; font-weight: 1000; text-shadow: 0 0 8px #1010102e; }
+.team-member-profile-hero > div > span { font-size: 12px; font-weight: 800; opacity: .88; }
+.team-member-profile-hero h2 { margin: 6px 0 4px; font-size: 29px; font-weight: 800; text-shadow: 0 0 8px #1010102e; }
 .team-member-profile-hero p { margin: 0; font-weight: 700; opacity: .88; }
 .team-member-profile-fans { min-width: 96px; text-align: right; }
 .team-member-profile-fans span, .team-member-profile-fans strong { display: block; }
@@ -899,7 +899,7 @@ body {
 
 .team-member-aptitude-grid { display: grid; gap: 6px; }
 .team-member-aptitude-group { display: grid; grid-template-columns: 78px 1fr; align-items: center; gap: 12px; padding: 10px; border-radius: 12px; background: white; box-shadow: var(--uma-shadow-soft); }
-.team-member-aptitude-group > span { color: var(--team-member-primary); font-size: 14px; font-weight: 1000; }
+.team-member-aptitude-group > span { color: var(--team-member-primary); font-size: 14px; font-weight: 800; }
 .team-member-aptitude-group > div { display: flex; flex-wrap: wrap; gap: 8px; }
 .team-member-aptitude-group .aptitude-item { min-width: 72px; padding: 4px 6px; gap: 15px; }
 
@@ -976,7 +976,7 @@ body {
   color: white;
 }
 
-.team-invite-header span { font-size: 12px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
+.team-invite-header span { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
 .team-invite-header h2 { margin: 3px 0 0; color: white; }
 .team-invite-close {
   width: 34px; height: 34px; border: 0; border-radius: 50%; background: rgba(255,255,255,.22); color: white; font-size: 25px; cursor: pointer;
@@ -1008,7 +1008,7 @@ body {
 .team-invite-card img { width: 100%; height: 150px; border-radius: 7px; object-fit: cover; object-position: top; }
 .team-invite-card h3 { max-width: 100%; margin: 0; color: var(--uma-ink); font-size: 17px; text-align: center; overflow-wrap: anywhere; }
 .team-invite-card button {
-  width: 100%; border: 0; border-radius: var(--uma-radius-sm); padding: 9px; background: var(--uma-gradient-primary); color: white; font: inherit; font-weight: 900;
+  width: 100%; border: 0; border-radius: var(--uma-radius-sm); padding: 9px; background: var(--uma-gradient-primary); color: white; font: inherit; font-weight: 800;
   cursor: pointer;
 }
 .team-invite-empty { grid-column: 1 / -1; padding: 36px; color: var(--uma-muted); font-weight: 800; text-align: center; }
@@ -1059,7 +1059,7 @@ body {
 
 .profile-name {
   font-size: clamp(22px, 2.4vw, 28px);
-  font-weight: 900;
+  font-weight: 800;
   color: var(--uma-ink);
   line-height: 1;
   text-align: center;
@@ -1096,12 +1096,12 @@ body {
 .resource-label {
   font-size: 14px;
   color: #7c3f15;
-  font-weight: 900;
+  font-weight: 800;
 }
 
 .resource-value {
   font-size: 20px;
-  font-weight: 900;
+  font-weight: 800;
   color: #7c3f15;
 }
 
@@ -1115,7 +1115,7 @@ body {
 .section-title {
   text-align: center;
   font-size: clamp(18px, 2vw, 26px);
-  font-weight: 900;
+  font-weight: 800;
   color: #1f2937;
 }
 
@@ -1151,7 +1151,7 @@ body {
   background: var(--uma-gradient-training);
   color: white;
   font-size: clamp(15px, 1.2vw, 20px);
-  font-weight: 900;
+  font-weight: 800;
 }
 
 .stat-icon {
@@ -1211,7 +1211,7 @@ body {
   background: var(--uma-gradient-primary);
   color: white;
   font-size: 14px;
-  font-weight: 900;
+  font-weight: 800;
   cursor: pointer;
   box-shadow: 0 10px 18px rgba(69, 201, 111, 0.18);
   transition:
@@ -1257,7 +1257,7 @@ body {
   text-align: center;
   color: #84cc16;
   font-size: 16px;
-  font-weight: 1000;
+  font-weight: 800;
   margin-bottom: 6px;
 }
 
@@ -1289,7 +1289,7 @@ body {
 
 .profile-skill-name {
   font-size: 17px;
-  font-weight: 1000;
+  font-weight: 800;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1307,13 +1307,13 @@ body {
   background: #ecfccb;
   color: #3f6212;
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 800;
 }
 
 .profile-skill-empty {
   text-align: center;
   padding: 16px;
-  font-weight: 900;
+  font-weight: 800;
   color: #9a7a62;
 }
 
@@ -1324,7 +1324,7 @@ body {
   border-radius: 16px;
   padding: 4px 18px;
   font-size: 16px;
-  font-weight: 900;
+  font-weight: 800;
   cursor: pointer;
 }
 
@@ -1346,7 +1346,7 @@ body {
   color: white;
   text-align: center;
   font-size: 44px;
-  font-weight: 900;
+  font-weight: 800;
   padding: 12px;
 }
 
@@ -1404,7 +1404,7 @@ body {
   display: grid;
   place-items: center;
   color: #9a7a62;
-  font-weight: 900;
+  font-weight: 800;
   background: linear-gradient(135deg, #ddd, #f7f7f7);
 }
 
@@ -1412,7 +1412,7 @@ body {
   margin: 0;
   color: #815758;
   font-size: 24px;
-  font-weight: 900;
+  font-weight: 800;
 }
 
 .zone-divider {
@@ -1425,7 +1425,7 @@ body {
 .zone-summary {
   color: #815758;
   font-size: 18px;
-  font-weight: 900;
+  font-weight: 800;
   line-height: 1.65;
 }
 
@@ -1511,7 +1511,7 @@ body {
   outline: none;
   color: #815758;
   font-size: 32px;
-  font-weight: 900;
+  font-weight: 800;
   background: transparent;
   padding: 4px 52px 4px 0;
 }
@@ -1541,7 +1541,7 @@ body {
   align-items: center;
   color: #815758;
   font-size: 22px;
-  font-weight: 900;
+  font-weight: 800;
   margin-bottom: 10px;
 }
 
@@ -1563,7 +1563,7 @@ body {
   gap: 8px;
   color: #815758;
   font-size: 20px;
-  font-weight: 900;
+  font-weight: 800;
   text-align: left;
 }
 
@@ -1622,7 +1622,7 @@ body {
   border-radius: 10px;
   padding: 14px 22px;
   font-size: 24px;
-  font-weight: 900;
+  font-weight: 800;
   cursor: pointer;
 }
 
@@ -1834,7 +1834,7 @@ html {
   background: linear-gradient(135deg, #8fd34a, #6fb92f);
   color: white;
   font-size: 21px;
-  font-weight: 900;
+  font-weight: 800;
 }
 
 .skill-loadout-list {
@@ -1880,7 +1880,7 @@ html {
   border-radius: var(--uma-radius-xs);
   background: var(--uma-gradient-primary);
   color: #ffffff;
-  font-weight: 900;
+  font-weight: 800;
   display: grid;
   place-items: center;
 }
@@ -1905,13 +1905,13 @@ html {
   border-radius: 10px;
   padding: 5px 8px;
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 800;
 }
 
 .skill-loadout-empty {
   color: var(--uma-muted);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 button.skill-loadout-item:disabled {
@@ -1994,19 +1994,19 @@ button.skill-loadout-item:disabled {
   background: rgba(236, 252, 203, 0.84);
   color: #4b9c24;
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 800;
 }
 
 .skill-loadout-detail-modal p {
   margin: 0;
   font-size: 14px;
   line-height: 1.55;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .skill-loadout-detail-effects { margin-top: 14px; }
 .skill-loadout-detail-effects ul { margin: 7px 0 0; padding-left: 20px; }
-.skill-loadout-detail-effects li { margin-top: 4px; line-height: 1.5; font-size: 15px; font-weight: 600; }
+.skill-loadout-detail-effects li { margin-top: 4px; line-height: 1.5; font-size: 15px; font-weight: 700; }
 
 .skill-loadout-inline-icon {
   width: 20px;
@@ -2032,7 +2032,7 @@ button.skill-loadout-item:disabled {
   border-radius: 999px;
   background: #6fb92f;
   color: white;
-  font-weight: 900;
+  font-weight: 800;
   display: grid;
   place-items: center;
 }
@@ -2044,6 +2044,6 @@ button.skill-loadout-item:disabled {
 
 .sp-value {
   font-size: 28px;
-  font-weight: 900;
+  font-weight: 800;
   color: #6f4324;
 }

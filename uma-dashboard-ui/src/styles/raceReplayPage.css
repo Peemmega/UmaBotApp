@@ -31,8 +31,8 @@
 .replay-stage-context { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 12px; padding: 9px 12px; border: 1px solid var(--replay-line); border-radius: 8px; background: #f7faf5; color: var(--replay-ink); }
 .replay-stage-turn { display: inline-flex; align-items: baseline; gap: 4px; font-size: 13px; font-variant-numeric: tabular-nums; }
 .replay-stage-turn strong { font-weight: 800; }
-.replay-stage-turn small, .replay-stage-track small { color: var(--replay-muted); font-size: 10px; }
-.replay-stage-phase { padding: 3px 7px; border-radius: 5px; background: #e9f0e5; color: var(--replay-green); font-size: 10px; font-weight: 700; }
+.replay-stage-turn small, .replay-stage-track small { color: var(--replay-muted); font-size: 11px; }
+.replay-stage-phase { padding: 3px 7px; border-radius: 5px; background: #e9f0e5; color: var(--replay-green); font-size: 11px; font-weight: 700; }
 .replay-stage-track { display: inline-flex; align-items: baseline; gap: 6px; margin-left: auto; font-size: 11px; }
 .replay-stage-track strong { font-size: 12px; }
 .replay-workspace { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(330px, 1fr); align-items: start; gap: 20px; }
@@ -52,7 +52,7 @@
 .replay-lane-bands span:nth-child(odd) { background: #e5efdb; }
 .replay-lane-labels { position: absolute; inset: 0 auto 0 0; width: 42px; z-index: 1; background: #e0ead6; border-right: 1px solid #c1d4b5; pointer-events: none; }
 .replay-lane-labels > span { position: absolute; top: var(--lane-y); left: 0; width: 100%; transform: translateY(-50%); text-align: center; color: #4c6544; font-size: 16px; font-weight: 800; }
-.replay-lane-labels small { display: block; font-size: 9px; font-weight: 500; }
+.replay-lane-labels small { display: block; font-size: 11px; font-weight: 500; }
 .race-replay-page .race-position-track { position: absolute; inset: 0 22px 0 64px; z-index: 2; pointer-events: none; }
 .race-replay-page .race-position-lanes { display: none; }
 .race-replay-page .race-track-marker-wrap { position: absolute; top: var(--lane-y); left: calc(var(--progress) * 100%); z-index: 3; transform: translate(-50%, calc(-50% + var(--track-offset-y))); transition: left 650ms ease, top 650ms ease, transform 650ms ease, opacity 150ms ease; pointer-events: auto; }
@@ -66,7 +66,7 @@
 .race-replay-page .race-track-marker-wrap.is-selected .race-player-marker { outline: 2px solid #306743; outline-offset: 4px; }
 .race-replay-page .has-selection .race-track-marker-wrap:not(.is-selected) { opacity: .55; }
 .race-replay-page .race-track-marker-wrap:hover, .race-replay-page .race-track-marker-wrap:focus-within { z-index: 6; opacity: 1; }
-.replay-marker-name { position: absolute; bottom: -25px; left: 50%; max-width: 120px; padding: 2px 6px; border-radius: 4px; background: #fff; color: #233b30; box-shadow: 0 1px 4px #233b3026; font-size: 10px; font-weight: 700; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transform: translateX(-50%); opacity: 0; pointer-events: none; }
+.replay-marker-name { position: absolute; bottom: -25px; left: 50%; max-width: 120px; padding: 2px 6px; border-radius: 4px; background: #fff; color: #233b30; box-shadow: 0 1px 4px #233b3026; font-size: 11px; font-weight: 700; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transform: translateX(-50%); opacity: 0; pointer-events: none; }
 .race-replay-page .is-selected .replay-marker-name, .race-replay-page .race-track-marker-wrap:hover .replay-marker-name, .race-replay-page .race-track-marker-wrap:focus-within .replay-marker-name { opacity: 1; }
 .replay-field-key { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 14px 0; font-size: 11px; color: var(--replay-muted); }
 .replay-field-key > span { display: inline-flex; align-items: center; gap: 6px; }
@@ -104,7 +104,7 @@
 .replay-turn-list button.is-current { border-color: var(--replay-green); background: #edf4e9; color: var(--replay-green); }
 .replay-turn-list i, .replay-timeline-hint i { display: inline-block; width: 4px; height: 4px; border-radius: 50%; background: transparent; }
 .replay-turn-list .has-events, .replay-timeline-hint i { background: var(--replay-green); }
-.replay-timeline-hint { display: flex; align-items: center; gap: 7px; margin: 7px 0 0; color: var(--replay-muted); font-size: 10px; }
+.replay-timeline-hint { display: flex; align-items: center; gap: 7px; margin: 7px 0 0; color: var(--replay-muted); font-size: 11px; }
 .replay-runners { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--replay-line); border-radius: 18px; background: #fff; overflow: hidden; }
 .replay-runners-heading { padding: 20px 18px 14px; }
 .replay-runners-heading h2 { display: inline-flex; align-items: center; gap: 7px; font-size: 16px; }
@@ -115,26 +115,26 @@
 .replay-runner-select { width: 100%; display: grid; grid-template-columns: 26px 40px minmax(0, 1fr) auto; align-items: center; gap: 5%; padding: 16px 16px 10px; border: 0; background: transparent; text-align: left; color: var(--replay-ink); }
 .replay-runner-select:hover { background: #30674305; }
 .replay-runner-rank { font-size: 20px; font-weight: 800; text-align: center; line-height: 1.2; font-variant-numeric: tabular-nums; }
-.replay-runner-rank small { display: block; margin-top: 3px; font-size: 8px; font-weight: 500; color: var(--replay-muted); }
+.replay-runner-rank small { display: block; margin-top: 3px; font-size: 11px; font-weight: 500; color: var(--replay-muted); }
 .replay-runner-avatar { display: grid; place-items: center; position: relative; width: 38px; height: 38px; border: 2px solid var(--replay-gray); border-radius: 50%; background: #e8efdf; color: var(--replay-green); font-size: 17px; font-weight: 800; }
 .replay-runner-avatar[data-pack="in"] { border-color: var(--replay-gold); }
 .replay-runner-avatar img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
-.replay-runner-avatar > small { display: grid; place-items: center; position: absolute; bottom: -5px; left: -3px; min-width: 16px; height: 16px; padding: 0 3px; border: 1px solid white; border-radius: 4px; background: #344c3b; color: #fff; font-size: 9px; line-height: 1; }
+.replay-runner-avatar > small { display: grid; place-items: center; position: absolute; bottom: -5px; left: -3px; min-width: 16px; height: 16px; padding: 0 3px; border: 1px solid white; border-radius: 4px; background: #344c3b; color: #fff; font-size: 11px; line-height: 1; }
 .replay-runner-name { min-width: 0; }
 .replay-runner-name > strong { display: block; font-size: 13px; font-weight: 800; line-height: 1.5; overflow-wrap: anywhere; }
-.replay-runner-name > small { display: flex; align-items: center; gap: 5px; margin-top: 3px; color: var(--replay-muted); font-size: 10px; }
+.replay-runner-name > small { display: flex; align-items: center; gap: 5px; margin-top: 3px; color: var(--replay-muted); font-size: 11px; }
 .replay-runner-score { text-align: right; }
 .replay-runner-score strong { display: block; font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; }
-.replay-runner-score small { display: block; font-size: 9px; color: var(--replay-muted); }
+.replay-runner-score small { display: block; font-size: 11px; color: var(--replay-muted); }
 .replay-runner-content { padding: 0 18px 13px 51px; }
-.replay-runner-facts { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; color: var(--replay-muted); font-size: 10px; font-variant-numeric: tabular-nums; }
+.replay-runner-facts { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; color: var(--replay-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
 .replay-runner-race-data { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 9px; margin-top: 8px; }
 .replay-runner-stat-values, .replay-runner-aptitudes { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
-.replay-runner-stat-values > span { display: inline-flex; align-items: center; gap: 3px; min-height: 23px; padding: 2px 5px; border: 1px solid var(--replay-line); border-radius: 5px; color: var(--replay-ink); font-size: 10px; font-variant-numeric: tabular-nums; }
+.replay-runner-stat-values > span { display: inline-flex; align-items: center; gap: 3px; min-height: 23px; padding: 2px 5px; border: 1px solid var(--replay-line); border-radius: 5px; color: var(--replay-ink); font-size: 11px; font-variant-numeric: tabular-nums; }
 .replay-runner-stat-values img { width: 14px; height: 14px; object-fit: contain; }
 .replay-runner-aptitudes .aptitude-item { display: inline-flex; align-items: center; justify-content: flex-start; gap: 4px; min-height: 23px; padding: 1px 5px; border: 1px solid var(--replay-line); border-radius: 5px; background: #fff; box-shadow: none; }
 .replay-runner-aptitudes .aptitude-label-group { display: inline-flex; align-items: center; }
-.replay-runner-aptitudes .aptitude-name { color: var(--replay-muted); font-size: 9px; }
+.replay-runner-aptitudes .aptitude-name { color: var(--replay-muted); font-size: 11px; }
 .replay-runner-aptitudes .aptitude-grade-image { height: 17px; }
 .replay-phase-chip { display: inline-flex; align-items: center; min-height: 18px; padding: 2px 6px; border-radius: 4px; background: #edf4e9; color: var(--replay-green); font-weight: 700; }
 .replay-phase-chip[data-phase="lane"] { background: #f9f0d8; color: #826015; }
@@ -149,11 +149,11 @@
 .replay-event-dot.is-skill, .replay-event-dot.is-zone { background: #b58328; }
 .replay-actions li[data-incoming="true"] .replay-event-dot { background: #8394ae; }
 .replay-actions li > div > span { display: block; }
-.replay-actions small { display: flex; align-items: center; gap: 4px; color: var(--replay-muted); font-size: 10px; }
+.replay-actions small { display: flex; align-items: center; gap: 4px; color: var(--replay-muted); font-size: 11px; }
 .replay-no-actions { margin: 10px 0 0; color: var(--replay-muted); font-size: 11px; line-height: 1.65; }
-.replay-run-details { margin-top: 12px; color: var(--replay-muted); font-size: 10px; }
+.replay-run-details { margin-top: 12px; color: var(--replay-muted); font-size: 11px; }
 .replay-run-details summary {text-align: left; padding-top: 9px; border-top: 1px solid var(--replay-line); cursor: pointer; }
-.replay-run-details summary > span { float: right; font-size: 10px; font-variant-numeric: tabular-nums; }
+.replay-run-details summary > span { float: right; font-size: 11px; font-variant-numeric: tabular-nums; }
 .replay-run-details dl { display: grid; gap: 5px; margin: 10px 0 0; padding: 0; }
 .replay-run-details dl > div { display: flex; justify-content: space-between; gap: 10px; }
 .replay-run-details dt, .replay-run-details dd { margin: 0; }
@@ -169,18 +169,18 @@
 .replay-skill-wit-detail { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 2px 8px; padding: 7px 8px; border: 1px solid var(--replay-line); border-radius: 6px; background: #fff; }
 .replay-skill-wit-detail > span { color: var(--replay-muted); }
 .replay-skill-wit-detail > strong { color: var(--replay-ink); font-size: 13px; font-variant-numeric: tabular-nums; }
-.replay-skill-wit-detail > small { grid-column: 1 / -1; color: var(--replay-muted); font-size: 9px; }
+.replay-skill-wit-detail > small { grid-column: 1 / -1; color: var(--replay-muted); font-size: 11px; }
 .replay-focus-skills { display: grid; gap: 5px; }
 .replay-focus-skill { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 7px; min-width: 0; padding: 6px; border: 1px solid var(--replay-line); border-radius: 7px; background: #fff; }
 .replay-focus-skill-icon { display: grid; place-items: center; width: 28px; height: 28px; overflow: hidden; border-radius: 6px; background: #f0f0f0; }
 .replay-focus-skill-icon img, .replay-focus-skill-icon .skill-icon-img { width: 24px; height: 24px; object-fit: contain; }
 .replay-focus-skill-name { display: grid; gap: 2px; min-width: 0; }
-.replay-focus-skill-name strong { color: var(--replay-ink); font-size: 10px; line-height: 1.4; overflow-wrap: anywhere; }
-.replay-focus-skill-name small, .replay-focus-skill-state small { color: var(--replay-muted); font-size: 9px; }
+.replay-focus-skill-name strong { color: var(--replay-ink); font-size: 11px; line-height: 1.4; overflow-wrap: anywhere; }
+.replay-focus-skill-name small, .replay-focus-skill-state small { color: var(--replay-muted); font-size: 11px; }
 .replay-focus-skill-state { display: grid; justify-items: end; gap: 2px; white-space: nowrap; }
-.replay-focus-skill-state strong { color: var(--replay-muted); font-size: 9px; }
+.replay-focus-skill-state strong { color: var(--replay-muted); font-size: 11px; }
 .replay-focus-skill-state[data-used="true"] strong { color: var(--replay-ink); }
-.replay-focus-empty, .replay-focus-footnote { margin: 0; color: var(--replay-muted); font-size: 10px; line-height: 1.55; }
+.replay-focus-empty, .replay-focus-footnote { margin: 0; color: var(--replay-muted); font-size: 11px; line-height: 1.55; }
 .replay-focus-footnote { padding-top: 2px; }
 .replay-no-results { display: grid; justify-items: center; gap: 10px; padding: 40px 24px; text-align: center; color: var(--replay-muted); font-size: 12px; }
 .replay-no-results p { margin: 0; }
@@ -208,22 +208,22 @@
   .replay-workspace { gap: 14px; }
   .replay-field { padding: 16px 12px 0; border-radius: 12px; }
   .replay-field-heading h2 { font-size: 15px; }
-  .replay-field-heading p { max-width: 25ch; font-size: 10px; }
+  .replay-field-heading p { max-width: 25ch; font-size: 11px; }
   .replay-turn { padding: 6px 7px; font-size: 11px; gap: 4px; }
-  .replay-turn small { font-size: 10px; }
-  .replay-field-axis { padding-top: 18px; font-size: 10px; }
+  .replay-turn small { font-size: 11px; }
+  .replay-field-axis { padding-top: 18px; font-size: 11px; }
   .replay-field-axis > span:nth-child(2) { display: none; }
   .race-replay-page .race-replay-stage { height: 350px; }
   .race-replay-page .race-position-track { left: 49px; right: 18px; }
   .race-replay-page .race-player-marker { width: 35px; height: 35px; border-width: 3px; }
   .race-replay-page .race-player-marker__fallback { font-size: 15px; }
-  .race-replay-page .race-player-marker__number { min-width: 17px; height: 17px; left: -6px; top: -7px; font-size: 9px; padding: 0 2px; }
+  .race-replay-page .race-player-marker__number { min-width: 17px; height: 17px; left: -6px; top: -7px; font-size: 11px; padding: 0 2px; }
   .replay-lane-labels { width: 30px; }
   .replay-lane-labels > span { font-size: 13px; }
-  .replay-lane-labels small { font-size: 8px; }
-  .replay-field-key { font-size: 10px; gap: 10px; }
+  .replay-lane-labels small { font-size: 11px; }
+  .replay-field-key { font-size: 11px; gap: 10px; }
   .replay-field-key details { margin-left: 0; }
-  .replay-field-note, .replay-following { margin-inline: -12px; padding-inline: 12px; font-size: 10px; }
+  .replay-field-note, .replay-following { margin-inline: -12px; padding-inline: 12px; font-size: 11px; }
   .replay-following > span:nth-of-type(2) { margin-left: 0; }
   .replay-following button { margin-left: auto; }
   .replay-playback { padding: 14px 12px; }

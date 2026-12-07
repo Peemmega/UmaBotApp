@@ -223,14 +223,14 @@ code {
   margin: 0;
   color: var(--uma-ink);
   font-size: clamp(22px, 2.1vw, 30px);
-  font-weight: 1000;
+  font-weight: 800;
   line-height: 1;
 }
 
 .ui-section-header-kicker {
   color: var(--uma-primary-dark);
   font-size: 11px;
-  font-weight: 1000;
+  font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -243,7 +243,7 @@ code {
   justify-content: center;
   gap: var(--uma-space-2);
   font: inherit;
-  font-weight: 900;
+  font-weight: 800;
   cursor: pointer;
   transition:
     transform var(--uma-duration-base) var(--uma-ease-pop),
@@ -318,7 +318,7 @@ code {
   justify-content: center;
   gap: var(--uma-space-1);
   min-width: 0;
-  font-weight: 900;
+  font-weight: 800;
   line-height: 1;
   white-space: nowrap;
 }
@@ -441,7 +441,7 @@ code {
   display: block;
   color: #5b7c69;
   font-size: 0.76rem;
-  font-weight: 900;
+  font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -515,13 +515,13 @@ code {
 .role-choice-copy b { margin-top: 4px; color: var(--role-ink); font-size: 0.94rem; }
 .role-choice-copy small { margin-top: 14px; color: var(--role-muted); font-weight: 800; }
 .role-choice-copy span { margin-top: 7px; color: #4b5563; font-size: 0.88rem; line-height: 1.55; }
-.role-choice-cta { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 16px; color: var(--role-primary); font-size: 0.85rem; font-weight: 900; }
+.role-choice-cta { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 16px; color: var(--role-primary); font-size: 0.85rem; font-weight: 800; }
 .role-selection-note { margin: 22px 0 0; color: #707987; font-size: 0.84rem; text-align: center; }
 .role-selection-status { margin-top: 18px; color: #397852 !important; text-align: center; }
 .role-selection-error { margin-top: 18px; color: #c93e55 !important; text-align: center; }
 .role-unavailable { max-width: 500px; text-align: center; }
 .role-unavailable .role-selection-crest { margin-inline: auto; }
-.role-unavailable-login { margin-top: 22px; padding: 11px 18px; border: 0; border-radius: 11px; background: #475467; color: #fff; font: inherit; font-weight: 900; cursor: pointer; }
+.role-unavailable-login { margin-top: 22px; padding: 11px 18px; border: 0; border-radius: 11px; background: #475467; color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
 
 .role-confirm-backdrop {
   position: fixed;
@@ -561,7 +561,7 @@ code {
   box-shadow: 0 10px 20px color-mix(in srgb, var(--confirm-primary) 32%, transparent);
 }
 
-.role-confirm-kicker { display: block; margin-top: 17px; color: var(--confirm-primary); font-size: 0.77rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; }
+.role-confirm-kicker { display: block; margin-top: 17px; color: var(--confirm-primary); font-size: 0.77rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
 .role-confirm-modal h2 { margin: 7px 0 0; color: #344054; font-size: 1.5rem; }
 .role-confirm-modal p { margin: 14px 0 0; color: #667085; line-height: 1.65; }
 .role-confirm-modal p strong { color: #b42318; }
@@ -572,7 +572,7 @@ code {
   min-height: 50px;
   border-radius: 13px;
   font: inherit;
-  font-weight: 900;
+  font-weight: 800;
   cursor: pointer;
 }
 
@@ -636,7 +636,7 @@ code {
   color: var(--uma-muted);
   font: inherit;
   font-size: 13px;
-  font-weight: 1000;
+  font-weight: 800;
   cursor: pointer;
   box-shadow: inset 0 -1px 0 rgba(123, 79, 145, 0.08);
   transition:

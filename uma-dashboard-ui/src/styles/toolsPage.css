@@ -88,14 +88,14 @@
   border-radius: 50%;
 }
 
-.wit-control span, .wit-rate-card span { position: relative; z-index: 1; display: flex; align-items: center; gap: 6px; color: var(--uma-muted); font-size: 12px; font-weight: 1000; }
-.wit-control select { position: relative; z-index: 1; width: 100%; margin-top: 7px; padding: 4px 0; border: 0; outline: none; background: transparent; color: var(--uma-ink); font: inherit; font-size: 18px; font-weight: 1000; cursor: pointer; }
+.wit-control span, .wit-rate-card span { position: relative; z-index: 1; display: flex; align-items: center; gap: 6px; color: var(--uma-muted); font-size: 12px; font-weight: 800; }
+.wit-control select { position: relative; z-index: 1; width: 100%; margin-top: 7px; padding: 4px 0; border: 0; outline: none; background: transparent; color: var(--uma-ink); font: inherit; font-size: 18px; font-weight: 800; cursor: pointer; }
 .wit-rate-card strong { position: relative; z-index: 1; display: block; margin-top: 4px; color: var(--uma-primary-dark); font-size: 23px; line-height: 1; }
 
 .wit-table-scroll { min-width: 0; max-width: 100%; overflow-x: auto; border: 1px solid color-mix(in srgb, var(--uma-primary) 34%, transparent); border-radius: var(--uma-radius-sm); box-shadow: 0 6px 15px color-mix(in srgb, var(--uma-primary-dark) 6%, transparent); }
 .wit-table-scroll-hint { display: none; }
 .wit-table { width: 100%; min-width: 720px; border-collapse: separate; border-spacing: 0; text-align: center; font-variant-numeric: tabular-nums; }
-.wit-table th, .wit-table td { padding: 10px 12px; border-right: 1px solid color-mix(in srgb, var(--uma-primary) 18%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--uma-primary) 18%, transparent); font-weight: 900; }
+.wit-table th, .wit-table td { padding: 10px 12px; border-right: 1px solid color-mix(in srgb, var(--uma-primary) 18%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--uma-primary) 18%, transparent); font-weight: 800; }
 .wit-table tr > *:last-child { border-right: 0; }.wit-table tbody tr:last-child > * { border-bottom: 0; }
 .wit-table thead th { color: var(--uma-primary-dark); background: color-mix(in srgb, var(--uma-bg-soft) 82%, var(--uma-surface)); }
 .wit-table .wit-turn-heading { padding: 9px; color: #fff; background: var(--uma-gradient-primary); letter-spacing: .04em; }
