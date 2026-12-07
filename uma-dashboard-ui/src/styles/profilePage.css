@@ -968,3 +968,32 @@
   .apt-groups { grid-template-columns: minmax(0, 1fr); }
   .stat-overview-row { padding: 9px 12px 9px 9px; gap: 10px; }
 }
+
+/* ---- Edit stats modal: points badge in the header + sliders ---- */
+.edit-points-badge { position: absolute; top: 24px; right: 74px; z-index: 4; display: flex; align-items: center; gap: 10px; padding: 8px 16px 8px 12px; border: 1px solid #cfe5cb; border-radius: 16px; background: #fff; box-shadow: 0 4px 12px rgba(52, 111, 57, .12); }
+.edit-points-badge img { width: 32px; height: 32px; object-fit: contain; }
+.edit-points-text { display: grid; line-height: 1.1; }
+.edit-points-text small { color: #6b7d6c; font-size: 11px; font-weight: 800; }
+.edit-points-text strong { color: #2d8138; font-size: 26px; font-weight: 950; }
+.edit-points-total { align-self: end; padding-bottom: 3px; color: #8a978b; font-size: 13px; font-weight: 800; }
+
+.edit-stat-row { grid-template-columns: 43px 82px minmax(0, 1fr) minmax(200px, 300px); }
+.edit-stat-row .edit-stat-controls { display: flex; align-items: center; gap: 14px; }
+.stat-slider { --stat-color: #4caf50; --pct: 0%; flex: 1; min-width: 0; height: 22px; margin: 0; background: transparent; cursor: pointer; -webkit-appearance: none; appearance: none; }
+.stat-slider::-webkit-slider-runnable-track { height: 10px; border-radius: 999px; background: linear-gradient(to right, var(--stat-color) var(--pct), #e4eae3 var(--pct)); }
+.stat-slider::-moz-range-track { height: 10px; border-radius: 999px; background: #e4eae3; }
+.stat-slider::-moz-range-progress { height: 10px; border-radius: 999px; background: var(--stat-color); }
+.stat-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -6px; border: 3px solid var(--stat-color); border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .25); }
+.stat-slider::-moz-range-thumb { width: 16px; height: 16px; border: 3px solid var(--stat-color); border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .25); }
+.stat-slider:focus-visible { outline: 2px solid var(--stat-color); outline-offset: 4px; border-radius: 8px; }
+.stat-slider:disabled { opacity: .5; cursor: not-allowed; }
+.edit-stat-row .stat-value { min-width: 30px; text-align: right; }
+
+@media (max-width: 720px) {
+  .edit-points-badge { top: 14px; right: 64px; padding: 5px 10px 5px 8px; }
+  .edit-points-badge img { width: 24px; height: 24px; }
+  .edit-points-text strong { font-size: 20px; }
+  .edit-points-total { display: none; }
+  .edit-stat-row { grid-template-columns: 43px minmax(0, 1fr); }
+  .edit-stat-row .edit-stat-effects, .edit-stat-row .edit-stat-controls { grid-column: 1 / -1; }
+}

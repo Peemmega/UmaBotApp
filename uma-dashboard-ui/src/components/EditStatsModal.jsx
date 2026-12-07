@@ -1,7 +1,6 @@
 import { useMemo, useState } from "react";
 import { Dialog } from "./ui";
-import plusIcon from "../assets/icons/add.webp";
-import minusIcon from "../assets/icons/reduce.webp";
+import statsPointIcon from "../assets/icons/statsPoint.webp";
 
 import { playSound } from "../utils/soundManager";
 import { BOT_API_BASE } from "../api/playerApi";
@@ -48,22 +47,13 @@ export default function EditStatsModal({ userId, player, onClose, onSaved, freeS
 
   const draftPoints = totalPool - usedPoints;
 
-  const increaseStat = (key) => {
-    if (!maxStat || (!freeStats && draftPoints <= 0) || (draftStats[key] ?? 0) >= maxStat) return;
-
-    setDraftStats((prev) => ({
-      ...prev,
-      [key]: (prev[key] ?? 0) + 1,
-    }));
-  };
-
-  const decreaseStat = (key) => {
-    if ((draftStats[key] ?? 0) <= 1) return;
-
-    setDraftStats((prev) => ({
-      ...prev,
-      [key]: (prev[key] ?? 0) - 1,
-    }));
+  // Slider change: clamp to 1..max and, unless stats are free, to the points still available.
+  const setStat = (key, raw) => {
+    const current = draftStats[key] ?? 1;
+    const ceiling = freeStats ? maxStat : Math.min(maxStat, current + draftPoints);
+    const next = Math.max(1, Math.min(Number(raw) || 1, ceiling));
+    if (next === current) return;
+    setDraftStats((prev) => ({ ...prev, [key]: next }));
   };
 
   const resetDraft = () => {
@@ -119,10 +109,16 @@ export default function EditStatsModal({ userId, player, onClose, onSaved, freeS
 
   return (
     <Dialog className="stats-modal stats-modal-wide" backdropClassName="modal-backdrop" title="ปรับค่าสถานะ" description={freeStats ? "ปรับค่าสถานะ Trainer โดยไม่ใช้ Stats Points" : "จัดสรร Stats Points ให้พร้อมสำหรับการฝึกและการแข่งขัน"} closeDisabled={saving} onClose={onClose}>
+        {!freeStats && <div className="edit-points-badge" aria-live="polite">
+          <img src={statsPointIcon} alt="" />
+          <span className="edit-points-text"><small>Stats Points คงเหลือ</small><strong>{draftPoints}</strong></span>
+          <span className="edit-points-total">/ {totalPool}</span>
+        </div>}
+
         <div className="edit-stats-preview"><StatOverview values={draftStats} /></div>
 
         <div className="edit-stats-list">
-          {statMeta.map(({ key, label, icon, soft, effects }) => {
+          {statMeta.map(({ key, label, icon, soft, color, effects }) => {
             const value = draftStats[key] ?? 1;
 
             return (
@@ -132,45 +128,26 @@ export default function EditStatsModal({ userId, player, onClose, onSaved, freeS
                 <ul className="edit-stat-effects">{effects(value, config).map((line) => <li key={line}>{line}</li>)}</ul>
 
                 <div className="edit-stat-controls">
-                  <button
-                    className={`stat-adjust-btn ${value <= 1 ? "disabled" : ""}`}
-                    onClick={() => {
-                        playSound("close"); 
-                        decreaseStat(key)
-                      }}
-                    disabled={value <= 1 || saving}
-                  >
-                    <img src={minusIcon} alt="minus" />
-                  </button>
-
+                  <input
+                    type="range"
+                    className="stat-slider"
+                    style={{ "--pct": `${maxStat > 1 ? ((value - 1) / (maxStat - 1)) * 100 : 0}%`, "--stat-color": color }}
+                    min={1}
+                    max={maxStat || 12}
+                    step={1}
+                    value={value}
+                    aria-label={`${label} ${value}`}
+                    disabled={!maxStat || saving}
+                    onChange={(event) => setStat(key, event.target.value)}
+                    onPointerUp={() => playSound("click")}
+                    onKeyUp={() => playSound("click")}
+                  />
                   <div className="stat-value">{value}</div>
-
-                  <button
-                    className="stat-adjust-btn plus"
-                    onClick={() => 
-                      {
-                        playSound("click"); 
-                        increaseStat(key)
-                      }}
-                    disabled={!maxStat || (!freeStats && draftPoints <= 0) || value >= maxStat || saving}
-                  >
-                    <img src={plusIcon} alt="plus" />
-                  </button>
                 </div>
               </div>
             );
           })}
         </div>
-
-        {!freeStats && <div className="edit-stats-points-box">
-          <div className="edit-stats-points-label">Stats Points คงเหลือ</div>
-          <div className="edit-stats-points-value">{draftPoints}</div>
-          <div className="edit-stats-points-sub">
-            แต้มรวมทั้งหมด {totalPool}
-          </div>
-        </div>}
-
-       
 
         <div className="edit-stats-actions">
           <button className="white-btn" onClick={() => {
