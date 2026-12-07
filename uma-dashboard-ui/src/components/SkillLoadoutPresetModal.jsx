@@ -21,6 +21,12 @@ export default function SkillLoadoutPresetModal({ userId, currentSkillIds, onClo
   const [loading, setLoading] = useState(true);
   const [busySlot, setBusySlot] = useState(null);
   const [message, setMessage] = useState("");
+  const [messageType, setMessageType] = useState("info");
+
+  const notify = (text, type = "info") => {
+    setMessage(text);
+    setMessageType(type);
+  };
 
   const loadPresets = async () => {
     setLoading(true);
@@ -40,7 +46,7 @@ export default function SkillLoadoutPresetModal({ userId, currentSkillIds, onClo
         return next;
       });
     } catch (error) {
-      setMessage(String(error.message || error));
+      notify(String(error.message || error), "error");
     } finally {
       setLoading(false);
     }
@@ -56,9 +62,11 @@ export default function SkillLoadoutPresetModal({ userId, currentSkillIds, onClo
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [onClose]);
 
-  const savePreset = async (slot) => {
+  const savePreset = async (slot, hasPreset) => {
+    if (busySlot !== null) return;
+    if (hasPreset && !window.confirm(`บันทึกทับ preset ช่อง ${slot} ด้วยสกิลที่ติดตั้งอยู่ตอนนี้?`)) return;
     setBusySlot(slot);
-    setMessage("");
+    notify("");
     try {
       const name = names[slot]?.trim() || `Preset ${slot}`;
       await presetRequest(`/player/${userId}/skill-loadout-presets/${slot}`, {
@@ -67,46 +75,58 @@ export default function SkillLoadoutPresetModal({ userId, currentSkillIds, onClo
         body: JSON.stringify({ name, skill_ids: currentSkillIds }),
       });
       playSound("save");
-      setMessage(`บันทึก ${name} แล้ว`);
+      notify(`บันทึก ${name} แล้ว`, "success");
       await loadPresets();
     } catch (error) {
-      setMessage(String(error.message || error));
+      notify(String(error.message || error), "error");
     } finally {
       setBusySlot(null);
     }
   };
 
   const applyPreset = async (slot) => {
+    if (busySlot !== null) return;
     setBusySlot(slot);
-    setMessage("");
+    notify("");
     try {
       const data = await presetRequest(`/player/${userId}/skill-loadout-presets/${slot}/apply`, {
         method: "POST",
       });
       playSound("open");
       onApplied?.(data.preset);
-      setMessage(`โหลด ${data.preset?.name || `Preset ${slot}`} แล้ว`);
+      notify(`โหลด ${data.preset?.name || `Preset ${slot}`} แล้ว`, "success");
     } catch (error) {
-      setMessage(String(error.message || error));
+      notify(String(error.message || error), "error");
     } finally {
       setBusySlot(null);
     }
   };
 
   const deletePreset = async (slot) => {
+    if (busySlot !== null) return;
+    if (!window.confirm(`ลบ preset ช่อง ${slot}?`)) return;
     setBusySlot(slot);
-    setMessage("");
+    notify("");
     try {
       await presetRequest(`/player/${userId}/skill-loadout-presets/${slot}`, { method: "DELETE" });
       playSound("close");
-      setMessage("ลบ preset แล้ว");
+      setNames((current) => {
+        const next = { ...current };
+        delete next[slot];
+        return next;
+      });
+      notify("ลบ preset แล้ว", "success");
       await loadPresets();
     } catch (error) {
-      setMessage(String(error.message || error));
+      notify(String(error.message || error), "error");
     } finally {
       setBusySlot(null);
     }
   };
+
+  const sameLoadout = (skillIds) =>
+    currentSkillIds.length === skillIds.length &&
+    currentSkillIds.every((id, index) => (id || null) === (skillIds[index] || null));
 
   const presetBySlot = new Map(presets.map((preset) => [preset.slot, preset]));
   const skillById = useMemo(
@@ -131,16 +151,17 @@ export default function SkillLoadoutPresetModal({ userId, currentSkillIds, onClo
           <button type="button" onClick={onClose} aria-label="Close presets">×</button>
         </header>
 
-        {message ? <p className="skill-preset-message">{message}</p> : null}
+        {message ? <p className={`skill-preset-message is-${messageType}`} role="status">{message}</p> : null}
 
         <div className="skill-preset-list">
           {PRESET_SLOTS.map((slot) => {
             const preset = presetBySlot.get(slot);
-            const isBusy = busySlot === slot;
+            const isBusy = busySlot !== null;
             const skillIds = preset?.skill_ids || [];
+            const isActive = preset ? sameLoadout(skillIds) : false;
 
             return (
-              <article className="skill-preset-item" key={slot}>
+              <article className={`skill-preset-item${isActive ? " is-active" : ""}`} key={slot}>
                 <span className="skill-preset-slot">{slot}</span>
                 <div className="skill-preset-content">
                   <label>
@@ -170,8 +191,13 @@ export default function SkillLoadoutPresetModal({ userId, currentSkillIds, onClo
                     </div>
                   ) : <p>ยังไม่มี preset ในช่องนี้</p>}
                   <div className="skill-preset-actions">
-                    {preset ? <button type="button" onClick={() => applyPreset(slot)} disabled={isBusy}>ใช้</button> : null}
-                    <button type="button" onClick={() => savePreset(slot)} disabled={isBusy}>
+                    {isActive ? <span className="skill-preset-badge">ใช้งานอยู่</span> : null}
+                    {preset ? (
+                      <button type="button" onClick={() => applyPreset(slot)} disabled={isBusy || isActive}>
+                        {busySlot === slot ? "กำลังโหลด..." : "ใช้"}
+                      </button>
+                    ) : null}
+                    <button type="button" className="is-secondary" onClick={() => savePreset(slot, Boolean(preset))} disabled={isBusy}>
                       {preset ? "บันทึกทับ" : "บันทึก"}
                     </button>
                     {preset ? <button type="button" className="is-danger" onClick={() => deletePreset(slot)} disabled={isBusy}>ลบ</button> : null}

@@ -53,10 +53,14 @@
 .skill-preset-header h2 { margin: 3px 0 0; font-size: 26px; font-weight: 1000; text-shadow: 0 0 8px #1010102e;}
 .skill-preset-header button { width: 34px; height: 34px; border: 0; border-radius: 50%; background: rgba(255,255,255,.18); color: white; font-size: 24px; cursor: pointer; }
 .skill-preset-intro, .skill-preset-message, .skill-preset-loading { margin: 16px 20px; color: var(--uma-ink-soft); font-weight: 700; }
-.skill-preset-message { color: var(--uma-primary-dark); }
+.skill-preset-message { margin: 14px 20px 0; padding: 9px 12px; border-radius: 10px; color: var(--uma-primary-dark); background: color-mix(in srgb, var(--uma-primary) 10%, white); }
+.skill-preset-message.is-success { color: #3f8a1f; background: rgba(236, 252, 203, 0.9); }
+.skill-preset-message.is-error { color: #a63a4d; background: rgba(255, 228, 232, 0.9); }
+.skill-preset-loading { margin-top: 0; text-align: center; }
+.skill-preset-list { padding-top: 14px; }
 
 .skill-preset-list { display: grid; gap: 12px; padding: 0 20px 20px; }
-.skill-preset-item { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 14px; border: 1px solid color-mix(in srgb, var(--uma-primary) 25%, transparent); border-radius: 14px; background: color-mix(in srgb, var(--uma-primary) 5%, var(--uma-surface)); }
+.skill-preset-item { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px; align-items: start; padding: 14px; border: 1px solid color-mix(in srgb, var(--uma-primary) 25%, transparent); border-radius: 14px; background: color-mix(in srgb, var(--uma-primary) 5%, var(--uma-surface)); }
 .skill-preset-slot { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; color: white; background: var(--uma-primary); font-weight: 1000; }
 .skill-preset-content { min-width: 0; }
 .skill-preset-content label { display: grid; gap: 5px; color: var(--uma-ink); font-size: 12px; font-weight: 900; }
@@ -65,12 +69,17 @@
 .skill-preset-skill-list { margin-top: 10px; gap: 7px; }
 .skill-preset-skill-list .skill-loadout-item { min-height: 0; padding: 9px; cursor: default; }
 .skill-preset-skill-list .skill-loadout-name { font-size: 13px; }
-.skill-preset-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 7px; }
-.skill-preset-actions button { border: 0; border-radius: 8px; padding: 0.5% 5%; background: var(--uma-gradient-primary); color: white; font: inherit; font-size: 13px; font-weight: 900; cursor: pointer; }
+.skill-preset-item.is-active { border-color: rgba(111, 185, 47, 0.7); background: color-mix(in srgb, #8fd34a 10%, var(--uma-surface)); }
+.skill-preset-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.skill-preset-actions button { min-width: 72px; border: 0; border-radius: 9px; padding: 7px 14px; background: var(--uma-gradient-primary); color: white; font: inherit; font-size: 13px; font-weight: 900; text-shadow: 0 0 8px #1010102e; cursor: pointer; transition: transform .15s ease, box-shadow .15s ease, opacity .15s ease; }
+.skill-preset-actions button:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 5px 13px rgba(59, 41, 66, 0.18); }
+.skill-preset-actions .is-secondary { color: var(--uma-primary-dark); background: color-mix(in srgb, var(--uma-primary) 12%, white); border: 1px solid color-mix(in srgb, var(--uma-primary) 35%, transparent); text-shadow: none; }
 .skill-preset-actions .is-danger { background: #b94b5e; }
-.skill-preset-actions button:disabled { cursor: wait; opacity: .55; }
+.skill-preset-actions button:disabled { cursor: not-allowed; opacity: .5; }
+.skill-preset-badge { margin-right: auto; padding: 4px 10px; border-radius: 999px; background: rgba(236, 252, 203, 0.9); color: #4b9c24; font-size: 12px; font-weight: 900; }
 
 @media (max-width: 560px) {
   .skill-preset-item { grid-template-columns: 30px minmax(0, 1fr); }
   .skill-preset-actions { grid-column: 2; justify-content: flex-start; }
+  .skill-preset-skill-list { grid-template-columns: 1fr; }
 }
