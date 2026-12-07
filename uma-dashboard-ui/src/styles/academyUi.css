@@ -78,7 +78,7 @@ button:disabled { cursor: not-allowed; }
 
 /* Two horizontal navigation rows, measured by AppShell at every width. */
 .app-shell {
-  padding: calc(var(--ui-topbar-height, 146px) + 28px) clamp(20px, 18vw, 15%) 48px;
+  padding: calc(var(--ui-topbar-height, 146px) + 28px) clamp(20px, 5vw, 15%) 48px;
   background: var(--uma-bg);
   overflow-x: clip;
 }
@@ -90,7 +90,7 @@ button:disabled { cursor: not-allowed; }
 .app-shell-main::before { display: none; }
 .page-transition { gap: 28px; will-change: auto; }
 .topbar {
-  padding: 0 clamp(20px,18vw,15%);
+  padding: 0 clamp(20px, 5vw, 15%);
   gap: 0;
   background: #fffffffa;
   border-bottom: 1px solid var(--uma-border);
