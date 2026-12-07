@@ -33,7 +33,7 @@ export default function ProfileStatsSheet({
       <section className="stats-panel" aria-labelledby="apt-panel-title">
         <header className="stats-panel-head">
           <div>
-            <span className="stats-panel-kicker">Aptitudes</span>
+            <span className="stats-panel-kicker">ศักยภาพ</span>
             <h2 id="apt-panel-title"><img src={horseshoeIcon} alt="" className="aptitude-title-icon" />ค่าความถนัด</h2>
           </div>
           {aptitudeAction}

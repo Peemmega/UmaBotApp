@@ -34,7 +34,7 @@ function roundLikePython(value) {
 
 function getWitValue({ wisdom, turn, styleModifier }) {
   // Match Discord: it starts at 100 + (10 × Wit), then adds an already-rounded
-  // Wit regeneration value after each turn. Wit uses Style Aptitude only.
+  // Wit regeneration value after each turn. Wit uses ความถนัดสายวิ่ง only.
   const baseValue = 100 + wisdom * 10;
   const baseWitGain = 10 + wisdom * 2;
   const effectiveWitGain = roundLikePython(baseWitGain * styleModifier);
@@ -59,17 +59,17 @@ export default function ToolsPage() {
           level={1}
           titleId="tools-title"
           kicker="เครื่องมือคำนวณ"
-          title="Wit Calculator"
+          title="เครื่องคิดเลข Wit"
           titleClassName="tools-title"
           action={<span className="tools-page-icon" aria-hidden="true"><Calculator size={25} /></span>}
         />
         <p className="tools-page-description">คำนวณค่า Wisdom ตามระดับ Aptitude และ Turn ของสนาม</p>
       </GameCard>
 
-      <Reveal as="section" className="wit-calculator" aria-label="Wit calculator">
+      <Reveal as="section" className="wit-calculator" aria-label="เครื่องคิดเลข Wit">
         <div className="wit-controls">
           <label className="wit-control">
-            <span><Sparkles size={16} /> Style Aptitude</span>
+            <span><Sparkles size={16} /> ความถนัดสายวิ่ง</span>
             <select value={aptitude} onChange={(event) => setAptitude(event.target.value)}>
               {APTITUDES.map((item) => <option key={item.rank} value={item.rank}>{item.rank} (+{Math.round((item.modifier - 1) * 100)}%)</option>)}
             </select>
@@ -81,13 +81,13 @@ export default function ToolsPage() {
             </select>
           </label>
           <div className="wit-rate-card">
-            <span><Gauge size={16} /> Wit regen bonus</span>
+            <span><Gauge size={16} /> โบนัสฟื้น Wit</span>
             <strong>+{aptitudeBonus}%</strong>
           </div>
         </div>
 
         <p className="wit-table-scroll-hint"><MoveHorizontal size={16} /> เลื่อนตารางด้านข้างเพื่อดูทุก Turn</p>
-        <div className="wit-table-scroll" tabIndex="0" aria-label="Wit results table. Scroll horizontally to view every turn.">
+        <div className="wit-table-scroll" tabIndex="0" aria-label="ตารางผลลัพธ์ Wit เลื่อนแนวนอนเพื่อดูทุกเทิร์น">
           <table className="wit-table">
             <thead>
               <tr>

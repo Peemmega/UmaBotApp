@@ -58,7 +58,7 @@ export default function NewsScheduleFeed({ onViewAll, onItemSelected }) {
 
   return <section className="news-schedule-feed" aria-labelledby="news-schedule-title">
     <header className="news-schedule-header">
-      <div><p>ตารางเวลาอีเว้น</p><h3 id="news-schedule-title">Events</h3></div>
+      <div><p>ตารางเวลาอีเว้น</p><h3 id="news-schedule-title">กิจกรรม</h3></div>
       <button type="button" className="news-view-all" onClick={onViewAll}>ดู Event ทั้งหมด</button>
     </header>
 

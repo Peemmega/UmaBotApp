@@ -123,7 +123,7 @@ export default function NewsScheduleDesk() {
       <header className="schedule-desk-header">
         <span className="schedule-desk-icon" aria-hidden="true"><Newspaper size={17} /></span>
         <div>
-          <p>News & schedule</p>
+          <p>ข่าวสารและตารางแข่ง</p>
           <h3 id="schedule-desk-title">ข่าวและกำหนดการ</h3>
         </div>
         <button

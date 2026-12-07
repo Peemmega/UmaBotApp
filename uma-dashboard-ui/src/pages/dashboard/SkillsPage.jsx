@@ -16,10 +16,10 @@ import { StaggerContainer, StaggerItem } from "../../components/AnimatedStagger"
 const STAMINA_EMOJI_PATTERN = /(<a?:Stamina:\d+>)/g;
 
 const SKILL_RARITY_OPTIONS = [
-  { value: "all", label: "All rarities" },
-  { value: "common", label: "Common" },
-  { value: "rare", label: "Rare" },
-  { value: "unique", label: "Unique" },
+  { value: "all", label: "ทุกความหายาก" },
+  { value: "common", label: "ทั่วไป" },
+  { value: "rare", label: "หายาก" },
+  { value: "unique", label: "ยูนีค" },
 ];
 
 const SKILL_ICON_FILTERS = [
@@ -83,8 +83,8 @@ function renderTextWithIcons(text) {
 export default function SkillsPage({ userId, username, onSkillEquipped }) {
   const [skills, setSkills] = useState([]);
   const [skillCategories, setSkillCategories] = useState({
-    aptitude: [{ value: "all", label: "All aptitudes" }],
-    detail: [{ value: "all", label: "All details" }],
+    aptitude: [{ value: "all", label: "ทุกความถนัด" }],
+    detail: [{ value: "all", label: "ทุกหมวดย่อย" }],
   });
   const [activeAptitude, setActiveAptitude] = useState("all");
   const [activeDetail, setActiveDetail] = useState("all");
@@ -226,7 +226,7 @@ export default function SkillsPage({ userId, username, onSkillEquipped }) {
         <SectionHeader
           level={1}
           title="รายการ Skills ทั้งหมด"
-          kicker="Skill Library"
+          kicker="คลังสกิล"
           action={<Badge>{filteredSkills.length} สกิล</Badge>}
         />
 
@@ -235,7 +235,7 @@ export default function SkillsPage({ userId, username, onSkillEquipped }) {
             <SearchInput
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search skill name / id / tag..."
+              placeholder="ค้นหาชื่อสกิล / id / แท็ก..."
             />
             <Button
               variant="ghost"
@@ -243,13 +243,13 @@ export default function SkillsPage({ userId, username, onSkillEquipped }) {
               disabled={!hasActiveFilters}
               onClick={resetFilters}
             >
-              Reset filters
+              ล้างตัวกรอง
             </Button>
           </div>
 
           <div className="skill-category-filter-grid">
             <label className="skill-filter-select">
-              <span>Skill aptitude</span>
+              <span>ความถนัดสกิล</span>
               <select
                 value={activeAptitude}
                 onChange={(event) => {
@@ -264,7 +264,7 @@ export default function SkillsPage({ userId, username, onSkillEquipped }) {
             </label>
 
             <label className="skill-filter-select">
-              <span>Detail skill</span>
+              <span>หมวดย่อย</span>
               <select
                 value={activeDetail}
                 onChange={(event) => {
@@ -279,7 +279,7 @@ export default function SkillsPage({ userId, username, onSkillEquipped }) {
             </label>
 
             <label className="skill-filter-select">
-              <span>Skill rarity</span>
+              <span>ความหายาก</span>
               <select
                 value={activeRarity}
                 onChange={(event) => {
@@ -294,8 +294,8 @@ export default function SkillsPage({ userId, username, onSkillEquipped }) {
             </label>
           </div>
 
-          <div className="skill-icon-filter" aria-label="Filter skills by icon">
-            <span className="skill-icon-filter-label">Skill type</span>
+          <div className="skill-icon-filter" aria-label="กรองสกิลตามไอคอน">
+            <span className="skill-icon-filter-label">ประเภทสกิล</span>
             <div className="skill-icon-filter-options">
               {SKILL_ICON_FILTERS.map(({ value, label, icon }) => {
                 const isActive = activeIcons.includes(value);
@@ -330,7 +330,7 @@ export default function SkillsPage({ userId, username, onSkillEquipped }) {
                     setActiveIcons([]);
                   }}
                 >
-                  Clear icons
+                  ล้างไอคอน
                 </button>
               )}
             </div>
@@ -343,8 +343,8 @@ export default function SkillsPage({ userId, username, onSkillEquipped }) {
         <StaggerContainer>
           <StaggerItem>
             <GameCard className="page-empty-state">
-              <strong>No skills found</strong>
-              <span>Try a different keyword or tag.</span>
+              <strong>ไม่พบสกิล</strong>
+              <span>ลองใช้คำค้นหรือแท็กอื่น</span>
             </GameCard>
           </StaggerItem>
         </StaggerContainer>
@@ -379,7 +379,7 @@ export default function SkillsPage({ userId, username, onSkillEquipped }) {
                 <div className="content-meta-row">
                   <span>CD&nbsp; {skill.cooldown}</span>
                   <span className="skill-cost">
-                    <img src={witIcon} alt="cost" />
+                    <img src={witIcon} alt="ค่าใช้จ่าย" />
                     {skill.cost}
                   </span>
                   <span>{skill.target}</span>
@@ -452,7 +452,7 @@ export default function SkillsPage({ userId, username, onSkillEquipped }) {
                     <strong>Slot {slot}</strong>
                     <div className="skill-equip-slot-skill">
                       {currentSkill ? <div className="skill-icon-box">{getSkillIcon(currentSkill.icon)}</div> : null}
-                      <span>{currentSkill ? currentSkill.name : "Empty slot"}</span>
+                      <span>{currentSkill ? currentSkill.name : "ช่องว่าง"}</span>
                     </div>
                   </div>
                   {currentSkillDetails && <SkillDetail skill={currentSkillDetails} className="skill-equip-current-detail" />}

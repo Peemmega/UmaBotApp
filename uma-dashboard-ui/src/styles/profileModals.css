@@ -120,3 +120,51 @@ body .skill-loadout-cd { background: var(--uma-bg-soft); color: var(--uma-primar
   body .preset-chip { padding: 5px 8px; }
   body .zone-modal-visual { grid-template-columns: 1fr; }
 }
+
+/* ---- Edit stats modal on phones / narrow screens ---- */
+@media (max-width: 899px) {
+  body .stats-modal.ui-dialog { width: 100%; max-height: calc(100dvh - 16px); }
+  body .stats-modal .ui-dialog-heading { padding: 16px 56px 10px 16px; }
+  body .stats-modal .edit-points-badge { position: static; display: flex; margin: 10px 16px 0; padding: 6px 12px; box-shadow: none; justify-content: flex-start; }
+  body .stats-modal .edit-points-badge img { width: 24px; height: 24px; }
+  body .stats-modal .edit-points-text strong { font-size: 20px; }
+  body .stats-modal .edit-points-total { display: inline; margin-left: auto; }
+  body .edit-stats-body { display: block; padding: 8px 16px 0; }
+  body .edit-stats-preview { padding: 0; }
+  body .edit-stats-preview .stat-overview { display: block; }
+  body .edit-stats-preview .stat-overview-list { display: none; }
+  body .edit-stats-preview .stat-radar { display: block; max-width: 200px; margin: 0 auto; }
+  body .edit-stats-list { padding: 8px 0 4px; gap: 8px; }
+  body .edit-stat-row { grid-template-columns: 36px minmax(0, 1fr); grid-template-areas: "icon label" "ctrl ctrl" "fx fx"; gap: 6px 10px; padding: 10px 12px; border-radius: 12px; }
+  body .edit-stat-row > .stat-overview-icon { grid-area: icon; width: 36px; height: 36px; }
+  body .edit-stat-row > .stat-overview-icon img { width: 24px; height: 24px; }
+  body .edit-stat-row > .edit-stat-label { grid-area: label; font-size: 16px; }
+  body .edit-stat-row > .edit-stat-controls { grid-area: ctrl; }
+  body .edit-stat-row > .edit-stat-effects { grid-area: fx; font-size: 12px; }
+  body .edit-stat-row .stat-value { font-size: 20px; }
+  body .stats-modal .edit-stats-actions { position: sticky; bottom: 0; background: var(--uma-surface); border-top: 1px solid var(--uma-border); padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); margin: 0; }
+}
+
+/* ---- Mailbox: same look as the other modals ---- */
+body .mailbox-modal { display: flex; flex-direction: column; width: min(calc(100vw - 24px), 560px); max-height: calc(100dvh - 32px); padding: 0; border: 1px solid var(--uma-border); border-radius: var(--uma-radius-lg); background: var(--uma-surface); box-shadow: 0 16px 48px #1f2a2230; overflow: hidden; }
+body .mailbox-header { padding: 18px 22px 12px; border-bottom: 1px solid var(--uma-border); background: var(--uma-gradient-panel); color: var(--uma-ink); text-align: left; }
+body .mailbox-header h2 { margin: 0; color: var(--uma-ink); font-size: var(--fs-section, 18px); font-weight: 700; text-shadow: none; }
+body .mailbox-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 12px 22px 0; padding: 4px; border-radius: 10px; background: var(--uma-bg-soft); }
+body .mailbox-tab { min-height: 34px; padding: 6px 10px; border: 0; border-radius: 8px; background: transparent; box-shadow: none; color: var(--uma-muted); font: inherit; font-size: 13px; font-weight: 600; }
+body .mailbox-tab.active { background: var(--uma-surface); color: var(--uma-primary-dark); box-shadow: 0 1px 3px #1f2a2214; }
+body .mailbox-list { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 22px; background: transparent; }
+body .mailbox-empty { padding: 32px 12px; color: var(--uma-muted); font-size: 14px; }
+body .mailbox-empty-text { color: var(--uma-muted); font-size: 14px; font-weight: 500; }
+body .mail-item { border: 1px solid var(--uma-border); border-radius: 12px; background: var(--uma-surface); box-shadow: none; }
+body .mail-item.unread { border-color: var(--uma-border-strong); background: color-mix(in srgb, var(--uma-bg-soft) 45%, var(--uma-surface)); }
+body .mailbox-footer { display: flex; justify-content: flex-end; padding: 12px 22px; border-top: 1px solid var(--uma-border); background: var(--uma-surface); }
+body .mailbox-secondary-btn { min-height: 36px; padding: 6px 18px; border: 1px solid var(--uma-border-strong); border-radius: 10px; background: var(--uma-surface); color: var(--uma-ink); box-shadow: none; font-size: 13px; font-weight: 600; }
+@media (max-width: 640px) {
+  body .mailbox-header { padding: 16px; }
+  body .mailbox-tabs { margin: 10px 16px 0; }
+  body .mailbox-list { padding: 10px 16px; }
+  body .mailbox-footer { padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* profile skills / history header title beats legacy green title */
+body .profile-redesign .profile-library-header h2, body .profile-library-panel .profile-library-header h2, body .profile-race-stats .profile-library-header h2 { color: var(--uma-ink); font-size: var(--fs-section, 18px); font-weight: 700; }

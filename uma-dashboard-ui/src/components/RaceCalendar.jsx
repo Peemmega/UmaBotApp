@@ -65,7 +65,7 @@ export default function RaceCalendar() {
       <header className="race-desk-header">
         <span className="race-desk-icon" aria-hidden="true"><Radio size={17} /></span>
         <div>
-          <p>Race desk</p>
+          <p>ตารางแข่ง</p>
           <h3 id="race-desk-title">ตารางแข่ง</h3>
         </div>
       </header>

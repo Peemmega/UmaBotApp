@@ -11,7 +11,7 @@ export default function SystemGuidePage({ topicId, onNavigate, onBack }) {
   const Content = CONTENT[topicId];
   useEffect(() => {
     const previous = document.title;
-    document.title = `${topic?.label || "Race System"} | Tracen Academy`;
+    document.title = `${topic?.label || "ระบบการแข่ง"} | Tracen Academy`;
     const frame = requestAnimationFrame(() => {
       if (window.location.hash) document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ block: "start" });
       else document.getElementById("system-guide-title")?.focus({ preventScroll: true });

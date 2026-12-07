@@ -124,7 +124,7 @@ function RoleSelection({ busy, error, onSelect }) {
           })}
         </StaggerContainer>
         <p className="role-selection-note">บทบาทจะถูกบันทึกถาวรกับบัญชี Discord นี้</p>
-        {busy && <p className="role-selection-status">Creating your profile...</p>}
+        {busy && <p className="role-selection-status">กำลังสร้างโปรไฟล์ของคุณ...</p>}
         {error && <p className="role-selection-error">{error}</p>}
       </Reveal>
 

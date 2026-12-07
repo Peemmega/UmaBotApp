@@ -75,13 +75,13 @@ export default function TutorialsPage() {
           <div>
             <SectionHeader level={1} kicker="UmaDnD Race · ระบบล่าสุด" title="เริ่มแข่งได้ในไม่กี่ขั้นตอน" action={<StatusChip status="live">อัปเดตล่าสุด</StatusChip>} />
             <p>คู่มือฉบับย่อสำหรับ Dashboard และ Discord Bot: สร้างโปรไฟล์ เข้าร่วมการแข่งขัน วางแผนสกิลและเลน ทอยเต๋า แล้วสะสมคะแนนเพื่อคว้าชัยชนะ</p>
-            <div className="tutorial-chip-row"><Badge>Turn-based Race</Badge><Badge>Discord Login</Badge><Badge>Fans เริ่มต้น 1</Badge><Badge>Skill + Zone</Badge></div>
+            <div className="tutorial-chip-row"><Badge>แข่งแบบเทิร์น</Badge><Badge>เข้าสู่ระบบด้วย Discord</Badge><Badge>Fans เริ่มต้น 1</Badge><Badge>สกิล + Zone</Badge></div>
           </div>
           <div className="tutorial-hero-panel"><span>🏁</span><strong>จำง่าย ๆ</strong><p>ดูสนาม → วางแผน → Run → ยืนยัน</p></div>
         </GameCard>
 
         <section className="tutorial-section">
-          <SectionHeader kicker="Quick Start" title="เริ่มเล่นจากเว็บจนถึงสนามแข่ง" />
+          <SectionHeader kicker="เริ่มต้นใช้งาน" title="เริ่มเล่นจากเว็บจนถึงสนามแข่ง" />
           <div className="tutorial-flow-grid">
             {startSteps.map(([number, title, text]) => <GameCard className="tutorial-flow-card" key={number}><span className="tutorial-flow-step">{number}</span><div><h3>{title}</h3><p>{text}</p></div></GameCard>)}
           </div>
@@ -89,7 +89,7 @@ export default function TutorialsPage() {
 
         <div className="tutorial-grid two-col">
           <GameCard className="tutorial-card accent-gold">
-            <SectionHeader kicker="Discord Commands" title="คำสั่งที่ใช้บ่อย" />
+            <SectionHeader kicker="คำสั่ง Discord" title="คำสั่งที่ใช้บ่อย" />
             <InfoRows rows={commands} />
             <div className="tutorial-callout tutorial-callout-warning"><strong>Mob Fast Mode</strong><span>โหมดนี้ลดภาพผลทอยของ Mob เพื่อให้ห้องวิ่งเร็วขึ้น แต่ยังบอกรายละเอียดเต๋า โบนัส Stamina และคะแนนเป็นข้อความ</span></div>
           </GameCard>
@@ -101,12 +101,12 @@ export default function TutorialsPage() {
         </div>
 
         <section className="tutorial-section">
-          <SectionHeader kicker="Race Mechanics" title="ระบบสำคัญที่ควรรู้" />
+          <SectionHeader kicker="กลไกการแข่ง" title="ระบบสำคัญที่ควรรู้" />
           <div className="tutorial-mechanic-grid">{mechanics.map((item) => <GameCard className="tutorial-mechanic-card" key={item.title}><span>{item.icon}</span><h3>{item.title}</h3><p>{item.text}</p></GameCard>)}</div>
         </section>
 
         <section className="tutorial-section">
-          <SectionHeader kicker="Running Style" title="เลือกสไตล์วิ่งให้เข้ากับแผน" />
+          <SectionHeader kicker="สไตล์การวิ่ง" title="เลือกสไตล์วิ่งให้เข้ากับแผน" />
           <div className="tutorial-style-grid">{styles.map(([name, label, text]) => <GameCard className="tutorial-style-card" key={name}><div className="tutorial-style-head"><h3>{name}</h3><StatusChip status="info">{label}</StatusChip></div><p>{text}</p></GameCard>)}</div>
         </section>
 
@@ -122,7 +122,7 @@ export default function TutorialsPage() {
         </GameCard>
 
         <GameCard className="tutorial-card">
-          <SectionHeader kicker="Tips" title="คำแนะนำสำหรับผู้เล่นใหม่" />
+          <SectionHeader kicker="เคล็ดลับ" title="คำแนะนำสำหรับผู้เล่นใหม่" />
           <div className="tutorial-tip-grid">{tips.map((tip) => <div className="tutorial-tip" key={tip}>{tip}</div>)}</div>
         </GameCard>
       </div>

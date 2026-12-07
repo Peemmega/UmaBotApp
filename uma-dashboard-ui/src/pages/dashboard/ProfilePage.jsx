@@ -385,8 +385,8 @@ export default function ProfilePage({
               </div>
               {isTrainer && (
                 <div className="profile-resources trainer-profile-fans">
-                  <ResourcePill icon={fansIcon} label="Team Fans" value={teamFans} />
-                  <ResourcePill icon={skillIcon} label="Event Point" value={player?.skill_point ?? 0} />
+                  <ResourcePill icon={fansIcon} label="แฟนคลับทีม" value={teamFans} />
+                  <ResourcePill icon={skillIcon} label="แต้มอีเวนต์" value={player?.skill_point ?? 0} />
                 </div>
               )}
             </div>
@@ -394,7 +394,7 @@ export default function ProfilePage({
         </StaggerItem>
 
         <StaggerItem>
-          <nav className="profile-section-nav" aria-label="Trainer profile sections">
+          <nav className="profile-section-nav" aria-label="ส่วนต่าง ๆ ของโปรไฟล์เทรนเนอร์">
             <button type="button" className={activeProfilePage === "overview" ? "is-active" : ""} onClick={() => setActiveProfilePage("overview")}>ข้อมูลพื้นฐาน</button>
             {isTrainer && <button type="button" className={activeProfilePage === "stats" ? "is-active" : ""} onClick={() => setActiveProfilePage("stats")}>ค่าสถานะ</button>}
             {isTrainer && <button type="button" className={activeProfilePage === "team" ? "is-active" : ""} onClick={() => setActiveProfilePage("team")}>ทีม</button>}
@@ -413,7 +413,7 @@ export default function ProfilePage({
             <div className="profile-data-panel">
               <StaggerItem><ProfileStatsSheet
                 player={profilePlayer}
-                kicker="Trainer Sheet"
+                kicker="แผ่นข้อมูลเทรนเนอร์"
                 aptitudeIcons={aptitudeIcons}
                 isEditStatsOpen={isEditStatsOpen}
                 onToggleEdit={() => setIsEditStatsOpen((prev) => !prev)}
@@ -441,16 +441,16 @@ export default function ProfilePage({
               <div className="title-banner"><h2>สาวม้าในทีม</h2></div>
               <div className="trainer-team-list">
                 <div className="trainer-team-toolbar">
-                  <SearchInput value={teamSearch} onChange={(event) => setTeamSearch(event.target.value)} placeholder="Search team members..." />
+                  <SearchInput value={teamSearch} onChange={(event) => setTeamSearch(event.target.value)} placeholder="ค้นหาสมาชิกในทีม..." />
                   <label className="trainer-team-sort">
-                    <span>Sort by</span>
+                    <span>เรียงตาม</span>
                     <select value={teamSort} onChange={(event) => setTeamSort(event.target.value)}>
-                      <option value="joined">Date joined</option>
-                      <option value="name">Name</option>
-                      <option value="fans">Fans</option>
+                      <option value="joined">วันที่เข้าร่วม</option>
+                      <option value="name">ชื่อ</option>
+                      <option value="fans">แฟนคลับ</option>
                     </select>
                   </label>
-                  <span className="trainer-team-count">{teamMembers.length} {teamMembers.length === 1 ? "member" : "members"}</span>
+                  <span className="trainer-team-count">{teamMembers.length} สมาชิก</span>
                 </div>
                 <div className="trainer-team-grid">
                   {visibleTeamMembers.length ? visibleTeamMembers.map((member) => (
@@ -470,7 +470,7 @@ export default function ProfilePage({
                   )) : <p className="trainer-team-empty">{teamMembers.length ? "ไม่พบสมาชิกที่ตรงกับการค้นหา" : "ยังไม่มีสมาชิกในทีม"}</p>}
                 </div>
                 <div className="trainer-team-invite-action">
-                  <button className="profile-image-upload-btn" onClick={() => setIsInviteOpen(true)}>Invite to team</button>
+                  <button className="profile-image-upload-btn" onClick={() => setIsInviteOpen(true)}>เชิญเข้าทีม</button>
                 </div>
               </div>
             </section>
@@ -485,7 +485,7 @@ export default function ProfilePage({
                   <span>จัดการทีม</span>
                   <h2>เชิญเข้าทีม</h2>
                 </div>
-                <button className="team-invite-close" onClick={() => setIsInviteOpen(false)} aria-label="Close">×</button>
+                <button className="team-invite-close" onClick={() => setIsInviteOpen(false)} aria-label="ปิด">×</button>
               </header>
               <div className="team-invite-toolbar">
                 <SearchInput value={inviteSearch} onChange={(event) => setInviteSearch(event.target.value)} placeholder="ค้นหาชื่อสาวม้า..." />
@@ -496,7 +496,7 @@ export default function ProfilePage({
                     <img src={trainee.image_url} alt={trainee.username} />
                     <h3>{trainee.username}</h3>
                     <Badge>{trainee.fans} Fans</Badge>
-                    <button onClick={() => inviteTrainee(trainee.user_id).catch((err) => alert(err.message))}>Invite</button>
+                    <button onClick={() => inviteTrainee(trainee.user_id).catch((err) => alert(err.message))}>เชิญ</button>
                   </article>
                 )) : <p className="team-invite-empty">ไม่มีสาวม้าที่พร้อมให้เชิญ</p>}
               </div>
@@ -523,7 +523,7 @@ export default function ProfilePage({
             <div className="profile-body">
               <div className="profile-avatar-wrap">
                 {currentAvatarUrl ? (
-                  <img src={currentAvatarUrl} alt="profile" className="profile-avatar" />
+                  <img src={currentAvatarUrl} alt="รูปโปรไฟล์" className="profile-avatar" />
                 ) : (
                   <div className="profile-avatar placeholder">{"\u{1F464}"}</div>
                 )}
@@ -567,7 +567,7 @@ export default function ProfilePage({
               </div>
 
               <div className="profile-info">
-                <p className="profile-identity-kicker">TRAINEE PROFILE</p>
+                <p className="profile-identity-kicker">โปรไฟล์สาวม้า</p>
                 <div className="profile-name-row">
                   <div className="profile-name">{profilePlayer?.username || username}</div>
                 </div>
@@ -592,9 +592,9 @@ export default function ProfilePage({
                 </div>
               </div>
               <div className="profile-resources">
-                <ResourcePill icon={fansIcon} label="Fans" value={profilePlayer?.fans ?? 1} />
+                <ResourcePill icon={fansIcon} label="แฟนคลับ" value={profilePlayer?.fans ?? 1} />
                 <ResourcePill icon={statIcon} label="Stats Points" value={profilePlayer?.stats_point ?? 0} />
-                <ResourcePill icon={skillIcon} label="Event Point" value={profilePlayer?.skill_point ?? 0} />
+                <ResourcePill icon={skillIcon} label="แต้มอีเวนต์" value={profilePlayer?.skill_point ?? 0} />
               </div>
             </div>
           </section>
@@ -616,7 +616,7 @@ export default function ProfilePage({
           <StaggerItem>
           <ProfileStatsSheet
             player={profilePlayer}
-            kicker="Trainee Sheet"
+            kicker="แผ่นข้อมูลสาวม้า"
             aptitudeIcons={aptitudeIcons}
             isEditStatsOpen={isEditStatsOpen}
             onToggleEdit={readOnly ? null : () => {

@@ -23,7 +23,7 @@ const DISTANCE_FILTERS = [
 ];
 
 const TRACK_FILTERS = [
-  { value: "all", label: "All tracks" },
+  { value: "all", label: "ทุกพื้นผิว" },
   { value: "turf", label: "Turf" },
   { value: "dirt", label: "Dirt" },
 ];
@@ -286,7 +286,7 @@ export default function RacesPage({ userId, profileType = "trainee", raceId, onO
         <SectionHeader
           level={1}
           title="รายการสนามทั้งหมด"
-          kicker="Race Selection"
+          kicker="เลือกสนามแข่ง"
           action={<Badge>{filteredRaces.length} สนาม</Badge>}
         />
 
@@ -300,20 +300,20 @@ export default function RacesPage({ userId, profileType = "trainee", raceId, onO
 
             <label className="race-directory-select">
               <select value={activeVenue} onChange={(event) => setActiveVenue(event.target.value)}>
-                <option value="all">All racetracks</option>
+                <option value="all">ทุกสนาม</option>
                 {venueOptions.map((venue) => <option key={venue} value={venue}>{venue}</option>)}
               </select>
             </label>
 
             {hasActiveFilters ? (
               <Button variant="ghost" className="race-reset-filters" onClick={resetFilters}>
-                Reset filters
+                ล้างตัวกรอง
               </Button>
             ) : null}
           </div>
 
           <div className="race-directory-filter-group">
-            <span className="race-directory-filter-label">Surface</span>
+            <span className="race-directory-filter-label">พื้นผิว</span>
             <FilterTabs
               items={TRACK_FILTERS}
               value={activeTrack}
@@ -326,7 +326,7 @@ export default function RacesPage({ userId, profileType = "trainee", raceId, onO
           </div>
 
           <div className="race-directory-filter-group">
-            <span className="race-directory-filter-label">Distance</span>
+            <span className="race-directory-filter-label">ระยะทาง</span>
           <FilterTabs
             items={DISTANCE_FILTERS}
             value={activeDistance}
@@ -493,7 +493,7 @@ function RaceDetailsPage({
 
       <section className="race-detail-route" aria-labelledby="race-route-title">
         <div className="race-detail-section-heading">
-          <div><span>COURSE MAP</span><h2 id="race-route-title">เส้นทางการแข่งขัน</h2></div>
+          <div><span>แผนที่สนาม</span><h2 id="race-route-title">เส้นทางการแข่งขัน</h2></div>
           <p>{turnCount} เทิร์น · แบ่งตาม 4 Phase</p>
         </div>
         {phaseRows.length ? <div className="race-detail-phase-list">
@@ -516,13 +516,13 @@ function RaceDetailsPage({
 
       <section className="race-detail-history race-history-section" aria-labelledby="race-history-title">
         <div className="race-history-section-heading">
-          <div><span>RACE RECORDS</span><h2 id="race-history-title">ประวัติการแข่งขัน <small>({historyCount})</small></h2></div>
+          <div><span>บันทึกการแข่ง</span><h2 id="race-history-title">ประวัติการแข่งขัน <small>({historyCount})</small></h2></div>
           <label className="race-history-record-filter">
             <span>ประเภท</span>
             <select value={historyRecordType} onChange={(event) => onHistoryRecordTypeChange(event.target.value)}>
               <option value="all">ทั้งหมด</option>
-              <option value="official">Official</option>
-              <option value="practice">Practice</option>
+              <option value="official">ทางการ</option>
+              <option value="practice">ซ้อม</option>
             </select>
           </label>
         </div>
@@ -532,7 +532,7 @@ function RaceDetailsPage({
               <time>{formatRaceDate(record.finished_at)}</time>
               <span><small>ผู้ชนะ</small><strong>{record.winner_name || "-"}</strong></span>
               <span><small>คะแนน</small><strong>{Number(record.winner_score || 0).toLocaleString()}</strong></span>
-              <em>{record.record_type === "practice" ? "Practice" : "Official"}</em>
+              <em>{record.record_type === "practice" ? "ซ้อม" : "ทางการ"}</em>
             </button>)}
             <Pagination page={historyPage} pageCount={historyPageCount} onPageChange={onHistoryPageChange} label="ประวัติการแข่งขัน" />
           </div>
@@ -626,7 +626,7 @@ function RaceHistoryDetailModal({ raceId, fallback, onClose }) {
         <div className="zone-edit-body race-history-detail-body">
           <div className="race-history-detail-heading">
             <div><span>{formatHistoryDate(race.finished_at)}</span><h2>{race.stage_name || race.race_name || "การแข่งขัน"}</h2></div>
-            <Badge>{race.record_type === "practice" ? "Practice" : "Official"}</Badge>
+            <Badge>{race.record_type === "practice" ? "ซ้อม" : "ทางการ"}</Badge>
           </div>
           <div className="race-history-detail-meta">
             <span>{race.track || "-"}</span><span>{race.distance || "-"}</span><span>{race.total_turns || 0} Turns</span>

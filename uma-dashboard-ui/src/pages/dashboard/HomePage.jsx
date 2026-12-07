@@ -146,7 +146,7 @@ export default function HomePage({ username, onNavigate, onOpenNews }) {
       <section className="home-hero" aria-labelledby="home-title">
         <div className="home-hero-shade" role="img" aria-label="กลุ่มนักเรียนสาวหูม้าวิ่งในสนามโรงเรียน" style={{ "--home-hero-image": `url("${homeHeroImage}")` }} />
         <Reveal className="home-hero-copy">
-          <span className="home-eyebrow"><Sparkles size={15} /> TRACEN ACADEMY · COMMUNITY HUB</span>
+          <span className="home-eyebrow"><Sparkles size={15} /> ศูนย์รวมชุมชน TRACEN ACADEMY</span>
           <h1 id="home-title">ยินดีต้อนรับ<br /><span>สู่ Twinkle Series</span></h1>
           <p>{username ? `สวัสดี ${username} พร้อมออกวิ่งไปกับเพื่อน ๆ แล้วหรือยัง?` : "พร้อมออกวิ่งไปกับเพื่อน ๆ แล้วหรือยัง?"}<br />ติดตามกิจกรรมและเตรียมตัวลงสนามได้ที่นี่</p>
           <div className="home-hero-actions">
@@ -170,7 +170,7 @@ export default function HomePage({ username, onNavigate, onOpenNews }) {
           <section className="home-month-panel" aria-labelledby="home-month-title">
             <header className="home-month-heading">
               <div>
-                <span className="home-month-kicker"><CalendarDays size={14} /> MONTHLY EVENTS</span>
+                <span className="home-month-kicker"><CalendarDays size={14} /> กิจกรรมประจำเดือน</span>
                 <h3 id="home-month-title">{formatBangkokMonth(currentMonth)}</h3>
               </div>
               <span className="home-month-count">{thisMonthEvents.length} รายการ</span>

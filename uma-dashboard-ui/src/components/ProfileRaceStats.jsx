@@ -84,7 +84,7 @@ export default function ProfileRaceStats({ userId }) {
   return (
     <section className="profile-race-stats" aria-labelledby="profile-race-title">
       <header className="profile-library-header profile-race-header">
-        <div><span>RACE RECORD</span><h2 id="profile-race-title">สถิติการแข่ง</h2></div>
+        <div><span>บันทึกการแข่ง</span><h2 id="profile-race-title">สถิติการแข่ง</h2></div>
         <label className="profile-race-filter">
           <span>ประเภทการแข่ง</span>
           <select value={recordType} onChange={(event) => { setRecordType(event.target.value); setPage(1); }}>

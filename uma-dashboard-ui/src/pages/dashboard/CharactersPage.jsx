@@ -43,6 +43,9 @@ function getCharacterType(type) {
   return "Umamusume";
 }
 
+const CHARACTER_TYPE_LABELS = { All: "ทั้งหมด", Trainer: "เทรนเนอร์", Umamusume: "สาวม้า", NPC: "NPC" };
+const typeLabel = (type) => CHARACTER_TYPE_LABELS[type] || type;
+
 function getCharacterBadgeClass(type) {
   if (type === "Trainer") return "profile-badge-trainer";
   if (type === "NPC") return "profile-badge-npc";
@@ -116,7 +119,7 @@ function raceName(record) {
 
 function raceTrack(record) {
   const track = record?.track || record?.track_type || record?.race?.track || "-";
-  return record?.record_type === "practice" ? `${track} · Practice` : track;
+  return record?.record_type === "practice" ? `${track} · ซ้อม` : track;
 }
 
 function racePlacement(record) {
@@ -241,21 +244,21 @@ function BasicProfileSection({ userId, character, initialProfile, loading, onUpd
   return (
     <section className="basic-profile-card" aria-labelledby="basic-profile-title">
       <div className="basic-profile-heading">
-        <div><span className="basic-profile-kicker">CHARACTER FILE</span><h3 id="basic-profile-title">ข้อมูลพื้นฐาน</h3></div>
+        <div><span className="basic-profile-kicker">ข้อมูลตัวละคร</span><h3 id="basic-profile-title">ข้อมูลพื้นฐาน</h3></div>
         {isOwner && !editing && <button type="button" className="basic-profile-edit" onClick={() => { setEditing(true); setSaved(false); }}><Pencil size={15} /> แก้ไขข้อมูล</button>}
       </div>
       {loading ? <p className="basic-profile-note">กำลังโหลดข้อมูลพื้นฐาน…</p> : editing ? (
         <form className="basic-profile-form" onSubmit={submit}>
-          <label className="basic-profile-field basic-profile-field--wide"><span>Self-Intro <small>{profile.self_intro.length}/100 ตัวอักษร</small></span><textarea maxLength={100} rows={2} value={profile.self_intro} onChange={change("self_intro")} /></label>
+          <label className="basic-profile-field basic-profile-field--wide"><span>แนะนำตัว <small>{profile.self_intro.length}/100 ตัวอักษร</small></span><textarea maxLength={100} rows={2} value={profile.self_intro} onChange={change("self_intro")} /></label>
           <label className="basic-profile-field"><span>ชื่อภาษาไทย <b>*</b></span><input required maxLength={80} value={profile.name_th} onChange={change("name_th")} /></label>
           <label className="basic-profile-field"><span>ชื่อภาษาอังกฤษ <b>*</b></span><input required maxLength={80} value={profile.name_en} onChange={change("name_en")} /></label>
-          {profileType === "trainee" && <label className="basic-profile-field"><span>Class <b>*</b></span><select required value={profile.division} onChange={change("division")}><option value="">เลือก Division</option><option>Junior Division</option><option>Senior Division</option></select></label>}
-          <label className="basic-profile-field"><span>Birthday <b>*</b></span><div className="basic-profile-birthday"><select required aria-label="วันเกิด" value={profile.birthday_day} onChange={change("birthday_day")}><option value="">วัน</option>{Array.from({ length: 31 }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}</option>)}</select><span>/</span><select required aria-label="เดือนเกิด" value={profile.birthday_month} onChange={change("birthday_month")}><option value="">เดือน</option>{Array.from({ length: 12 }, (_, i) => <option key={i + 1} value={i + 1}>{String(i + 1).padStart(2, "0")}</option>)}</select></div></label>
-          {profileType !== "trainee" && <label className="basic-profile-field"><span>Age</span><input type="number" min="1" max="150" value={profile.age} onChange={change("age")} /></label>}
-          <label className="basic-profile-field"><span>Height (cm.) <b>*</b></span><input required type="number" min="1" max="300" value={profile.height_cm} onChange={change("height_cm")} /></label>
-          {profileType === "trainee" && <label className="basic-profile-field"><span>Dorm <b>*</b></span><select required value={profile.dorm} onChange={change("dorm")}><option value="">เลือกหอพัก</option><option>Ritto</option><option>Miho</option></select></label>}
-          <label className="basic-profile-field"><span>Like <small>{countWords(profile.likes)}/60 คำ</small></span><textarea rows={2} value={profile.likes} onChange={change("likes")} /></label>
-          <label className="basic-profile-field"><span>Dislike <small>{countWords(profile.dislikes)}/60 คำ</small></span><textarea rows={2} value={profile.dislikes} onChange={change("dislikes")} /></label>
+          {profileType === "trainee" && <label className="basic-profile-field"><span>ชั้นเรียน <b>*</b></span><select required value={profile.division} onChange={change("division")}><option value="">เลือก Division</option><option>Junior Division</option><option>Senior Division</option></select></label>}
+          <label className="basic-profile-field"><span>วันเกิด <b>*</b></span><div className="basic-profile-birthday"><select required aria-label="วันเกิด" value={profile.birthday_day} onChange={change("birthday_day")}><option value="">วัน</option>{Array.from({ length: 31 }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}</option>)}</select><span>/</span><select required aria-label="เดือนเกิด" value={profile.birthday_month} onChange={change("birthday_month")}><option value="">เดือน</option>{Array.from({ length: 12 }, (_, i) => <option key={i + 1} value={i + 1}>{String(i + 1).padStart(2, "0")}</option>)}</select></div></label>
+          {profileType !== "trainee" && <label className="basic-profile-field"><span>อายุ</span><input type="number" min="1" max="150" value={profile.age} onChange={change("age")} /></label>}
+          <label className="basic-profile-field"><span>ส่วนสูง (ซม.) <b>*</b></span><input required type="number" min="1" max="300" value={profile.height_cm} onChange={change("height_cm")} /></label>
+          {profileType === "trainee" && <label className="basic-profile-field"><span>หอพัก <b>*</b></span><select required value={profile.dorm} onChange={change("dorm")}><option value="">เลือกหอพัก</option><option>Ritto</option><option>Miho</option></select></label>}
+          <label className="basic-profile-field"><span>สิ่งที่ชอบ <small>{countWords(profile.likes)}/60 คำ</small></span><textarea rows={2} value={profile.likes} onChange={change("likes")} /></label>
+          <label className="basic-profile-field"><span>สิ่งที่ไม่ชอบ <small>{countWords(profile.dislikes)}/60 คำ</small></span><textarea rows={2} value={profile.dislikes} onChange={change("dislikes")} /></label>
           <label className="basic-profile-field basic-profile-field--wide"><span>บุคลิก <small>{countWords(profile.personality)}/200 คำ</small></span><textarea rows={3} value={profile.personality} onChange={change("personality")} /></label>
           <label className="basic-profile-field basic-profile-field--wide"><span>ประวัติ <small>{countWords(profile.biography)}/{BIOGRAPHY_MAX_WORDS} คำ</small></span><textarea rows={5} value={profile.biography} onChange={change("biography")} /></label>
           <label className="basic-profile-field basic-profile-field--wide"><span>เพิ่มเติม <small>{countWords(profile.additional)}/200 คำ</small></span><textarea rows={3} value={profile.additional} onChange={change("additional")} /></label>
@@ -272,13 +275,13 @@ function BasicProfileSection({ userId, character, initialProfile, loading, onUpd
           <div className="basic-profile-sidebar">
             <dl className="basic-profile-details">
               <div><dt>ชื่อ</dt><dd>{profile.name_th}</dd></div>
-              <div><dt>Name</dt><dd>{profile.name_en}</dd></div>
-              <div><dt>Birthday</dt><dd className="basic-profile-birthday-value"><span>{birthdayLabel(profile)}</span>{profileType !== "trainee" && profile.age && <small>{profile.age} years old</small>}</dd></div>
-              <div><dt>Height</dt><dd>{profile.height_cm} cm.</dd></div>
-              {profileType === "trainee" && <div><dt>Class</dt><dd>{profile.division}</dd></div>}
-              {profileType === "trainee" && <div><dt>Dorm</dt><dd>{profile.dorm}</dd></div>}
-              <div><dt>Like</dt><dd>{profile.likes || "—"}</dd></div>
-              <div><dt>Dislike</dt><dd>{profile.dislikes || "—"}</dd></div>
+              <div><dt>ชื่อ (EN)</dt><dd>{profile.name_en}</dd></div>
+              <div><dt>วันเกิด</dt><dd className="basic-profile-birthday-value"><span>{birthdayLabel(profile)}</span>{profileType !== "trainee" && profile.age && <small>อายุ {profile.age} ปี</small>}</dd></div>
+              <div><dt>ส่วนสูง</dt><dd>{profile.height_cm} cm.</dd></div>
+              {profileType === "trainee" && <div><dt>ชั้นเรียน</dt><dd>{profile.division}</dd></div>}
+              {profileType === "trainee" && <div><dt>หอพัก</dt><dd>{profile.dorm}</dd></div>}
+              <div><dt>สิ่งที่ชอบ</dt><dd>{profile.likes || "—"}</dd></div>
+              <div><dt>สิ่งที่ไม่ชอบ</dt><dd>{profile.dislikes || "—"}</dd></div>
             </dl>
             <article className="basic-profile-narrative basic-profile-additional"><h4>เพิ่มเติม</h4><p>{profile.additional || "ยังไม่ได้ระบุ"}</p></article>
           </div>
@@ -536,6 +539,7 @@ export default function CharactersPage({ userId, player, profiles, activeProfile
             items={filters}
             value={activeFilter}
             onChange={setActiveFilter}
+            getLabel={typeLabel}
             className="characters-filters"
           />
         </div>
@@ -602,7 +606,7 @@ export default function CharactersPage({ userId, player, profiles, activeProfile
               {/* <p>{character.jpName}</p> */}
 
               <div className="character-bottom">
-                <Badge className={getCharacterBadgeClass(character.type)}>{character.type}</Badge>
+                <Badge className={getCharacterBadgeClass(character.type)}>{typeLabel(character.type)}</Badge>
                 {/* <button type="button">View</button> */}
               </div>
             </div>
@@ -697,11 +701,11 @@ function CharacterProfilePage({ character, userId, detail, loading, error, onClo
         <header className="character-profile-hero">
           <img src={toAbsoluteBotUrl(imageUrl) || DEFAULT_AVATAR_URL} alt={name} />
           <div>
-            <Badge className={getCharacterBadgeClass(character.type)}>{character.type}</Badge>
+            <Badge className={getCharacterBadgeClass(character.type)}>{typeLabel(character.type)}</Badge>
             <h2 id="character-profile-title">{name}</h2>
-            <p>{isTrainer ? "Trainer profile" : detail?.basicProfile?.name_en || "Umamusume trainee profile"}</p>
+            <p>{isTrainer ? "โปรไฟล์เทรนเนอร์" : detail?.basicProfile?.name_en || "โปรไฟล์สาวม้า"}</p>
           </div>
-          {profileTheme !== "npc" && <div className="character-profile-fans"><span>{isTrainer ? "Total Fans" : "Fans Point"}</span><strong>{formatFans(fans)}</strong></div>}
+          {profileTheme !== "npc" && <div className="character-profile-fans"><span>{isTrainer ? "แฟนคลับรวม" : "แต้มแฟนคลับ"}</span><strong>{formatFans(fans)}</strong></div>}
         </header>
 
         <div className="cp-layout">
@@ -733,7 +737,7 @@ function CharacterProfilePage({ character, userId, detail, loading, error, onClo
                 }}
               >
                 <div className="character-modal-team-image"><img src={toAbsoluteBotUrl(member.image_url) || DEFAULT_AVATAR_URL} alt={member.username} /></div>
-                <div className="character-modal-team-info"><strong>{member.username || member.name}</strong><span>{formatFans(member.fans)} Fans</span></div>
+                <div className="character-modal-team-info"><strong>{member.username || member.name}</strong><span>{formatFans(member.fans)} แฟนคลับ</span></div>
               </article>
             ))}</div> : <p className="character-profile-empty">ยังไม่มีสาวม้าในทีม</p>}
           </section>
@@ -778,9 +782,9 @@ function CharacterProfilePage({ character, userId, detail, loading, error, onClo
                       setHistoryPage(1);
                     }}
                   >
-                    <option value="all">All</option>
-                    <option value="official">Official</option>
-                    <option value="practice">Practice</option>
+                    <option value="all">ทั้งหมด</option>
+                    <option value="official">ทางการ</option>
+                    <option value="practice">ซ้อม</option>
                   </select>
                 </label>
               </div>
@@ -790,7 +794,7 @@ function CharacterProfilePage({ character, userId, detail, loading, error, onClo
                 <div><span>ที่ 2</span><strong>{racePlacements.second.toLocaleString()}</strong></div>
                 <div><span>ที่ 3</span><strong>{racePlacements.third.toLocaleString()}</strong></div>
               </div>
-              {detail?.history?.length ? (filteredRaceHistory.length ? <div className="character-race-list" role="table" aria-label="Race history">
+              {detail?.history?.length ? (filteredRaceHistory.length ? <div className="character-race-list" role="table" aria-label="ประวัติการแข่ง">
                 <div className="character-race-row character-race-row--header" role="row">
                   <span>วันที่</span><span>รายการ</span><span>เทรนเนอร์</span><span>สายวิ่ง</span><span>อันดับ</span><span>คะแนน</span>
                 </div>

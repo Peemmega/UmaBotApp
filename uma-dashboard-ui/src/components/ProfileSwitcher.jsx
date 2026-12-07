@@ -6,7 +6,7 @@ const icons = { trainee: UserRound, trainer: UserCog, npc: UsersRound };
 
 export default function ProfileSwitcher({ activeType, profiles, onSelect }) {
   return (
-    <div className="profile-switcher" role="group" aria-label="Switch profile">
+    <div className="profile-switcher" role="group" aria-label="สลับโปรไฟล์">
       {Object.values(PROFILE_TYPES).map((profile) => {
         const Icon = icons[profile.id];
         const active = activeType === profile.id;

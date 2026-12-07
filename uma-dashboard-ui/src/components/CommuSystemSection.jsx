@@ -30,7 +30,7 @@ export default function CommuSystemSection({ onNavigate }) {
     setActiveIndex(nextIndex);
   };
   return <section className="commu-system" id="race-system" aria-labelledby="commu-system-title">
-    <header className="commu-system-heading"><h2 id="commu-system-title">Race System</h2></header>
+    <header className="commu-system-heading"><h2 id="commu-system-title">ระบบการแข่ง</h2></header>
     <div className="commu-system-stage">
       {[-1, 1].map((offset) => {
         const preview = SYSTEM_TOPICS[(activeIndex + offset + SYSTEM_TOPICS.length) % SYSTEM_TOPICS.length];

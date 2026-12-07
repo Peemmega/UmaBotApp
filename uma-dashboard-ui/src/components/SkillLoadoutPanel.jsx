@@ -57,7 +57,7 @@ export default function SkillLoadoutPanel({ userId, username, player, refreshKey
   return (
     <section className="skill-loadout-card">
       <div className="title-banner">
-        <h2><Star className="skill-loadout-title-icon" aria-hidden="true" /> Skill Loadout</h2>
+        <h2><Star className="skill-loadout-title-icon" aria-hidden="true" /> ชุดสกิล</h2>
       </div>
       <div className="skill-loadout-list">
         {slots.map((slotKey, index) => {
@@ -124,7 +124,7 @@ export default function SkillLoadoutPanel({ userId, username, player, refreshKey
             <button
               type="button"
               className="skill-loadout-detail-close"
-              aria-label="Close skill details"
+              aria-label="ปิดรายละเอียดสกิล"
               onClick={() => setSelectedSkill(null)}
             >
               ×

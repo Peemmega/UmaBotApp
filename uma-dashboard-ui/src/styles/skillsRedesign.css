@@ -6,9 +6,11 @@ body .skill-card { display: flex; flex-direction: column; padding: 0; border: 1p
 body .skill-card:hover { transform: translateY(-2px); border-color: var(--uma-border-strong); box-shadow: var(--uma-shadow-card); }
 
 body .skill-top-row { display: flex; align-items: center; gap: 12px; margin: 0; padding: 12px 14px; border: 0; border-bottom: 1px solid var(--uma-border); border-radius: 0; background: transparent; }
-body .skill-top-row.rarity-rare { background: linear-gradient(100deg, #fff3c4, #fffaea 75%); box-shadow: inset 3px 0 0 #d6a21f; }
-body .skill-top-row.rarity-unique { background: linear-gradient(100deg, #ffe0ee, #fff0cf 24%, #eefdd6 46%, #dcf4ff 70%, #ebe0ff); box-shadow: inset 3px 0 0 #b97ad6; }
-body .skill-top-row.rarity-rare h3, body .skill-top-row.rarity-unique h3 { color: var(--uma-ink); }
+body .skill-top-row.rarity-rare { background: linear-gradient(105deg, #fff5c9, #f3c854 52%, #fff2b0); box-shadow: inset 4px 0 0 #b98a14; }
+body .skill-top-row.rarity-unique { background: linear-gradient(105deg, #ffc3dc, #ffd9a8 23%, #fff6a4 43%, #bff2c4 62%, #b8ddff 80%, #dac4ff); box-shadow: inset 4px 0 0 #b05fcf; }
+body .skill-top-row.rarity-rare h3 { color: #714b03; }
+body .skill-top-row.rarity-unique h3 { color: #503069; }
+body .skill-top-row.rarity-rare .content-meta-row span, body .skill-top-row.rarity-unique .content-meta-row span { background: #ffffffb8; color: #5a4a2c; }
 body .skill-icon-box { width: 44px; height: 44px; border-radius: 12px; background: var(--uma-bg-soft); box-shadow: 0 1px 3px #1f2a2214; }
 body .skill-title-block { display: grid; gap: 6px; min-width: 0; flex: 1; }
 body .skill-top-row h3 { margin: 0; color: var(--uma-ink); font-size: 16px; font-weight: 700; line-height: 1.3; text-align: left; overflow-wrap: anywhere; }
@@ -32,7 +34,8 @@ body .skill-effects li + li { margin-top: 2px; }
 /* beat legacy rarity band rules */
 body .skill-top-row.rarity-rare, body .skill-top-row.rarity-unique, body .skill-top-row.rarity-common { padding: 12px 14px; border: 0; border-bottom: 1px solid var(--uma-border); border-radius: 0; }
 body .skill-card .skill-trigger strong, body .skill-card .skill-effects strong { font-size: 11px !important; font-weight: 700; letter-spacing: .04em; margin-top: 0; }
-body .skill-card .skill-trigger, body .skill-card .skill-effects ul { font-weight: 400 !important; }
+body .skill-card .skill-trigger { font-weight: 600 !important; }
+body .skill-card .skill-effects ul { font-weight: 600 !important; }
 @media (max-width: 640px) {
   body .skill-category-filter-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   body .skill-filter-select { grid-template-columns: 110px minmax(0, 1fr); align-items: center; text-align: left; }
@@ -40,3 +43,19 @@ body .skill-card .skill-trigger, body .skill-card .skill-effects ul { font-weigh
   body .skills-search-row { grid-template-columns: minmax(0, 1fr); }
   body .skill-icon-filter { flex-direction: column; align-items: flex-start; }
 }
+
+/* =====================================================================
+   Race cards: compact, full banner visible (no cropping), no dead space
+   ===================================================================== */
+body .skills-grid.race-directory-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; align-items: start; }
+body .race-directory-grid .race-card { display: flex; flex-direction: column; min-height: 0; padding: 0; border: 1px solid var(--uma-border); border-radius: var(--uma-radius-lg); background: var(--uma-surface); box-shadow: var(--uma-shadow-soft); text-align: left; overflow: hidden; }
+body .race-directory-grid .race-card::before, body .race-directory-grid .race-card::after { display: none; }
+body .race-directory-grid .race-directory-image { aspect-ratio: auto; width: 100%; height: auto; margin: 0; padding: 0; border: 0; border-radius: 0; background: var(--uma-bg-soft); }
+body .race-directory-grid .race-card-img { display: block; width: 100%; height: auto; padding: 0; border-radius: 0; object-fit: contain; filter: none; transform: none !important; }
+body .race-directory-grid .race-card-body { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; flex: 0 0 auto; padding: 10px 12px 12px; }
+body .race-directory-grid .race-id { margin: 0; color: var(--uma-ink); font-size: 14px; font-weight: 700; line-height: 1.35; text-align: left; }
+body .race-directory-grid .race-meta-row { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 5px; margin: 0; }
+body .race-directory-grid .race-meta-row span { min-height: 22px; padding: 2px 9px; border-radius: 999px; background: color-mix(in srgb, var(--uma-bg-soft) 70%, #fff); color: var(--uma-muted); font-size: 11px; font-weight: 600; }
+body .race-directory-grid .race-surface-tag.is-dirt { background: rgba(236, 187, 113, .3); color: #88530b; }
+body .race-directory-grid .race-card-action { align-self: flex-start; margin: 0; padding: 0; color: var(--uma-primary-dark); font-size: 12px; font-weight: 600; }
+@media (max-width: 640px) { body .skills-grid.race-directory-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } body .race-directory-grid .race-card-body { padding: 8px 10px 10px; } body .race-directory-grid .race-id { font-size: 13px; } }

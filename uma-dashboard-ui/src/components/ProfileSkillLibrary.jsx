@@ -115,7 +115,7 @@ export default function ProfileSkillLibrary({ userId, username, readOnly = false
     <section className="profile-library-panel" aria-labelledby="profile-skill-title">
       <header className="profile-library-header">
         <div>
-          <span>SKILL LIBRARY</span>
+          <span>คลังสกิล</span>
           <h2 id="profile-skill-title">สกิลทั้งหมด</h2>
         </div>
         <strong>{filteredSkills.length} สกิล</strong>

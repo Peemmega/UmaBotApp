@@ -114,8 +114,6 @@
   body .race-directory-filter-group + .race-directory-filter-group { margin-top: 0; }
   body .filter-btn { min-height: 34px; padding: 0 12px; font-size: 12px; }
   body .skills-grid { gap: 14px; }
-  body .characters-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
-  body .character-image-frame { height: 150px; }
 }
 
 /* ---- Motion ---- */
@@ -432,3 +430,31 @@ body .profile-redesign .skill-loadout-preset-bar { margin-top: 0; padding-bottom
 /* Edit stats modal: no dead space under the buttons */
 body .stats-modal .edit-stats-actions { margin: 6px 0 0; padding: 10px 24px 18px; }
 body .stats-modal .save-message:empty { display: none; }
+
+/* =====================================================================
+   Profile skills / race-stats tabs: same header language as the stats panels
+   ===================================================================== */
+body .profile-library-panel, body .profile-race-stats { padding: 18px 20px 20px; border: 1px solid var(--uma-border); border-radius: var(--uma-radius-lg); background: var(--uma-surface); box-shadow: var(--uma-shadow-soft); text-align: left; }
+body .profile-library-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0 0 14px; padding: 0; text-align: left; }
+body .profile-library-header > div { display: grid; gap: 2px; text-align: left; }
+body .profile-library-header > div > span { margin: 0; padding: 0; color: var(--uma-primary-dark); font-size: var(--fs-kicker, 11px); font-weight: 700; letter-spacing: .12em; text-align: left; }
+body .profile-library-header h2 { margin: 0; color: var(--uma-ink); font-size: var(--fs-section, 18px); font-weight: 700; line-height: 1.3; text-align: left; }
+body .profile-library-header > strong { padding: 3px 10px; border-radius: 999px; background: var(--uma-bg-soft); color: var(--uma-primary-dark); font-size: 12px; font-weight: 600; }
+body .profile-skill-search, body .profile-race-filter { display: grid; gap: 5px; margin: 0 0 12px; text-align: left; }
+body .profile-skill-search > span, body .profile-race-filter > span { color: var(--uma-muted); font-size: 12px; font-weight: 600; text-align: left; }
+body .profile-race-filter { margin: 0; min-width: 180px; }
+body .profile-skill-search input, body .profile-race-filter select { min-height: 38px; padding: 7px 12px; border: 1px solid var(--uma-border-strong); border-radius: 10px; background: var(--uma-surface); color: var(--uma-ink); font: inherit; font-size: 14px; }
+body .profile-page-status { margin: 4px 0 0; padding: 18px 14px; border-radius: 12px; background: color-mix(in srgb, var(--uma-bg-soft) 50%, var(--uma-surface)); color: var(--uma-muted); font-size: 14px; font-weight: 500; text-align: center; }
+@media (max-width: 640px) {
+  body .profile-library-panel, body .profile-race-stats { padding: 14px; }
+  body .profile-race-filter { min-width: 0; width: 100%; }
+}
+
+/* Races filters on phones: label above its chips */
+@media (max-width: 640px) {
+  body .race-directory-filter-group { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  body .race-directory-filter-label { text-align: left; }
+  body .race-directory-select, body .race-directory-select select { width: 100%; max-width: none; }
+  body .home-section-heading h2 { font-size: 22px; }
+  body .home-hero { min-height: 0; }
+}

@@ -66,7 +66,7 @@ export default function ZonePanel({ userId, player, onSaved, readOnly = false })
             setIsEditOpen(true);
           }}
         >
-          <img src={editIcon} alt="edit zone" />
+          <img src={editIcon} alt="แก้ไขโซน" />
         </button>}
 
         <div className="zone-image-frame">

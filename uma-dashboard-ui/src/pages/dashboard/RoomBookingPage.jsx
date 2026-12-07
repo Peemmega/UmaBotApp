@@ -333,7 +333,7 @@ function CreateBooking({ userId, accountRole, isAdmin, editing = null, onBack, o
   const effectiveTime = atMidnight ? "24:00" : time;
   const confirmSummary = (() => {
     const rows = [
-      ["ประเภทห้อง", `${TYPE_LABELS[type]}${type === "practice" || isAdmin ? (visibility === "public" ? " · Free-join" : " · Private") : ""}`],
+      ["ประเภทห้อง", `${TYPE_LABELS[type]}${type === "practice" || isAdmin ? (visibility === "public" ? " · เข้าร่วมอิสระ" : " · ส่วนตัว") : ""}`],
       ["สนาม", stageName || selectedStageKey],
       ["วันที่", date ? THAI_DATE.format(new Date(`${date}T12:00:00+07:00`)) : "-"],
       ["เวลา", `${effectiveTime} น. (เวลาไทย)`],
@@ -431,8 +431,8 @@ function CreateBooking({ userId, accountRole, isAdmin, editing = null, onBack, o
           <div className="booking-form-section">
             <div className="booking-section-heading"><div><h3>รูปแบบห้อง</h3><p>กำหนดว่าใครเข้าห้องได้</p></div></div>
             <div className="booking-visibility-switch">
-              <button type="button" className={visibility === "public" ? "is-active" : ""} onClick={() => setVisibility("public")}><DoorOpen size={17} /><span><strong>Free-join</strong><small>ทุกคนเข้าร่วมได้</small></span></button>
-              <button type="button" className={visibility === "private" ? "is-active" : ""} onClick={() => setVisibility("private")}><LockKeyhole size={17} /><span><strong>Private</strong><small>ผู้สร้างและสมาชิกที่เลือก</small></span></button>
+              <button type="button" className={visibility === "public" ? "is-active" : ""} onClick={() => setVisibility("public")}><DoorOpen size={17} /><span><strong>เข้าร่วมอิสระ</strong><small>ทุกคนเข้าร่วมได้</small></span></button>
+              <button type="button" className={visibility === "private" ? "is-active" : ""} onClick={() => setVisibility("private")}><LockKeyhole size={17} /><span><strong>ส่วนตัว</strong><small>ผู้สร้างและสมาชิกที่เลือก</small></span></button>
             </div>
             <div className="booking-field booking-member-picker">
               <span><Users size={15} /> เพิ่มสมาชิก{invitedIds.length > 0 && ` · เลือกแล้ว ${invitedIds.length} คน`}</span>
@@ -561,7 +561,7 @@ export default function RoomBookingPage({ userId, accountRole, username }) {
     <div className="room-booking-page">
       {view === "create" ? <CreateBooking key={editingRoom?.booking_id || "new"} userId={userId} accountRole={accountRole} isAdmin={isAdmin} editing={editingRoom} onBack={() => { setEditingRoom(null); setView("list"); }} onCreated={async () => { await refresh(); setEditingRoom(null); setView("list"); }} /> : <>
         <header className="room-booking-header">
-          <div className="room-booking-title-wrap"><span className="room-booking-emblem"><CalendarClock size={25} /></span><div><span className="booking-eyebrow">TRACEN · RACE DESK</span><h2>ห้องแข่งขัน</h2><p>ตารางห้องนัดหมายและห้องที่กำลังเปิดใน Discord</p></div></div>
+          <div className="room-booking-title-wrap"><span className="room-booking-emblem"><CalendarClock size={25} /></span><div><span className="booking-eyebrow">TRACEN · ห้องแข่งขัน</span><h2>ห้องแข่งขัน</h2><p>ตารางห้องนัดหมายและห้องที่กำลังเปิดใน Discord</p></div></div>
           <div className="room-booking-header-actions"><button className="booking-refresh" type="button" onClick={refresh} aria-label="รีเฟรชรายการ"><RefreshCw size={17} /></button>{(isAdmin || accountRole === "trainer") && <button className="booking-create-button" type="button" onClick={() => setView("create")}><Plus size={18} /> สร้างห้อง</button>}</div>
         </header>
         <div className="room-booking-summary"><span><i /> แสดงเวลาไทย (UTC+7)</span><span>{rooms.length} ห้องในรายการ</span>{username && <span>เข้าสู่ระบบในชื่อ {username}</span>}</div>

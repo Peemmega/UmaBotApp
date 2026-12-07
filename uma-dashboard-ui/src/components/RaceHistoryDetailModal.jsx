@@ -91,7 +91,7 @@ function RaceResultTable({ turns }) {
 function RaceActionTable({ actions }) {
   return (
     <section className="race-history-table-section">
-      <span>Action Log</span>
+      <span>บันทึกการกระทำ</span>
       {actions.length ? <div className="race-history-table-wrap"><table>
         <thead><tr><th>เทิร์น</th><th>ประเภท</th><th>รายละเอียด</th></tr></thead>
         <tbody>{actions.map((action) => <tr key={action.action_id}>

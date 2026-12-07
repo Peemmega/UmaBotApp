@@ -53,9 +53,9 @@ export default function NewsPage({ onOpenNews }) {
   const activeMonth = selectedMonth || (months.includes(currentMonth) ? currentMonth : months[0]) || "";
   const visibleItems = ordered.filter((item) => String(item.date || "").startsWith(activeMonth));
 
-  return <main className="news-page" aria-label="News">
+  return <main className="news-page" aria-label="ข่าวสาร">
     <GameCard as="header" className="news-page-header-card">
-      <SectionHeader level={1} kicker="Campus bulletin" title="ข่าวสาร & กิจกรรม" titleClassName="news-page-title" />
+      <SectionHeader level={1} kicker="ประกาศของสถาบัน" title="ข่าวสาร & กิจกรรม" titleClassName="news-page-title" />
       <p className="news-page-description">กำหนดการ Event และการแข่งขันทั้งหมด เรียงตามวันเวลา GMT+7</p>
     </GameCard>
 

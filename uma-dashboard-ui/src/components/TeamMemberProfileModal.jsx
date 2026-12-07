@@ -98,28 +98,28 @@ export default function TeamMemberProfileModal({ member, detail, loading, error,
   return (
     <div className="team-member-profile-backdrop profile-theme-trainee profile-theme-portal" role="presentation" onMouseDown={onClose}>
       <section className="team-member-profile-modal" role="dialog" aria-modal="true" aria-labelledby="team-member-profile-title" onMouseDown={(event) => event.stopPropagation()}>
-        <button type="button" className="team-member-profile-close" onClick={onClose} aria-label="Close profile">×</button>
+        <button type="button" className="team-member-profile-close" onClick={onClose} aria-label="ปิดโปรไฟล์">×</button>
         <header className="team-member-profile-hero">
           {imageUrl ? <img src={imageUrl} alt={name} /> : <div className="team-member-profile-avatar-placeholder">👤</div>}
           <div>
-            <span>Umamusume trainee</span>
+            <span>สาวม้า</span>
             <h2 id="team-member-profile-title">{name}</h2>
-            <p>Team member profile</p>
+            <p>โปรไฟล์สมาชิกทีม</p>
           </div>
-          <div className="team-member-profile-fans"><span>Fans Point</span><strong>{formatFans(profile.fans ?? member.fans)}</strong></div>
+          <div className="team-member-profile-fans"><span>แต้มแฟนคลับ</span><strong>{formatFans(profile.fans ?? member.fans)}</strong></div>
         </header>
 
         {loading ? <p className="team-member-profile-status">กำลังโหลดโปรไฟล์...</p> : error ? <p className="team-member-profile-status is-error">{error}</p> : (
           <div className="team-member-profile-content">
             <section className="team-member-profile-section">
-              <h3>Stats</h3>
+              <h3>ค่าสถานะ</h3>
               <div className="stats-grid team-member-stats-grid">
                 {mainStats.map((stat) => <StatCell key={stat.key} statKey={stat.key} label={stat.label} value={profile[stat.key]} />)}
               </div>
             </section>
 
             <section className="team-member-profile-section">
-              <h3>Aptitude</h3>
+              <h3>ความถนัด</h3>
               <div className="team-member-aptitude-grid">
                 {aptitudeRows.map((row) => <div className="team-member-aptitude-group" key={row.title}>
                   <span>{row.title}</span>
@@ -129,7 +129,7 @@ export default function TeamMemberProfileModal({ member, detail, loading, error,
             </section>
 
             <section className="team-member-profile-section">
-              <h3>Skill</h3>
+              <h3>สกิล</h3>
               {equippedSkills.length ? <div className="team-member-skill-list">
                 {equippedSkills.map((skill) => <button type="button" className="team-member-skill" key={skill.id} onClick={() => setSelectedSkill(skill)}>
                   <div className="skill-icon-box">{getSkillIcon(skill.icon)}</div>
@@ -140,7 +140,7 @@ export default function TeamMemberProfileModal({ member, detail, loading, error,
             </section>
 
             <section className="team-member-profile-section">
-              <h3>Zone</h3>
+              <h3>โซน</h3>
               <article className={`team-member-zone${zone.image_url ? "" : " team-member-zone--no-image"}`}>
                 {zone.image_url ? <img src={toAbsoluteBotUrl(zone.image_url)} alt={zone.name || "Zone"} /> : null}
                 <div><strong>{zone.name || "ชื่อ Zone"}</strong>{zoneEffects(zone.build).map((effect) => <span key={effect}>{effect}</span>)}</div>
@@ -163,7 +163,7 @@ export default function TeamMemberProfileModal({ member, detail, loading, error,
       {selectedSkill && createPortal(
         <div className="skill-loadout-detail-backdrop team-member-skill-detail-backdrop" onMouseDown={(event) => { event.stopPropagation(); setSelectedSkill(null); }}>
           <section className="skill-loadout-detail-modal" role="dialog" aria-modal="true" aria-labelledby="team-member-skill-detail-title" onMouseDown={(event) => event.stopPropagation()}>
-            <button type="button" className="skill-loadout-detail-close" aria-label="Close skill details" onClick={() => setSelectedSkill(null)}>×</button>
+            <button type="button" className="skill-loadout-detail-close" aria-label="ปิดรายละเอียดสกิล" onClick={() => setSelectedSkill(null)}>×</button>
             <div className="skill-loadout-detail-heading">
               <div className="skill-icon-box">{getSkillIcon(selectedSkill.icon)}</div>
               <div><span>{selectedSkill.id}</span><h3 id="team-member-skill-detail-title">{selectedSkill.name}</h3></div>

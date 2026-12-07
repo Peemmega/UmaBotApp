@@ -111,7 +111,7 @@ export default function MailboxModal({ userId, profileType = "trainee", onClose,
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mailbox-header">
-          <h2>Mailbox</h2>
+          <h2>กล่องจดหมาย</h2>
         </div>
 
         <div className="mailbox-tabs">
@@ -122,7 +122,7 @@ export default function MailboxModal({ userId, profileType = "trainee", onClose,
               setActiveTab("list");
             }}
           >
-            List
+            รายการ
           </button>
 
           <button
@@ -132,12 +132,12 @@ export default function MailboxModal({ userId, profileType = "trainee", onClose,
               setActiveTab("history");
             }}
           >
-            History
+            ประวัติ
           </button>
         </div>
 
         <div className="mailbox-list">
-          {loading && <div className="mailbox-empty">Loading mail...</div>}
+          {loading && <div className="mailbox-empty">กำลังโหลดจดหมาย...</div>}
 
           {!loading && message && <div className="mailbox-empty">{message}</div>}
 
@@ -169,7 +169,7 @@ export default function MailboxModal({ userId, profileType = "trainee", onClose,
                     } else markRead(mail.id);
                   }}
                 >
-                  <img src={icon} alt="reward" className="mail-item-icon" />
+                  <img src={icon} alt="รางวัล" className="mail-item-icon" />
 
                   <div className="mail-item-body">
                     <div className="mail-item-title-row">
@@ -195,7 +195,7 @@ export default function MailboxModal({ userId, profileType = "trainee", onClose,
 
         <div className="mailbox-footer">
           <button className="mailbox-secondary-btn" onClick={closeModal}>
-            Close
+            ปิด
           </button>
         </div>
 
@@ -203,8 +203,8 @@ export default function MailboxModal({ userId, profileType = "trainee", onClose,
           <div className="mailbox-invite-dialog" role="dialog" aria-modal="true">
             <h3>คุณได้รับคำเชิญให้เข้าร่วมทีม</h3>
             <p>{pendingInvitation.message}</p>
-            <button onClick={() => respondToInvitation(false)}>Decline</button>
-            <button onClick={() => respondToInvitation(true)}>Join team</button>
+            <button onClick={() => respondToInvitation(false)}>ปฏิเสธ</button>
+            <button onClick={() => respondToInvitation(true)}>เข้าร่วมทีม</button>
           </div>
         )}
       </div>

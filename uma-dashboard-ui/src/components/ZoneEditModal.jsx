@@ -170,7 +170,7 @@ export default function ZoneEditModal({ userId, player, zone, onClose, onSaved }
               {imageUrl ? <img src={imageUrl} alt="" /> : <div className="zone-image-placeholder">รูปโซน</div>}
             </div>
             <label className="zone-modal-field">
-              <span>Image URL</span>
+              <span>ลิงก์รูปภาพ (URL)</span>
               <input value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="https://..." inputMode="url" />
             </label>
             <label className="zone-modal-field">
