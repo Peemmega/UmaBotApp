@@ -4,6 +4,7 @@ import { MotionConfig } from 'framer-motion'
 import './index.css'
 import App from './App.jsx'
 import './styles/academyUi.css'
+import './styles/density.css'
 
 import { setupDiscordDeepLink } from "./services/discordAuth";
 

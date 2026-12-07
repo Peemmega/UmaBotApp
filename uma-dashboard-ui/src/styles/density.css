@@ -1,0 +1,70 @@
+/* Desktop density layer: loaded last. Compact chrome so content shows without scrolling. */
+
+:root {
+  --ui-gap: 18px;
+  --ui-card-pad: 18px;
+}
+
+/* ---- Topbar: one row (brand | nav | actions) on desktop ---- */
+@media (min-width: 1180px) {
+  body .topbar {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 18px;
+    padding: 0 clamp(20px, 2.4vw, 48px);
+    min-height: 64px;
+  }
+  body .topbar-main { display: contents; }
+  body .topbar .topbar-brand { order: 1; gap: 10px; }
+  body .topbar .topbar-nav-desktop, body .topbar .game-nav { order: 2; }
+  body .topbar .dashboard-actions { order: 3; margin-left: auto; }
+  body .topbar .topbar-brand-mark { width: 38px; height: 40px; font-size: 13px; }
+  body .topbar .topbar-kicker { display: none; }
+  body .topbar .dashboard-title { font-size: 19px; line-height: 1.1; white-space: nowrap; }
+  body .topbar .game-nav { width: auto; flex: 1 1 auto; min-width: 0; margin: 0; padding: 0; border: 0; gap: 0 2px; flex-wrap: nowrap; justify-content: center; }
+  body .topbar .game-nav-btn { min-height: 64px; padding: 0 10px; gap: 6px; font-size: 13px; white-space: nowrap; }
+  body .topbar .game-nav-icon, body .topbar .game-nav-icon svg { width: 17px; height: 17px; }
+  body .topbar .dashboard-actions { gap: 6px; flex-wrap: nowrap; }
+  body .topbar :is(.discord-btn, .mail-btn, .notification-btn, .danger-btn) { min-height: 36px; }
+  body .topbar .dashboard-actions :is(.discord-btn, .mail-btn, .notification-btn) { width: 36px; min-width: 36px; }
+  body .topbar .dashboard-actions .danger-btn { padding-inline: 10px; font-size: 12px; }
+  body .topbar .active .game-nav-active-bar { height: 3px; }
+}
+@media (min-width: 1180px) and (max-width: 1459px) {
+  body .topbar .game-nav-icon { display: none; }
+  body .topbar .game-nav-btn { padding: 0 9px; }
+  body .topbar { gap: 14px; }
+  body .topbar .dashboard-actions .danger-btn .topbar-action-label { display: none; }
+  body .topbar .dashboard-actions .danger-btn { width: 36px; min-width: 36px; padding-inline: 0; }
+}
+
+/* ---- Shell rhythm ---- */
+@media (min-width: 761px) {
+  body .app-shell { padding-top: calc(var(--ui-topbar-height, 64px) + 20px); padding-bottom: 32px; }
+  body .page-transition, body .app-shell-main, body .dashboard-shell { gap: var(--ui-gap); }
+  body .home-hero { margin-top: -20px; }
+
+  /* Page headers: shorter, still clear hierarchy */
+  body .ui-section-header { padding: 16px 22px 14px; gap: 14px; }
+  body .ui-section-header-kicker { margin-bottom: 3px; font-size: 10px; }
+  body .ui-section-header-title { font-size: clamp(22px, 2.1vw, 30px); line-height: 1.25; }
+  body .title-banner { padding: 12px 20px; }
+  body .title-banner :is(h2, h3) { font-size: clamp(16px, 1.5vw, 20px); }
+  body .news-month-section { padding: clamp(16px, 2vw, 24px); }
+  body .ui-empty-state, body .page-placeholder, body .news-empty { padding: 24px 16px; }
+}
+
+/* ---- Home: show events above the fold ---- */
+@media (min-width: 761px) {
+  body .home-hero { min-height: clamp(280px, 26vw, 380px); }
+  body .home-hero h1 { font-size: clamp(30px, 3.1vw, 46px); margin: 12px 0; line-height: 1.3; }
+  body .home-hero-copy { padding: clamp(20px, 3vw, 40px) 0; }
+  body .home-hero-copy p { font-size: 14px; line-height: 1.7; }
+  body .home-primary-action, body .home-secondary-action { min-height: 40px; }
+  body .home-events { margin-top: 22px; }
+  body .home-section-heading { margin-bottom: 14px; gap: 16px; }
+  body .home-section-heading h2 { font-size: clamp(22px, 2.2vw, 30px); margin: 4px 0 2px; }
+  body .home-events-layout { gap: 14px; }
+  body .home-lower-note { margin-top: 16px; padding: 16px 20px; }
+}
