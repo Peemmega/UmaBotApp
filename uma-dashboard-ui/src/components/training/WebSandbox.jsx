@@ -3,6 +3,7 @@ import { Minus, Plus, RotateCcw, Star } from "lucide-react";
 import { BOT_API_BASE } from "../../api/playerApi";
 import rules from "../../data/systemGuideRules.json";
 import { getSkillIcon } from "../../utils/getSkillIcon";
+import { zoneResultText, zoneSummaryLines } from "../../utils/zoneEffects";
 import { describeRaceEffect } from "../../utils/raceEffects";
 import { Button, Dialog } from "../ui";
 import RealSkillCard from "./RealSkillCard";
@@ -15,6 +16,8 @@ import "../../styles/profilePage.css";
    Skills page (pick a skill card, choose a slot in the modal) and Profile Zone panel (edit modal). Nothing is saved. */
 
 const SLOT_COUNT = 4;
+export const QUEST_DONE_EVENT = "tf-quest-done";
+const reportQuest = (id) => window.dispatchEvent(new CustomEvent(QUEST_DONE_EVENT, { detail: id }));
 const FALLBACK_SKILLS = [
   { id: "sample_1", name: "สกิลตัวอย่าง: เพิ่มความเร็ว", icon: "velocity", cost: 30, cooldown: 2, target: "ตัวเอง", trigger: "ใช้ได้ทุกเทิร์น", effects: [] },
   { id: "sample_2", name: "สกิลตัวอย่าง: เร่งความเร่ง", icon: "acceleration", cost: 40, cooldown: 3, target: "ตัวเอง", trigger: "ใช้ได้ทุกเทิร์น", effects: [] },
@@ -82,6 +85,7 @@ export function SkillsSandbox() {
 
   useCloseOnEscape(Boolean(selected), () => setSelected(null));
   const filled = slots.filter(Boolean).length;
+  useEffect(() => { if (filled === SLOT_COUNT) reportQuest("quest-skill-web"); }, [filled]);
   const equip = (index) => {
     setSlots((current) => current.map((slot, slotIndex) => (slotIndex === index ? selected : slot && slot.id === selected.id ? null : slot)));
     setSelected(null);
@@ -145,24 +149,11 @@ const ZONE_ROWS = [
   ["add_dkh", "เพิ่มจำนวนลูกเต๋า d/kh"],
   ["cap_floor", "เพิ่มค่าทอยลูกเต๋าขั้นต่ำและสูงสุด"],
   ["self_heal_stamina", "ฟื้นฟู Stamina (+10% ต่อระดับ)"],
-  ["modify_current_speed", "เพิ่มอัตราเร่ง"],
+  ["modify_current_speed", "เร่งความเร็วปัจจุบัน"],
   ["race_speed", "เพิ่มเพดานความเร็วสูงสุด (+2 ต่อ Zone pt)"],
   ["reduce_block_penalty", "ลดโทษ Blocked (10% ต่อระดับ สำหรับ Run ถัดไป)"],
 ];
 const EMPTY_BUILD = Object.fromEntries(ZONE_ROWS.map(([key]) => [key, 0]));
-const ZV = rules.zoneValue;
-
-function zoneSummaryLines(build) {
-  const lines = [];
-  if (build.flat) lines.push(`เพิ่มผลรวม +${build.flat * ZV.flat}`);
-  if (build.add_dkh) lines.push(`เพิ่มจำนวนลูกเต๋า d/kh +${build.add_dkh * ZV.add_dkh}`);
-  if (build.cap_floor) lines.push(`เพิ่มแต้มขั้นต่ำและสูงสุด +${build.cap_floor * ZV.cap_floor}`);
-  if (build.self_heal_stamina) lines.push(`ฟื้นฟู stamina ตัวเอง +${build.self_heal_stamina * ZV.self_heal_stamina}%`);
-  if (build.modify_current_speed) lines.push(`เพิ่มอัตราเร่ง ${build.modify_current_speed * ZV.modify_current_speed} ระดับ`);
-  if (build.race_speed) lines.push(`เพิ่มเพดานความเร็วสูงสุด +${build.race_speed * ZV.race_speed}`);
-  if (build.reduce_block_penalty) lines.push(`ลดโทษ Blocked ${build.reduce_block_penalty * ZV.reduce_block_penalty}% สำหรับ Run ถัดไป`);
-  return lines.length ? lines : ["ยังไม่ได้ตั้งค่าโซน"];
-}
 
 function ZoneEditDialog({ zone, onClose, onSaved }) {
   const [name, setName] = useState(zone.name);
@@ -197,7 +188,7 @@ function ZoneEditDialog({ zone, onClose, onSaved }) {
       </section>
       <section className="zone-modal-effects" aria-label="ปรับผลของโซน">
         {ZONE_ROWS.map(([key, label]) => <div className="zone-effect-row" key={key}>
-          <div className="zone-effect-label">{label}</div>
+          <div className="zone-effect-label">{label}<small className={`zone-effect-result${draft[key] > 0 ? " is-on" : ""}`}>{draft[key] > 0 ? zoneResultText(key, draft[key]) : "ยังไม่ได้เพิ่ม"}</small></div>
           <div className="zone-effect-pips" aria-hidden="true">{Array.from({ length: rules.zoneMaxPerField }, (_, index) => <i key={index} className={index < draft[key] ? "is-on" : ""} />)}</div>
           <div className="zone-effect-controls">
             <button type="button" className="zone-step-btn" aria-label={`ลด ${label}`} onClick={() => change(key, -1)} disabled={draft[key] <= 0}><Minus size={16} /></button>
@@ -221,6 +212,8 @@ export function ZoneSandbox() {
   const [open, setOpen] = useState(false);
   const [saved, setSaved] = useState(false);
   const used = Object.values(zone.build).reduce((sum, value) => sum + value, 0);
+  const zoneDone = saved && used === rules.zonePoints;
+  useEffect(() => { if (zoneDone) reportQuest("quest-zone-web"); }, [zoneDone]);
 
   return <div className="training-lab tf-sb">
     <div className="tf-sb-goals" aria-live="polite">

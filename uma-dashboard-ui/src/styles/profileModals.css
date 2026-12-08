@@ -168,3 +168,7 @@ body .mailbox-secondary-btn { min-height: 36px; padding: 6px 18px; border: 1px s
 
 /* profile skills / history header title beats legacy green title */
 body .profile-redesign .profile-library-header h2, body .profile-library-panel .profile-library-header h2, body .profile-race-stats .profile-library-header h2 { color: var(--uma-ink); font-size: var(--fs-section, 18px); font-weight: 700; }
+
+/* Zone modal: what each row gives at its current level, plus the combined result */
+body .zone-effect-result { display: block; margin-top: 2px; color: var(--uma-muted); font-size: 14px; font-weight: 600; }
+body .zone-effect-result.is-on { color: var(--uma-primary); font-weight: 800; }

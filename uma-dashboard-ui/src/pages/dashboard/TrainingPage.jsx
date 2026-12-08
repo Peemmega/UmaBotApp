@@ -7,9 +7,9 @@ import rules from "../../data/systemGuideRules.json";
 import { DISTANCE_LABELS, PATH_INFO, TRACK_LABELS, buildCourse, getRace } from "../../data/trainingCourse";
 import { RACE_PATH_ICONS } from "../../data/racePathIcons";
 import { raceImageMap } from "../../utils/raceSchedule";
-import { AptitudeLab, BlockedLab, CourseRouteLab, DelayLab, DraftLab, DiceFrontPace, DiceLateEnd, DiceTableLab, LaneTrackLab, ManaLab, PackLab, PathCostLab, PrepBoard, RerollLab, RouteLab, RushLab, ScenarioView, StatLab, ZoneLab } from "../../components/training/TrainingLabs";
+import { AptitudeLab, BlockedLab, CourseRouteLab, DelayLab, DraftLab, DiceFrontPace, DiceLateEnd, DiceTableLab, LaneTrackLab, ManaLab, PackLab, PathCostLab, PrepBoard, RerollLab, RouteLab, RushLab, ScenarioView, SkillOverview, StatLab, WitRerollTable, ZoneLab } from "../../components/training/TrainingLabs";
 import { TypedLines } from "../../components/training/Typewriter";
-import { SkillsSandbox, ZoneSandbox } from "../../components/training/WebSandbox";
+import { QUEST_DONE_EVENT, SkillsSandbox, ZoneSandbox } from "../../components/training/WebSandbox";
 import { PracticeRace, RACE_READY_EVENT } from "../../components/training/PracticeRace";
 import { ComboLab } from "../../components/training/ComboLab";
 import { SpeedLab } from "../../components/training/SpeedLab";
@@ -41,6 +41,8 @@ const LABS = {
   "draft-lab": DraftLab,
   "delay-lab": DelayLab,
   "rush-lab": RushLab,
+  "wit-table": WitRerollTable,
+  "skill-overview": SkillOverview,
   "blocked-lab": BlockedLab,
   "route-lab": RouteLab,
   "mana-lab": ManaLab,
@@ -127,8 +129,8 @@ function Quiz({ quiz, passed, onPass }) {
   const retry = () => { setPicked(null); setChecked(false); };
   return <div className={`training-quiz${solved ? " is-solved" : ""}${isWrong ? " is-wrong" : ""}`}>
     <div className="training-quiz-tag"><BookOpenCheck size={18} aria-hidden="true" /> Quiz</div>
-    {quiz.visual && <QuizVisual visual={quiz.visual} action={outcomeAction} />}
     <h3>{quiz.prompt}</h3>
+    {quiz.visual && <QuizVisual visual={quiz.visual} action={outcomeAction} />}
     <div className="training-quiz-options" role="radiogroup" aria-label={quiz.prompt}>
       {quiz.options.map((option, index) => {
         const state = solved && index === quiz.answer ? "is-correct" : isWrong && index === picked ? "is-incorrect" : shownPick === index ? "is-picked" : "";
@@ -230,8 +232,15 @@ function FactCards({ facts }) {
    Title and illustration show at once; facts, labs and quizzes animate in after the narrator finishes. */
 function LessonStep({ collapsed, onCollapse, step, steps, stepIndex, stepCount, passed, config, maxStat, onStep, onPass, onFinish, onTerm }) {
   const Lab = step.widget ? LABS[step.widget] : null;
-  const quizPassed = step.quiz ? passed.has(step.quiz.id) : true;
+  const questId = step.quest || null;
+  const quizPassed = step.quiz ? passed.has(step.quiz.id) : questId ? passed.has(questId) : true;
   const gated = Boolean(step.gate);
+  useEffect(() => {
+    if (!questId) return undefined;
+    const handler = (event) => { if (event.detail === questId) onPass(questId); };
+    window.addEventListener(QUEST_DONE_EVENT, handler);
+    return () => window.removeEventListener(QUEST_DONE_EVENT, handler);
+  }, [questId, onPass]);
   const [raceReady, setRaceReady] = useState(false);
   useEffect(() => {
     if (!gated) return undefined;
@@ -246,7 +255,7 @@ function LessonStep({ collapsed, onCollapse, step, steps, stepIndex, stepCount, 
   const reduceMotion = useReducedMotion();
   const hasReveal = Boolean(step.facts?.length || Lab || step.quiz);
   // A step is reachable up to the first quiz the learner has not passed yet.
-  const firstLocked = steps.findIndex((item) => item.quiz && !passed.has(item.quiz.id));
+  const firstLocked = steps.findIndex((item) => (item.quiz && !passed.has(item.quiz.id)) || (item.quest && !passed.has(item.quest)));
   const reachable = firstLocked < 0 ? steps.length - 1 : firstLocked;
   const jump = (index) => { primeTypingSound(); onStep(index); };
 
@@ -294,7 +303,7 @@ function LessonStep({ collapsed, onCollapse, step, steps, stepIndex, stepCount, 
               aria-current={index === stepIndex ? "step" : undefined} aria-label={`ขั้นที่ ${index + 1}: ${item.title}`}
               disabled={index > reachable || index === stepIndex} onClick={() => jump(index)}>{index + 1}</button>)}
           </nav>
-          {finished && !quizPassed && <p className="training-nav-lock"><Lock size={16} aria-hidden="true" /> ตอบ Quiz ให้ถูกต้องก่อนจึงไปต่อได้</p>}
+          {finished && !quizPassed && <p className="training-nav-lock"><Lock size={16} aria-hidden="true" /> {questId ? "ทำภารกิจด้านบนให้ครบก่อนจึงไปต่อได้" : "ตอบ Quiz ให้ถูกต้องก่อนจึงไปต่อได้"}</p>}
         </div>
         <button type="button" className="training-primary-btn" onClick={next} disabled={finished && (!quizPassed || startLocked)} title={finished && startLocked ? "จัด Stats สกิล และ Zone ให้ครบก่อน" : undefined} aria-label={!finished ? "ข้ามข้อความ" : gated ? "เริ่มแข่ง Pre-Race" : isLast ? "จบบทเรียน" : "ถัดไป"}>
           <span className="tf-btn-label">{!finished ? "ข้ามข้อความ" : gated ? "เริ่มแข่ง Pre-Race" : isLast ? "จบบทเรียน" : "ถัดไป"}</span>
@@ -393,7 +402,7 @@ function LessonPlayer({ lesson, lessonIndex, stepIndex, passed, config, maxStat,
       <div className="training-progress tf-progress" role="progressbar" aria-valuemin={1} aria-valuemax={lesson.steps.length} aria-valuenow={stepIndex + 1}>
         {lesson.steps.map((item, index) => <i key={item.id} className={index < stepIndex ? "is-done" : index === stepIndex ? "is-current" : ""} />)}
       </div>
-      <LessonStep key={step.id} collapsed={dockCollapsed} onCollapse={setDockCollapsed} step={step} steps={lesson.steps} stepIndex={stepIndex} stepCount={lesson.steps.length} passed={passed} config={config} maxStat={maxStat} onStep={onStep} onPass={onPass} onFinish={onFinish} onTerm={setTerm} />
+      <LessonStep key={step.id} collapsed={dockCollapsed} onCollapse={setDockCollapsed} step={step} steps={lesson.steps} stepIndex={stepIndex} stepCount={lesson.steps.length} passed={passed} config={config} maxStat={maxStat} onStep={(index) => { setDockCollapsed(false); onStep(index); }} onPass={onPass} onFinish={onFinish} onTerm={setTerm} />
       <AnimatePresence>
         {term && <TermModal key="term" term={term} onClose={() => setTerm(null)} />}
         {celebrating && <LessonCompleteModal key="complete" lesson={lesson} nextLesson={nextLesson} onBack={onExit} onNext={onNext} />}

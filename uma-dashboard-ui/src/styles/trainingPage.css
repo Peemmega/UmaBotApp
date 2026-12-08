@@ -565,7 +565,7 @@ body .tf-pack-lab .race-replay-page .race-player-marker { width: 62px; height: 6
 .tf-sb-equipped { position: absolute; top: 8px; right: 8px; padding: 2px 10px; border-radius: 999px; background: #dff5d3; color: #2f6f23; font-size: 14px; font-weight: 800; }
 .tf-sb-loadout { margin: 0; }
 .tf-sb-remove { margin-left: auto; padding: 2px 12px; border: 1px solid #e0b0b0; border-radius: 8px; background: #fff5f5; color: #a12b2b; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
-.tf-sb-zone-card { max-width: 420px; }
+.tf-sb-zone-card { max-width: none; }
 .tf-sb-error { margin: 0; color: #a12b2b; font-size: 14px; font-weight: 800; }
 body .tf-over-lesson { z-index: 6000; }
 
@@ -1000,3 +1000,49 @@ body .tf-over-lesson { z-index: 6000; }
 @media (max-width: 860px) { .tf-route-top { grid-template-columns: 1fr; } }
 .training-route-strip.is-flat { justify-content: center; gap: 12px 8px; padding: 16px 12px 12px; }
 @media (max-width: 640px) { .training-route-strip.is-flat { flex-wrap: wrap; justify-content: center; } .training-route-strip.is-flat .training-route-turn { flex: 0 0 calc(25% - 8px); } .training-route-strip.is-flat .training-route-turn em { display: block; font-size: 12px; } }
+
+/* Wit Reroll threshold table */
+.tf-wit-table-scroll { overflow-x: auto; border-radius: 14px; background: #fff; }
+.tf-wit-table table { width: 100%; border-collapse: collapse; min-width: 560px; text-align: center; }
+.tf-wit-table caption { padding: 10px 12px; color: var(--uma-muted); font-size: 14px; font-weight: 700; text-align: left; caption-side: top; }
+.tf-wit-table th, .tf-wit-table td { padding: 8px 6px; border-top: 1px solid #e1ebdb; font-size: 15px; font-weight: 700; }
+.tf-wit-table thead th { background: #f1f6ec; }
+.tf-wit-table th button { width: 100%; padding: 4px 8px; border: 0; border-radius: 8px; background: transparent; color: var(--uma-ink); font: inherit; font-weight: 900; cursor: pointer; }
+.tf-wit-table th.is-picked, .tf-wit-table tr.is-picked th { background: #fff0d4; }
+.tf-wit-table td.is-cell { background: #fff0d4; color: #b4570f; font-weight: 900; box-shadow: inset 0 0 0 3px #e8741a; border-radius: 6px; }
+.tf-wit-table-note { margin: 10px 0 0; color: var(--uma-ink); font-size: 15px; font-weight: 700; line-height: 1.6; }
+.tf-wit-table-note b { color: #e8741a; font-size: 18px; }
+.tf-wit-table td { padding: 2px; }
+.tf-wit-cell { width: 100%; padding: 8px 4px; border: 0; border-radius: 8px; background: transparent; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+.tf-wit-cell:hover { background: #f1f6ec; }
+.tf-wit-table td.is-cell .tf-wit-cell { background: transparent; }
+
+/* Skill overview: stacked rows, one section per way of grouping skills */
+.tf-skill-rows { display: grid; gap: 14px; }
+.tf-skill-section { --sk: #338451; --sk-wash: #f0f7ee; display: grid; gap: 8px; padding: 14px; border-radius: 16px; background: var(--sk-wash); border-left: 6px solid var(--sk); }
+.tf-skill-section.is-blue { --sk: #477fad; --sk-wash: #eff5fa; }
+.tf-skill-section.is-orange { --sk: #ba8130; --sk-wash: #fbf5e9; }
+.tf-skill-section.is-purple { --sk: #9666a0; --sk-wash: #f7f1f8; }
+.tf-skill-section h4 { margin: 0; color: var(--sk); font-size: 18px; font-weight: 900; }
+.tf-skill-section ol { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.tf-skill-section li { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 12px; align-items: center; padding: 10px 14px; border-radius: 12px; background: #fff; }
+.tf-skill-section li strong { color: var(--uma-ink); font-size: 16px; font-weight: 900; }
+.tf-skill-section li span { color: var(--uma-ink); font-size: 15px; font-weight: 600; line-height: 1.55; }
+@media (max-width: 640px) { .tf-skill-section li { grid-template-columns: 1fr; gap: 2px; } }
+.tf-skill-section li.has-icon { grid-template-columns: 52px 190px minmax(0, 1fr); }
+.tf-skill-row-icon { display: grid; place-items: center; width: 48px; height: 48px; }
+.tf-skill-row-icon .skill-icon-img { width: 44px; height: 44px; object-fit: contain; }
+@media (max-width: 640px) { .tf-skill-section li.has-icon { grid-template-columns: 48px minmax(0, 1fr); } .tf-skill-section li.has-icon > span:last-child { grid-column: 1 / -1; } }
+.tf-mana-table { margin-top: 4px; }
+.tf-mana-table table { min-width: 520px; }
+.tf-mana-table td { padding: 10px 6px; }
+.tf-mana-example { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 14px; align-items: center; }
+.tf-mana-example .tf-skill-real { cursor: default; }
+.tf-mana-example p { margin: 0; color: var(--uma-ink); font-size: 15px; font-weight: 600; line-height: 1.7; }
+.tf-mana-example p b { color: #e8741a; font-weight: 900; }
+@media (max-width: 860px) { .tf-mana-example { grid-template-columns: 1fr; } }
+.tf-mana-table table { min-width: 0; width: max-content; }
+.tf-mana-table th[scope="row"] { position: sticky; left: 0; background: #f1f6ec; z-index: 1; min-width: 56px; }
+.tf-mana-table tr.is-picked th[scope="row"] { background: #fff0d4; }
+.tf-mana-table td { padding: 10px 12px; }
+.tf-mana-table .tf-mana-distance button { padding: 6px 14px; width: auto; }

@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Calculator, Gauge, MoveHorizontal, Route, Sparkles } from "lucide-react";
 import { GameCard, Reveal, SectionHeader } from "../../components/ui";
+import { getWitValue } from "../../utils/witMana";
 import "../../styles/toolsPage.css";
 
 const APTITUDES = [
@@ -20,26 +21,6 @@ const DISTANCES = [
   { key: "long", label: "Long", turns: 16 },
 ];
 const WISDOM_VALUES = Array.from({ length: 8 }, (_, index) => index + 1);
-
-function roundLikePython(value) {
-  const lower = Math.floor(value);
-  const fraction = value - lower;
-
-  if (Math.abs(fraction - 0.5) < Number.EPSILON * 8) {
-    return lower % 2 === 0 ? lower : lower + 1;
-  }
-
-  return Math.round(value);
-}
-
-function getWitValue({ wisdom, turn, styleModifier }) {
-  // Match Discord: it starts at 100 + (10 × Wit), then adds an already-rounded
-  // Wit regeneration value after each turn. Wit uses ความถนัดสายวิ่ง only.
-  const baseValue = 100 + wisdom * 10;
-  const baseWitGain = 10 + wisdom * 2;
-  const effectiveWitGain = roundLikePython(baseWitGain * styleModifier);
-  return baseValue + effectiveWitGain * (turn - 1);
-}
 
 export default function ToolsPage() {
   const [aptitude, setAptitude] = useState("G");

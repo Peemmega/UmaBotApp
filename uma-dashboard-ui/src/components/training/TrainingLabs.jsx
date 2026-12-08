@@ -6,6 +6,11 @@ import { RACE_PATH_ICONS } from "../../data/racePathIcons";
 import { RUNNING_STYLES } from "../../data/systemGuide";
 import { raceImageMap } from "../../utils/raceSchedule";
 import RacePositionTrack from "../RacePositionTrack";
+import { getSkillIcon } from "../../utils/getSkillIcon";
+import { PRACTICE_SKILLS } from "../../data/practiceSkills";
+import RealSkillCard from "./RealSkillCard";
+import { effectText, triggerText } from "../../utils/skillText";
+import { getWitValue } from "../../utils/witMana";
 import { useTrainingAvatar } from "./TrainingAvatar";
 import "../../styles/raceReplayPage.css";
 import {
@@ -402,6 +407,78 @@ export function DelayLab() {
   </div>;
 }
 
+/* ---- Wit Reroll: threshold table by Wit and Style aptitude ---- */
+const WIT_TABLE_ROWS = [1, 2, 3, 4, 5, 6, 8, 10];
+
+export function WitRerollTable() {
+  const [rank, setRank] = useState("G");
+  const [wit, setWit] = useState(5);
+  return <div className="training-lab tf-wit-table">
+    <div className="tf-wit-table-scroll">
+      <table>
+        <caption>เกณฑ์ Wit Reroll ตาม Wit และความถนัด Style (ผลเต๋าพื้นฐานต้องต่ำกว่าตัวเลขในตาราง)</caption>
+        <thead>
+          <tr><th scope="col">Wit \ ความถนัด</th>{RANKS.map((item) => <th scope="col" key={item} className={item === rank ? "is-picked" : ""}><button type="button" onClick={() => setRank(item)} aria-pressed={item === rank}>{item}</button></th>)}</tr>
+        </thead>
+        <tbody>
+          {WIT_TABLE_ROWS.map((row) => <tr key={row} className={row === wit ? "is-picked" : ""}>
+            <th scope="row"><button type="button" onClick={() => setWit(row)} aria-pressed={row === wit}>Wit {row}</button></th>
+            {RANKS.map((item) => {
+              const picked = item === rank && row === wit;
+              return <td key={item} className={picked ? "is-cell" : ""}>
+                <button type="button" className="tf-wit-cell" aria-pressed={picked} aria-label={`Wit ${row} ความถนัด ${item} เกณฑ์ ${rerollThreshold(row, item)}`} onClick={() => { setWit(row); setRank(item); }}>{rerollThreshold(row, item)}</button>
+              </td>;
+            })}
+          </tr>)}
+        </tbody>
+      </table>
+    </div>
+    <p className="tf-wit-table-note" aria-live="polite">Wit {wit} · ความถนัด Style {rank} → เกณฑ์ <b>{rerollThreshold(wit, rank)}</b> ผลเต๋าพื้นฐานที่ต่ำกว่านี้จึงกด Wit Reroll ได้ · ค่า Wit สูงขึ้นหรือความถนัดสูงขึ้น เกณฑ์ก็สูงขึ้น กดได้ง่ายขึ้น</p>
+  </div>;
+}
+
+/* ---- Skills overview: what a skill is and the kinds that exist in the real system, as stacked rows ---- */
+const SKILL_SECTIONS = [
+  { title: "องค์ประกอบของสกิล", color: "green", rows: [
+    { name: "Cooldown", text: "รอกี่เทิร์นก่อนจะใช้สกิลเดิมซ้ำได้" },
+    { name: "Mana", text: "ทรัพยากรที่ต้องจ่ายทุกครั้งที่ใช้ มาจากค่า Wit" },
+    { name: "Target", text: "สกิลส่งผลกับใคร เช่น ตัวเอง หรือคู่แข่งที่อยู่ข้างหน้า / ข้างหลัง" },
+    { name: "Trigger", text: "เงื่อนไขที่ต้องผ่านก่อนจึงใช้ได้ เช่น สายวิ่ง Phase ชนิดเส้นทาง หรือกลุ่มที่อยู่" },
+    { name: "Effect", text: "ผลที่เกิดขึ้นเมื่อใช้สำเร็จ" },
+  ] },
+  { title: "สกิลที่ส่งผลกับตัวเอง", color: "blue", rows: [
+    { icon: "acceleration", name: "Acceleration", text: "เพิ่มความเร็วปัจจุบันของสาวม้า ทำให้เต๋าทอยได้ค่าสูงขึ้น บางสกิลเพิ่มจำนวนเต๋าด้วย" },
+    { icon: "velocity", name: "Velocity", text: "เพิ่มคะแนนที่ได้จากการทอย เพิ่มค่าต่ำสุดหรือแคปของเต๋า เป็นสกิลกลุ่มใหญ่ที่สุด" },
+    { icon: "stamina", name: "Recovery", text: "ใช้เพื่อฟื้น Stamina ให้ตัวเอง" },
+    { icon: "Concentration_rare", name: "Concentration", text: "ใช้ตอนออกตัว (เทิร์น 1) เพิ่มโบนัสความเร็วและคะแนนรวมของการทอย" },
+    { icon: "lookup", name: "Look Up", text: "ขยายระยะ In Pack และเลนที่นับว่าอยู่ใกล้ เพื่อให้เข้าเป็น In Pack ได้ง่ายขึ้น" },
+    { icon: "navigation", name: "Navigation", text: "ย้ายไปเลนที่จองไว้ได้ทันทีโดยไม่ต้องรอเทิร์นถัดไป" },
+  ] },
+  { title: "สกิลที่ส่งผลกับคู่แข่ง (Debuff)", color: "orange", rows: [
+    { icon: "DecreaseVelocity_rare", name: "Decrease Velocity", text: "ลดความเร็วปัจจุบันของคู่แข่งที่อยู่ข้างหน้าหรือข้างหลัง" },
+    { icon: "ReduceSTA_rare", name: "Reduce Stamina", text: "ลด Stamina ของคู่แข่ง บางสกิลบังคับให้คู่แข่งต้อง Rush" },
+    { icon: "Blind_rare", name: "Blind", text: "ลดระยะ In Pack ของคู่แข่ง ทำให้เขาหลุดกลุ่มได้ง่ายขึ้น" },
+  ] },
+  { title: "สกิลทำงานเองและสกิลพิเศษ", color: "purple", rows: [
+    { icon: "passive", name: "Passive", text: "ทำงานอัตโนมัติครั้งแรกที่ผ่านเงื่อนไขตอนเริ่มเทิร์น ส่วนใหญ่ปรับค่าสถานะระหว่างแข่ง แต่ยังต้องมี Mana" },
+    { icon: "UniqueVelocity", name: "Unique", text: "สกิลยูนีคเฉพาะตัว รวมหลายผลไว้ด้วยกัน เช่น เพิ่มคะแนน ฟื้น Stamina และปรับค่าสถานะ มีทั้งแบบ Velocity, Acceleration และ Recovery" },
+  ] },
+];
+
+export function SkillOverview() {
+  return <div className="training-lab tf-skill-rows">
+    {SKILL_SECTIONS.map((section) => <section key={section.title} className={`tf-skill-section is-${section.color}`}>
+      <h4>{section.title}</h4>
+      <ol>
+        {section.rows.map((row) => <li key={row.name} className={row.icon ? "has-icon" : ""}>
+          {row.icon && <span className="tf-skill-row-icon">{getSkillIcon(row.icon)}</span>}
+          <strong>{row.name}</strong><span>{row.text}</span>
+        </li>)}
+      </ol>
+    </section>)}
+  </div>;
+}
+
 /* ---- Lesson 4: the six lanes drawn like the Race Replay page, each with its Stamina cost ---- */
 export function LaneTrackLab() {
   const myAvatar = useTrainingAvatar();
@@ -479,9 +556,15 @@ export function PathCostLab() {
 }
 
 /* ---- Lesson 4: Mana from Wit and style aptitude ---- */
+const MANA_TABLE_ROWS = [1, 2, 3, 4, 5, 6, 7, 8];
+const MANA_DISTANCES = [["sprint", 8], ["mile", 8], ["medium", 12], ["long", 16]];
+const MANA_EXAMPLE_SKILL = PRACTICE_SKILLS.find((skill) => skill.id === "rec_010");
+
 export function ManaLab({ maxStat }) {
   const [wit, setWit] = useState(Math.min(5, maxStat));
   const [rank, setRank] = useState("C");
+  const [manaDistance, setManaDistance] = useState("medium");
+  const manaTurns = Array.from({ length: MANA_DISTANCES.find(([key]) => key === manaDistance)[1] }, (_, index) => index + 1);
   return <div className="training-lab">
     <div className="training-controls">
       <label>Wit <b>{wit}</b>
@@ -494,6 +577,35 @@ export function ManaLab({ maxStat }) {
       <div><span>ฟื้นต่อเทิร์น</span><strong>{manaRegen(wit, rank)}</strong></div>
       <div><span>Wit Reroll เมื่อผลเต๋าต่ำกว่า</span><strong>{rerollThreshold(wit, rank)}</strong></div>
       <p>Mana เริ่มต้น = 100 + 10 × Wit · ฟื้น = round((10 + 2 × Wit) × Style) · Wit Reroll มี 2 สิทธิ์ต่อการแข่ง</p>
+    </div>
+    <div className="tf-mana-example">
+      <RealSkillCard skill={MANA_EXAMPLE_SKILL} triggerText={triggerText(MANA_EXAMPLE_SKILL.trigger)} effects={effectText(MANA_EXAMPLE_SKILL)} />
+      <p>ตัวอย่างสกิลจริง <b>{MANA_EXAMPLE_SKILL.name}</b> ใช้ Mana <b>{MANA_EXAMPLE_SKILL.cost}</b> ต่อครั้ง ถ้า Wit {wit} มี Mana เริ่มต้น {startingMana(wit)} จะกดใช้ได้ <b>{Math.floor(startingMana(wit) / MANA_EXAMPLE_SKILL.cost)} ครั้ง</b> ตอนเริ่มแข่ง (ยังไม่นับ Mana ที่ฟื้นเทิร์นละ {manaRegen(wit, rank)} และต้องรอ Cooldown {MANA_EXAMPLE_SKILL.cooldown} เทิร์นก่อนใช้ซ้ำ)</p>
+    </div>
+    <div className="tf-wit-table tf-mana-table">
+      <div className="training-controls">
+        <div role="group" aria-label="เลือกประเภทสนาม"><span>สนาม</span>
+          <div className="training-lane-pills tf-mana-distance">
+            {MANA_DISTANCES.map(([key, turns]) => <button type="button" key={key} aria-pressed={key === manaDistance} className={key === manaDistance ? "is-selected" : ""} onClick={() => setManaDistance(key)}>{DISTANCE_LABELS[key]} · {turns} เทิร์น</button>)}
+          </div>
+        </div>
+      </div>
+      <div className="tf-wit-table-scroll" tabIndex={0} aria-label="ตาราง Mana ตาม Wit และเทิร์น เลื่อนแนวนอนเพื่อดูทุกเทิร์น">
+        <table>
+          <caption>ตารางเดียวกับเครื่องคิดเลข Wit ในหน้าเครื่องมือ: Mana ที่มีเมื่อถึงแต่ละเทิร์น (ความถนัด Style {rank} · ยังไม่หักค่าสกิล)</caption>
+          <thead>
+            <tr><th scope="col" rowSpan={2}>Wit</th><th scope="colgroup" colSpan={manaTurns.length}>เทิร์น · {DISTANCE_LABELS[manaDistance]}</th></tr>
+            <tr>{manaTurns.map((turn) => <th scope="col" key={turn}>{turn}</th>)}</tr>
+          </thead>
+          <tbody>
+            {MANA_TABLE_ROWS.map((row) => <tr key={row} className={row === wit ? "is-picked" : ""}>
+              <th scope="row"><button type="button" aria-pressed={row === wit} onClick={() => setWit(row)}>{row}</button></th>
+              {manaTurns.map((turn) => <td key={turn}>{getWitValue({ wisdom: row, turn, styleModifier: rules.aptitudeModifier[rank] })}</td>)}
+            </tr>)}
+          </tbody>
+        </table>
+      </div>
+      <p className="tf-wit-table-note">Mana คืองบของสกิล ใช้สกิลหนึ่งครั้งจ่าย 30–60 Mana ถ้า Mana ไม่พอจะใช้สกิลไม่ได้แม้เข้าเงื่อนไขครบ Wit สูงจึงใช้สกิลได้บ่อยขึ้น และ Mana ฟื้นเพิ่มทุกเทิร์น ตารางนี้ยังไม่หักค่าสกิลที่ใช้ไปแล้ว</p>
     </div>
   </div>;
 }
@@ -742,7 +854,6 @@ export function ScenarioView({ scenario, action = null }) {
   const myAvatar = useTrainingAvatar();
   const range = rules.packRange;
   const tolerance = rules.packLaneTolerance;
-  const style = RUNNING_STYLES.find((item) => item.id === scenario.style);
   const gain = scenario.rushGain ?? 15;
   const baseScore = scenario.you.score;
 
@@ -785,18 +896,10 @@ export function ScenarioView({ scenario, action = null }) {
     progress_ratio: Math.min(0.94, Math.max(0.06, (runner.score - min) / (max - min))),
     pack_state: packOf(after, runner.id),
   }));
-  const behind = scenario.rivals.filter((rival) => rival.score < baseScore).sort((left, right) => right.score - left.score)[0];
   const packLabel = (value) => (value === "in" ? "In Pack" : "Off Pack");
   const staminaPercent = scenario.staminaPercent - staminaDrop;
 
   return <div className="tf-scenario tf-pack-lab">
-    <div className="tf-scenario-chips">
-      <span className="training-tag is-style" style={{ background: `${style.color}22`, color: style.color }}>{style.name} · {style.thai}</span>
-      <span className="training-tag is-distance">Phase {scenario.phase} · เทิร์น {scenario.turn}/{scenario.totalTurns}</span>
-      <span className={`training-tag ${beforePack === "in" ? "is-gold" : "is-gray"}`}>ตอนนี้คุณเป็น {packLabel(beforePack)}</span>
-      <span className={`training-tag ${scenario.rushUsed ? "is-gray" : "is-track"}`}>Rush: {scenario.rushUsed ? "ใช้ไปแล้ว" : `ยังไม่ได้ใช้ (เพิ่มราว +${gain} Score)`}</span>
-      {behind && <span className="training-tag is-turns">ผู้ตามใกล้สุด: ห่าง {baseScore - behind.score} Score · เลนต่าง {Math.abs(behind.lane - scenario.you.lane)}</span>}
-    </div>
     <div className="race-replay-page">
       <div className="race-replay-stage">
         <div className="replay-lane-bands" aria-hidden="true">{LANES.map((number) => <span key={number} style={{ "--lane-y": `${packLaneY(number)}%` }} />)}</div>

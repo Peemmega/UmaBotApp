@@ -28,7 +28,7 @@ export const ZONE_FIELDS = [
   { key: "add_dkh", label: "เพิ่ม d / kh", unit: "", sign: "+", when: "เพิ่มลูกเต๋าและจำนวนที่เก็บ" },
   { key: "cap_floor", label: "เพิ่ม Floor / Cap", unit: "", sign: "+", when: "มีผลกับ Run ถัดไป" },
   { key: "self_heal_stamina", label: "ฟื้น Stamina", unit: "%", sign: "+", when: "ฟื้นทันที" },
-  { key: "modify_current_speed", label: "เพิ่มความเร่ง", unit: " ระดับ", sign: "+", when: "เพิ่มความเร็วทันที" },
+  { key: "modify_current_speed", label: "เร่งความเร็วปัจจุบัน", unit: " ครั้ง", sign: "", when: "เร่งทันที" },
   { key: "race_speed", label: "เพิ่มเพดานความเร็ว", unit: "", sign: "+", when: "ตลอดการแข่งขัน" },
   { key: "reduce_block_penalty", label: "ลดโทษ Blocked", unit: "%", sign: "−", when: "มีผลกับ Run ถัดไป" },
 ];
@@ -184,35 +184,25 @@ export function buildCourse({ maxStat = rules.maxCoreStats.main } = {}) {
     },
     {
       id: "skills-zone",
-      title: "สกิลและ Zone",
+      title: "Skills และ Zone",
       summary: "เข้าใจ Mana ลำดับการใช้สกิล และประกอบ Zone จากแต้มที่มีให้ได้อย่างคุ้มค่า",
       icon: "skill",
       guide: "stats-skills-zone",
       steps: [
-        { id: "skill-1", title: "หลักการของสกิล", lines: [
-          "ก่อนแข่งคุณเตรียมสกิลได้ 4 ช่อง สกิลหนึ่งมี Cooldown, Mana ที่ต้องใช้, เป้าหมาย, เงื่อนไขการใช้ และผลลัพธ์",
-          "เมื่อกดใช้ ระบบตรวจ {blue|Cooldown} ก่อน ตามด้วย{orange|เงื่อนไข} และสุดท้ายคือ {green|Mana} สกิลที่ใช้สำเร็จจะจ่าย Mana ทันที",
-        ] },
-        { id: "skill-2", title: "ลองดู Mana ของสาวม้า", lines: [
-          "Mana มาจาก Wit และฟื้นทุกเทิร์นตามความถนัดสายวิ่ง ลองปรับ Wit กับระดับความถนัด Style แล้วดูตัวเลข",
+        { id: "skill-2", title: "Mana: งบประมาณของสกิล", lines: [
+          "จากหน้าที่แล้ว สกิลทุกอันต้องจ่าย {orange|Mana} เมื่อใช้ Mana จึงเป็นเหมือน{orange|งบประมาณ}ของสกิล ถ้าไม่มี Mana ก็ใช้สกิลไม่ได้ แม้เข้าเงื่อนไขครบแล้ว",
+          "Mana มาจากค่า {green|Wit} เริ่มแข่งด้วย 100 + 10 × Wit แล้วฟื้นทุกเทิร์นตามความถนัดสายวิ่ง ยิ่ง Wit สูง ยิ่งมีงบมาก ใช้สกิลได้บ่อยขึ้น",
         ], widget: "mana-lab" },
-        { id: "skill-3", title: "Quiz: ลำดับการตรวจสกิล", lines: ["มาเช็กลำดับที่ระบบใช้ตรวจสกิล"],
-          quiz: choice("skill-q1", "เมื่อกดใช้สกิล ระบบตรวจตามลำดับใด", [
-            "Mana → เงื่อนไข → Cooldown", "Cooldown → เงื่อนไข → Mana", "เงื่อนไข → Mana → Cooldown", "ตรวจพร้อมกัน ไม่มีลำดับ"], 1,
-            "ระบบตรวจ Cooldown ก่อน แล้วตามด้วยเงื่อนไข และ Mana ตามลำดับ") },
         { id: "skill-4", title: "Zone คืออะไร", lines: [
           `Zone เป็นความสามารถพิเศษแยกจากสกิล 4 ช่อง คุณมี ${rules.zonePoints} แต้มให้ประกอบเอง ทุกทางใช้ 1 แต้มต่อ 1 ระดับ และเลือกแต่ละทางได้ไม่เกิน ${rules.zoneMaxPerField} ระดับ`,
           "Zone ใช้ได้เพียง {red|1 ครั้งต่อการแข่ง} และใช้ก่อน Run เลือกจังหวะที่ผลคุ้มที่สุด",
         ] },
-        { id: "skill-5", title: "ลองประกอบ Zone", lines: [
-          "ลองประกอบ Zone ของคุณ ลองทั้งแบบเน้นคะแนนรวมในเทิร์น และแบบเน้นยืนระยะ แล้วอ่านผลรวมด้านล่าง",
-        ], widget: "zone-lab" },
         { id: "skill-6", title: "Quiz: คะแนนรวมในเทิร์น จาก Zone", lines: ["ข้อนี้ใช้ตัวเลขจริงของ Zone"],
           quiz: numeric("skill-q2", "ใส่ 3 ระดับในทาง “เพิ่มคะแนนรวมในเทิร์น” จะได้คะแนนรวมในเทิร์น เพิ่มเท่าไรใน Run ถัดไป", zoneEffect("flat", 3), [30, 40, 90], 1,
             `เพิ่มคะแนนรวมในเทิร์น ได้ +${rules.zoneValue.flat} ต่อระดับ ดังนั้น 3 ระดับ = +${zoneEffect("flat", 3)}`, (value) => `+${value}`) },
         { id: "skill-7", title: "Quiz: ข้อจำกัดของ Zone", lines: ["ข้อสุดท้ายของบทนี้"],
           quiz: choice("skill-q3", `Zone มี ${rules.zonePoints} แต้ม ข้อใดเป็นการประกอบที่ทำไม่ได้`, [
-            "เพิ่มคะแนนรวมในเทิร์น 3 ระดับ + เพิ่ม d / kh 2 ระดับ", "ฟื้น Stamina 3 ระดับ + เพิ่มความเร่ง 2 ระดับ", "เพิ่มคะแนนรวมในเทิร์น 4 ระดับ + เพิ่ม d / kh 1 ระดับ", "เพิ่มคะแนนรวมในเทิร์น 2 ระดับ + ฟื้น Stamina 2 ระดับ + ลดโทษ Blocked 1 ระดับ"], 2,
+            "เพิ่มคะแนนรวมในเทิร์น 3 ระดับ + เพิ่ม d / kh 2 ระดับ", "ฟื้น Stamina 3 ระดับ + เร่งความเร็วปัจจุบัน 2 ครั้ง", "เพิ่มคะแนนรวมในเทิร์น 4 ระดับ + เพิ่ม d / kh 1 ระดับ", "เพิ่มคะแนนรวมในเทิร์น 2 ระดับ + ฟื้น Stamina 2 ระดับ + ลดโทษ Blocked 1 ระดับ"], 2,
             `แต่ละทางเลือกได้ไม่เกิน ${rules.zoneMaxPerField} ระดับ การใส่ 4 ระดับในทางเดียวจึงทำไม่ได้ แม้แต้มรวมจะไม่เกิน ${rules.zonePoints}`) },
       ],
     },
@@ -255,7 +245,8 @@ export function buildCourse({ maxStat = rules.maxCoreStats.main } = {}) {
   const extra = extraChapters();
   const stats = insertSteps(byId.stats, "stats-3", [extra.statsSnapshot]);
   const aptitudes = moveStep(insertSteps(byId.aptitudes, "apt-1", [extra.aptRanks]), "apt-3", "apt-rank");
-  const skills = insertSteps(insertSteps(insertSteps(byId["skills-zone"], "skill-2", [extra.skillWeb]), "skill-5", [extra.zoneWeb]), "zone-web", [extra.comboLab, extra.comboQ1, extra.comboQ2]);
+  const skillsBase = insertSteps(insertSteps(insertSteps(byId["skills-zone"], "skill-2", [extra.skillWeb]), "skill-4", [extra.zoneWeb]), "zone-web", [extra.comboLab, extra.comboQ1, extra.comboQ2]);
+  const skills = { ...skillsBase, steps: [extra.skillIntro, ...skillsBase.steps] };
   const prep = insertSteps(byId.preparation, "prep-2", [extra.prepStrategy]);
   const styleDice = {
     id: "style-dice",
@@ -310,14 +301,9 @@ const STEP_EXTRAS = {
     { icon: "distance", accent: "blue", tag: "Distance · ระยะ", title: "Speed เพดาน และคะแนนรวมในเทิร์น", value: `+${aptitudePercent("B")}%`, text: "เพิ่ม Speed สำหรับเพดาน และเพิ่มคะแนนรวมในเทิร์นตามเปอร์เซ็นต์นี้" },
     { icon: "style", accent: "green", tag: "Style · สายวิ่ง", title: "Mana ที่ฟื้น และเกณฑ์ Wit Reroll", value: `+${aptitudePercent("B")}%`, text: "เพิ่มตามสายวิ่งที่เลือก ใช้เลือกตารางเต๋าด้วย" },
   ] } },
-  "skill-1": { infographic: { type: "flow", banner: "เมื่อกดใช้สกิล ระบบตรวจตามลำดับนี้", items: [
-    { icon: "cooldown", accent: "blue", tag: "ขั้น 1", title: "Cooldown", text: "ยังอยู่ในช่วงพักหรือไม่" },
-    { icon: "condition", accent: "orange", tag: "ขั้น 2", title: "เงื่อนไข", text: "เข้าเงื่อนไขของสกิลหรือไม่" },
-    { icon: "mana", accent: "green", tag: "ขั้น 3", title: "Mana", text: "มี Mana พอจ่ายหรือไม่ ถ้าผ่านจะจ่ายทันที" },
-  ] } },
   "skill-4": { infographic: { type: "cards", banner: "Zone ใช้ได้ 1 ครั้งต่อการแข่ง ก่อน Run", items: [
     { icon: "points", accent: "orange", tag: "แต้ม", title: `${rules.zonePoints} แต้ม`, text: "ทุกทางใช้ 1 แต้มต่อ 1 ระดับ" },
-    { icon: "ways", accent: "blue", tag: "ทางเลือก", title: "7 ทาง", text: "เช่น เพิ่มคะแนนรวมในเทิร์น ฟื้น Stamina เพิ่มความเร่ง" },
+    { icon: "ways", accent: "blue", tag: "ทางเลือก", title: "7 ทาง", text: "เช่น เพิ่มคะแนนรวมในเทิร์น ฟื้น Stamina เร่งความเร็วปัจจุบัน" },
     { icon: "limit", accent: "red", tag: "ข้อจำกัด", title: `สูงสุด ${rules.zoneMaxPerField} ระดับ`, text: "ต่อหนึ่งทาง จึงต้องกระจายแต้ม" },
   ] } },
   "prep-1": { infographic: { type: "flow", banner: "ลำดับก่อนลงสนามจริง", items: [
@@ -326,8 +312,18 @@ const STEP_EXTRAS = {
     { icon: "route", accent: "blue", tag: "ขั้น 3", title: "อ่านเส้นทาง", text: "ดูเส้นทาง เลน และ Stamina" },
     { icon: "run", accent: "orange", tag: "ขั้น 4", title: "ลงสนาม", text: "แล้วค่อย Run" },
   ] } },
+  "rr-1": { infographic: { type: "flow", banner: "Reroll ปกติทำงานอย่างไร", items: [
+    { icon: "run", accent: "orange", tag: "ขั้น 1", title: "กด Run", text: "ทอยเต๋าและได้ผลของเทิร์น" },
+    { icon: "condition", accent: "blue", tag: "ขั้น 2", title: "ไม่พอใจผล กด Reroll", text: "ใช้ได้เมื่อยังเหลือสิทธิ์ ไม่ต้องมีเงื่อนไขอื่น" },
+    { icon: "limit", accent: "red", tag: "ขั้น 3", title: "ผลใหม่แทนผลเดิม", text: "ระบบทอยใหม่จากสถานะเดิม ผลอาจดีขึ้นหรือแย่ลงก็ได้" },
+    { icon: "cooldown", accent: "green", tag: "ขั้น 4", title: "สิทธิ์ลด 1", text: "เริ่มแข่งมี 2 ครั้ง ใช้แล้วลดทีละ 1 ตลอดทั้งสนาม" },
+  ] }, facts: [
+    { title: "จำนวนครั้ง", text: "เริ่มแข่งด้วย Reroll ปกติ 2 ครั้ง ใช้ได้ตลอดทั้งการแข่ง ไม่ได้รีเซ็ตทุกเทิร์น" },
+    { title: "ผลใหม่แทนผลเดิม", text: "ผลใหม่อาจต่ำกว่าเดิมก็ได้ ต้องตัดสินใจก่อนกด" },
+    { title: "เหมาะใช้เมื่อ", text: "ผลที่ได้ต่ำมาก และยังเหลือสิทธิ์ ไม่ควรกดเมื่อผลเดิมดีอยู่แล้ว เพราะไม่มีอะไรรับประกันว่าจะได้ดีกว่า" },
+  ] },
+  "rr-2": { widget: "wit-table" },
   "apt-1": { image: { src: stylesImage, alt: "สาวม้าหลายคนกำลังแข่งขัน", caption: "สนาม พื้น ระยะ และสายวิ่ง เลือกความถนัดที่ตรงกับสนาม" } },
-  "speed-card": { image: { src: dicePreviewImage, alt: "การ์ดผลทอยจากบอทที่แสดงความเร็วปัจจุบัน 16", caption: "ตัวอย่างผลทอยจริงจากบอท: ความเร็วปัจจุบัน 16 เต๋าออก 8 และ 6" } },
   "route-1": { widget: "course-route" },
   "route-4": { factsAfterLab: true, facts: [
     { title: "ความสำคัญของเลนและการใช้ Stamina", text: "ในการวิ่งแต่ละเทิร์นจะมีการหัก Stamina ตามเลนปัจจุบันที่สาวม้าวิ่งอยู่ การเลือกเลนโดยคำนึงถึงแผนการวิ่งและ Stamina ที่มีจึงเป็นเรื่องสำคัญ" },
@@ -350,6 +346,19 @@ function extraChapters() {
   };
   const packRange = rules.packRange;
   const packLane = rules.packLaneTolerance;
+  const scenarioQuestion = (sc) => {
+    const others = sc.rivals;
+    const inPack = others.some((rival) => Math.abs(rival.score - sc.you.score) <= packRange && Math.abs(rival.lane - sc.you.lane) <= packLane);
+    const behind = others.filter((rival) => rival.score < sc.you.score).sort((left, right) => right.score - left.score)[0];
+    const follower = behind ? `ผู้ตามใกล้สุดห่าง ${sc.you.score - behind.score} Score เลนต่างกัน ${Math.abs(behind.lane - sc.you.lane)}` : "ไม่มีผู้ตามอยู่ด้านหลัง";
+    const rush = sc.rushUsed ? "ใช้ Rush ไปแล้ว" : `ยังไม่ได้ใช้ Rush (เพิ่มราว +${sc.rushGain} Score)`;
+    return `คุณเป็นสาย ${sc.style} · Phase ${sc.phase} เทิร์น ${sc.turn}/${sc.totalTurns} · ตอนนี้เป็น ${inPack ? "In Pack" : "Off Pack"} · ${follower} · ${rush} · Stamina ${sc.staminaLabel} ควรทำอย่างไร`;
+  };
+  const SC1 = { style: "Pace", phase: 2, turn: 5, totalTurns: 12, rushUsed: false, rushGain: 15, staminaPercent: 70, staminaLabel: "เหลือพอ (70%)", you: { score: 120, lane: 3 }, rivals: [{ score: 92, lane: 4, style: "late" }, { score: 175, lane: 2, style: "front" }] };
+  const SC2 = { style: "Front", phase: 3, turn: 7, totalTurns: 12, rushUsed: true, rushGain: 18, staminaPercent: 55, staminaLabel: "เหลือพอ (55%)", you: { score: 160, lane: 2 }, rivals: [{ score: 130, lane: 2, style: "pace" }, { score: 95, lane: 5, style: "end" }] };
+  const SC3 = { style: "Late", phase: 3, turn: 8, totalTurns: 12, rushUsed: true, rushGain: 18, staminaPercent: 60, staminaLabel: "เหลือพอ (60%)", you: { score: 140, lane: 3 }, rivals: [{ score: 115, lane: 4, style: "end" }, { score: 200, lane: 1, style: "front" }] };
+  const SC4 = { style: "End", phase: 4, turn: 11, totalTurns: 12, rushUsed: false, rushGain: 18, staminaPercent: 60, staminaLabel: "เหลือพอ (60%)", you: { score: 150, lane: 3 }, rivals: [{ score: 178, lane: 3, style: "late" }, { score: 184, lane: 4, style: "front" }, { score: 100, lane: 5, style: "pace" }] };
+  const SC5 = { style: "Pace", phase: 2, turn: 5, totalTurns: 12, rushUsed: false, rushGain: 14, staminaTight: true, staminaPercent: 15, staminaLabel: "ตึง (พอจ่าย Run ถัดไปพอดี)", you: { score: 120, lane: 3 }, rivals: [{ score: 108, lane: 2, style: "front" }, { score: 70, lane: 5, style: "end" }] };
   return {
     firstRace: {
       id: "first-race",
@@ -507,35 +516,26 @@ function extraChapters() {
           quiz: choice("br-q4", "ข้อใดถูกต้อง", [
             "Rush และ Delay ใช้ได้อย่างละ 1 ครั้งต่อการแข่ง", "Rush ใช้ได้ 1 ครั้งต่อการแข่ง ส่วน Delay ใช้ได้ 1 ครั้งต่อเทิร์น", "Rush ใช้ได้ 1 ครั้งต่อเทิร์น ส่วน Delay ใช้ได้ 1 ครั้งต่อการแข่ง", "ทั้งสองใช้ได้ไม่จำกัด"], 1,
             "Rush ใช้ได้ 1 ครั้งต่อการแข่ง ส่วน Delay ใช้ได้ 1 ครั้งต่อเทิร์น") },
-        { id: "br-9", title: "เลือกใช้ Rush และ Delay เมื่อไร", lines: [
-          "{orange|Delay} ได้ผลเมื่อมันพาคุณเข้า {orange|In Pack} ในช่วงที่สายของคุณใช้เต๋า In Pack ได้ดีกว่า แต่ถ้าสายของคุณเด่นตอน Off Pack การ Delay จะ{red|ทำให้เสียเปรียบ}",
-          "{blue|Rush} ใช้ได้ครั้งเดียวต่อการแข่ง ใช้ได้ผลตอน{blue|พุ่งขึ้นไปเข้ากลุ่มข้างหน้า} แต่ถ้าคุณอยู่ In Pack อยู่แล้ว Rush อาจ{red|พาคุณหลุดกลุ่ม} และอย่าใช้ตอน Stamina ตึงเพราะอาจเกิด Fatigue ถ้าสถานการณ์ดีอยู่แล้ว ก็{green|ไม่ต้องทำอะไร}",
-          "ต่อไปคือสถานการณ์จริงของแต่ละสาย ดูแผนที่แล้วเลือกว่าควร Rush, Delay หรือไม่ทำอะไร พอกดตรวจคำตอบ ตัวคุณบนแผนที่จะขยับให้ดูว่าผลเป็นอย่างไร",
-        ], facts: [
-          { title: "Rush", text: "ใช้พุ่งเข้ากลุ่มข้างหน้าเมื่อ Stamina เหลือพอ ระวังหลุดกลุ่มถ้าอยู่ In Pack อยู่แล้ว" },
-          { title: "Delay", text: "ใช้เมื่อมีผู้ตามอยู่หลังเลยระยะ In Pack ไม่เกิน +20 และเต๋า In Pack ของสายคุณดีกว่า Off Pack" },
-          { title: "ไม่ทำอะไร", text: "เมื่อตารางเต๋าที่ใช้อยู่ดีอยู่แล้ว หรือ Stamina ตึงจนไม่ควรเสี่ยง" },
-        ] },
         { id: "br-s1", title: "สถานการณ์ 1: สาย Pace", lines: ["ตอนสรุปเทิร์น ดูสถานการณ์ของสาย Pace แล้วตัดสินใจ"],
-          quiz: { ...choice("br-sq1", "คุณเป็น Off Pack และมีผู้ตามอยู่เลนติดกัน เลยระยะ In Pack ไปไม่มาก ควรทำอย่างไร", ["Rush", "Delay", "ไม่ทำอะไร"], 1,
+          quiz: { ...choice("br-sq1", scenarioQuestion(SC1), ["Rush", "Delay", "ไม่ทำอะไร"], 1,
             `Pace ใน Phase 2 ตอน In Pack ได้ ${D("Pace", "Gold", 2)} เทียบกับ Off Pack ที่ได้ ${D("Pace", "White", 2)} การ Delay ถอยแค่ 8 Score ก็ดึงผู้ตามเข้า In Pack ได้ ส่วน Rush ไม่ได้เปลี่ยนสถานะ`),
-            visual: { scenario: { style: "Pace", phase: 2, turn: 5, totalTurns: 12, rushUsed: false, rushGain: 15, staminaPercent: 70, staminaLabel: "เหลือพอ (70%)", you: { score: 120, lane: 3 }, rivals: [{ score: 92, lane: 4, style: "late" }, { score: 175, lane: 2, style: "front" }] } } } },
+            visual: { scenario: SC1 } } },
         { id: "br-s2", title: "สถานการณ์ 2: สาย Front", lines: ["ต่อไปเป็นสาย Front ซึ่งเด่นคนละแบบกับ Pace"],
-          quiz: { ...choice("br-sq2", "คุณเป็น Off Pack นำอยู่ในเลนเดียวกับผู้ตาม และใช้ Rush ไปแล้ว ควรทำอย่างไร", ["Rush", "Delay", "ไม่ทำอะไร"], 2,
+          quiz: { ...choice("br-sq2", scenarioQuestion(SC2), ["Rush", "Delay", "ไม่ทำอะไร"], 2,
             `Front ใน Phase 3 ตอน Off Pack ได้ ${D("Front", "White", 3)} แต่ตอน In Pack เหลือ ${D("Front", "Gold", 3)} การ Delay จะดึงผู้ตามเข้ามาแล้วทำให้เสียเปรียบ และ Rush ใช้ไปแล้ว จึงไม่ต้องทำอะไร`),
-            visual: { scenario: { style: "Front", phase: 3, turn: 7, totalTurns: 12, rushUsed: true, rushGain: 18, staminaPercent: 55, staminaLabel: "เหลือพอ (55%)", you: { score: 160, lane: 2 }, rivals: [{ score: 130, lane: 2, style: "pace" }, { score: 95, lane: 5, style: "end" }] } } } },
+            visual: { scenario: SC2 } } },
         { id: "br-s3", title: "สถานการณ์ 3: สาย Late", lines: ["สาย Late เด่นช่วงท้ายเกมตอนอยู่ในกลุ่ม"],
-          quiz: { ...choice("br-sq3", "คุณเป็น Off Pack มีผู้ตามอยู่เลนติดกัน และใช้ Rush ไปแล้ว ควรทำอย่างไร", ["Rush", "Delay", "ไม่ทำอะไร"], 1,
+          quiz: { ...choice("br-sq3", scenarioQuestion(SC3), ["Rush", "Delay", "ไม่ทำอะไร"], 1,
             `Late ใน Phase 3 ตอน In Pack ได้ ${D("Late", "Gold", 3)} ส่วน Off Pack ได้ ${D("Late", "White", 3)} การ Delay ถอยแค่ 5 Score เพื่อเข้า In Pack จึงคุ้ม`),
-            visual: { scenario: { style: "Late", phase: 3, turn: 8, totalTurns: 12, rushUsed: true, rushGain: 18, staminaPercent: 60, staminaLabel: "เหลือพอ (60%)", you: { score: 140, lane: 3 }, rivals: [{ score: 115, lane: 4, style: "end" }, { score: 200, lane: 1, style: "front" }] } } } },
+            visual: { scenario: SC3 } } },
         { id: "br-s4", title: "สถานการณ์ 4: สาย End", lines: ["สาย End ใกล้ช่วงปิดเกมแล้ว ลองดูว่า Rush ช่วยอะไรได้บ้าง"],
-          quiz: { ...choice("br-sq4", "คุณเป็น Off Pack มีกลุ่มอยู่ข้างหน้าห่างไปเล็กน้อย ยังไม่เคยใช้ Rush Stamina เหลือพอ และเหลือ Run อีก 1 ครั้ง ควรทำอย่างไร", ["Rush", "Delay", "ไม่ทำอะไร"], 0,
+          quiz: { ...choice("br-sq4", scenarioQuestion(SC4), ["Rush", "Delay", "ไม่ทำอะไร"], 0,
             `End ใน Phase 4 ตอน In Pack ได้ ${D("End", "Gold", 4)} ดีกว่าตอน Off Pack ที่ได้ ${D("End", "White", 4)} Rush พุ่งคุณไปข้างหน้าเข้ากลุ่มได้ ส่วน Delay ใช้ไม่ได้เพราะไม่มีผู้ตามอยู่ใกล้พอ`),
-            visual: { scenario: { style: "End", phase: 4, turn: 11, totalTurns: 12, rushUsed: false, rushGain: 18, staminaPercent: 60, staminaLabel: "เหลือพอ (60%)", you: { score: 150, lane: 3 }, rivals: [{ score: 178, lane: 3, style: "late" }, { score: 184, lane: 4, style: "front" }, { score: 100, lane: 5, style: "pace" }] } } } },
+            visual: { scenario: SC4 } } },
         { id: "br-s5", title: "สถานการณ์ 5: Stamina ตึง", lines: ["ข้อสุดท้าย สาย Pace อีกครั้ง แต่คราวนี้ดู Stamina ด้วย"],
-          quiz: { ...choice("br-sq5", "คุณเป็น In Pack อยู่แล้ว ยังไม่เคยใช้ Rush แต่ Stamina เหลือพอจ่าย Run ถัดไปพอดีเท่านั้น ควรทำอย่างไร", ["Rush", "Delay", "ไม่ทำอะไร"], 2,
+          quiz: { ...choice("br-sq5", scenarioQuestion(SC5), ["Rush", "Delay", "ไม่ทำอะไร"], 2,
             `Pace ใน Phase 2 ตอน In Pack ได้ ${D("Pace", "Gold", 2)} ดีอยู่แล้ว ส่วน Rush เสีย Stamina 5% ของค่าสูงสุด ทำให้พลังไม่พอจ่าย Run ถัดไปและเกิด Fatigue จึงไม่ควรทำอะไร`),
-            visual: { scenario: { style: "Pace", phase: 2, turn: 5, totalTurns: 12, rushUsed: false, rushGain: 14, staminaTight: true, staminaPercent: 15, staminaLabel: "ตึง (พอจ่าย Run ถัดไปพอดี)", you: { score: 120, lane: 3 }, rivals: [{ score: 108, lane: 2, style: "front" }, { score: 70, lane: 5, style: "end" }] } } } },
+            visual: { scenario: SC5 } } },
       ],
     },
     reroll: {
@@ -546,19 +546,15 @@ function extraChapters() {
       guide: "stats-skills-zone",
       steps: [
         { id: "rr-1", title: "Reroll ปกติ", lines: [
-          "หลัง Run จะมีปุ่ม Reroll ให้กดหากยังใช้ได้ ระบบคำนวณผลใหม่จากสถานะเดิมของเทิร์นนั้น แล้วแทนที่ Score ของ Run เดิม",
-          "ผู้เล่นเริ่มแข่งด้วย {orange|Reroll ปกติ 2 ครั้ง} ผลใหม่{red|ไม่ได้ดีกว่าเดิมเสมอไป}",
+          "หลัง Run ในรอบเทริ์นนั้นจะมีปุ่ม Reroll แสดงขึ้นด้านใต้ เมื่อกดระบบคำนวณผลใหม่จากสถานะ In Pack หรือ Off Pack เดิมของเทิร์นนั้น แล้วแทนที่คะแนนเดิมในเทิร์นนั้น",
+          "ผู้เล่นเริ่มแข่งด้วย {orange|Reroll ปกติ 2 ครั้ง} ผลคะแนนใหม่{red|ไม่ได้ดีกว่าเดิมเสมอไป}",
         ], facts: [
           { title: "จำนวนครั้ง", text: "เริ่มแข่งด้วย Reroll ปกติ 2 ครั้ง" },
           { title: "ผลใหม่แทนผลเดิม", text: "ผลใหม่อาจต่ำกว่าเดิมก็ได้ ต้องตัดสินใจก่อนกด" },
         ] },
         { id: "rr-2", title: "Wit Reroll", lines: [
-          "Wit Reroll เป็นอีกชุด 2 ครั้ง ใช้ได้เมื่อผลเต๋าพื้นฐานต่ำกว่า**เกณฑ์ของ Wit** สาวม้า และผลใหม่จะ{green|ดีกว่าผลเดิม}",
-          "ค่า Wit ยิ่งสูง เกณฑ์ที่ต้องต่ำกว่าก็ยิ่งสูง จึงใช้ได้ง่ายขึ้น",
-        ], facts: [
-          { title: "จำนวนครั้ง", text: "Wit Reroll 2 ครั้ง แยกจาก Reroll ปกติ" },
-          { title: "เงื่อนไข", text: "ผลเต๋าพื้นฐานต้องต่ำกว่าเกณฑ์ Wit ของสาวม้า" },
-          { title: "รับประกัน", text: "ผลใหม่ดีกว่าผลเดิมหลังคิดโทษเลนและ Stamina แล้ว" },
+          "Wit Reroll เป็นอีกชุด 2 ครั้ง แยกจาก Reroll ปกติ รวมแล้วทอยใหม่ได้ 4 ครั้ง ใช้ได้เมื่อผลเต๋าพื้นฐานต่ำกว่า**เกณฑ์ของ Wit** สาวม้า และผลใหม่จะ{green|ดีกว่าผลเดิม}",
+          "เกณฑ์คือ Wit × 25 แล้วคูณด้วย{orange|ความถนัด Style} (Aptitude) ของสายที่วิ่ง ค่า Wit ยิ่งสูงหรือความถนัดยิ่งสูง เกณฑ์ก็ยิ่งสูง จึงกดได้ง่ายขึ้น ลองกดเลือก Wit และระดับความถนัดในตารางด้านล่าง",
         ] },
         { id: "rr-lab", title: "ลองกด Reroll ทั้ง 2 แบบ", lines: [
           "ลองกด {orange|Run} เพื่อทอยครั้งแรก แล้วลองกดปุ่ม {orange|สุ่มใหม่} ดูว่าผลใหม่แทนผลเดิม และอาจต่ำลงได้",
@@ -574,17 +570,23 @@ function extraChapters() {
             "Wit Reroll ใช้ได้เมื่อผลเต๋าพื้นฐานต่ำกว่าเกณฑ์ Wit ของสาวม้า และมีสิทธิ์เหลือ") },
       ],
     },
+    skillIntro: {
+      id: "skill-intro", title: "สกิลคืออะไร", lines: [
+        "{orange|สกิล}คือความสามารถที่ติดตั้งไว้ก่อนแข่ง มีให้ใช้ {orange|4 ช่อง} กดใช้ด้วย /game skill ก่อน Run ในจังหวะที่เหมาะสม เพื่อช่วยให้ได้คะแนนมากขึ้น รักษา Stamina หรือขัดขวางคู่แข่ง",
+        "สกิลทุกอันมีส่วนประกอบเหมือนกัน แต่ต่างกันที่ผลและกลุ่มของมัน ดูไอคอนแต่ละแบบด้านล่างว่าทำอะไรได้บ้าง",
+      ], widget: "skill-overview",
+    },
     skillWeb: {
       id: "skill-web", title: "ลองติดตั้งสกิลแบบเว็บจริง", lines: [
         "ก่อนแข่ง คุณต้องติดตั้งสกิลลงช่อง 4 ช่องที่หน้า {orange|Skills} บนเว็บ คลิกการ์ดสกิลที่ต้องการ แล้วเลือก {orange|ใส่ในช่อง} ที่จะติดตั้ง",
         "ลองฝึกตรงนี้ได้เลย ที่นี่ไม่มีอะไรถูกบันทึกลงโปรไฟล์ ระหว่างแข่งในห้องใช้สกิลด้วย /game skill",
-      ], widget: "skills-sandbox",
+      ], widget: "skills-sandbox", quest: "quest-skill-web",
     },
     zoneWeb: {
       id: "zone-web", title: "ลองตั้ง Zone แบบเว็บจริง", lines: [
         "Zone ตั้งที่หน้า {orange|Profile} บนเว็บ กดไอคอนแก้ไขที่การ์ดโซน แล้วกระจายแต้ม 5 แต้มในหน้าต่างจัดการโซน จากนั้นกดบันทึก",
         "ลองฝึกตรงนี้ได้เลย ที่นี่ไม่มีอะไรถูกบันทึก ระหว่างแข่งดูตัวอย่างผลของ Zone ได้ด้วย /zone_preview",
-      ], widget: "zone-sandbox",
+      ], widget: "zone-sandbox", quest: "quest-zone-web",
     },
     practiceRace: {
       id: "practice-race",
@@ -641,7 +643,7 @@ function extraChapters() {
         "ความเร็วของสาวม้าไม่ได้เท่าเดิมทั้งเกม ทุกเทิร์นจะ{blue|เร่ง}ความเร็วขึ้นตาม{orange|ค่าเร่งความเร่ง} ซึ่งมาจากค่า Power ของคุณ (ยิ่ง Power สูงยิ่งเร่งไว) และแต่ละสายจะอัตราเร่งแตกต่างกันในแต่ละ Phase",
         "ลองปรับค่า Speed และ Power ในกราฟด่านบน ดูว่าความเร็วและช่วงของเต๋าเปลี่ยนอย่างไร สังเกตเนินขึ้นที่ลดความเร็ว 5% และลองเทียบ Power ต่ำกับสูง",
       ], facts: [
-        { title: "สกิลและ Zone ที่เพิ่มความเร่ง", text: "เหมือนเร่งเพิ่มอีก 1 ระดับทันที ตามจำนวนระดับของสกิลหรือ Zone" },
+        { title: "สกิลและ Zone ที่เร่งความเร็วปัจจุบัน", text: "เหมือนเร่งความเร็วเพิ่มอีก 1 ครั้งทันที ตามจำนวนระดับของสกิลหรือ Zone" },
         { title: "ความถนัดสนาม (Track)", text: "คูณค่าเร่งเป็นขั้นสุดท้าย ส่วน Speed เป็นตัวยกเพดานและความเร็วเริ่มต้น" },
       ], factsAfterLab: true, widget: "speed-lab" },
       { id: "speed-3", title: "Quiz: อะไรทำให้เร่งเร็วขึ้น", lines: ["ลองทบทวนจากกราฟเมื่อครู่ในหน้าที่ 3"],

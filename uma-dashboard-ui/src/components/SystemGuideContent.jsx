@@ -60,7 +60,7 @@ export function StatsSkillsZoneGuide() {
     ["เพิ่ม d / kh", `+${rules.zoneValue.add_dkh} ทั้งคู่ต่อระดับ`, "เพิ่มลูกเต๋าและจำนวนที่เก็บ; ถ้ากติกาไม่มี kh จะรวมทุกลูก"],
     ["เพิ่ม Floor / Cap", `+${rules.zoneValue.cap_floor} ทั้งคู่ต่อระดับ`, "รอการวิ่งครั้งถัดไป"],
     ["ฟื้น Stamina", `+${rules.zoneValue.self_heal_stamina}% ต่อระดับ`, "ฟื้นทันที ไม่เกิน Stamina สูงสุด"],
-    ["เพิ่มความเร่ง", `+${rules.zoneValue.modify_current_speed} ระดับ`, "เพิ่มความเร็วปัจจุบันทันทีตามสูตรของสายวิ่ง"],
+    ["เร่งความเร็วปัจจุบัน", `${rules.zoneValue.modify_current_speed} ครั้งต่อระดับ`, "เร่งความเร็วปัจจุบันทันทีตามสูตรของสายวิ่ง"],
     ["เพิ่มเพดานความเร็วสูงสุด", `+${rules.zoneValue.race_speed} ต่อระดับ`, "เพิ่มเพดานความเร็วตลอดการแข่งขัน โดยไม่เพิ่ม Speed stat"],
     ["ลดโทษ Blocked", `−${rules.zoneValue.reduce_block_penalty}% ต่อระดับ`, "ลดโทษก่อนจำกัดเพดาน สำหรับ Run ถัดไป"],
   ];

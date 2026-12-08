@@ -12,7 +12,7 @@ import * as E from "../../utils/practiceRace";
 import { PRACTICE_RECOMMENDATIONS } from "../../data/practiceRecommendations";
 import { getSkillIcon } from "../../utils/getSkillIcon";
 import RealSkillCard from "./RealSkillCard";
-import { describeRaceEffect } from "../../utils/raceEffects";
+import { effectText, triggerText } from "../../utils/skillText";
 import StatOverview from "../StatOverview";
 import statsPointIcon from "../../assets/icons/statsPoint.webp";
 import alarmIcon from "../../assets/icons/AlarmClock.webp";
@@ -34,7 +34,7 @@ const ZONE_ROWS = [
   ["add_dkh", "เพิ่มจำนวนลูกเต๋า d/kh"],
   ["cap_floor", "เพิ่มค่าทอยลูกเต๋าขั้นต่ำและสูงสุด (+3)"],
   ["self_heal_stamina", "ฟื้นฟู Stamina (+10% ต่อระดับ)"],
-  ["modify_current_speed", "เพิ่มอัตราเร่ง"],
+  ["modify_current_speed", "เร่งความเร็วปัจจุบัน"],
   ["race_speed", "เพิ่มเพดานความเร็วสูงสุด (+2)"],
   ["reduce_block_penalty", "ลดโทษ Blocked (10% ต่อระดับ)"],
 ];
@@ -43,31 +43,6 @@ const MAX_STAT = rules.maxCoreStats.main;
 const mobImage = (key) => `${import.meta.env.BASE_URL}mobs/${key}.webp`;
 const laneY = (lane) => 12 + (lane - 1) * 15;
 const packText = (color) => (color === "Gold" ? "In Pack" : "Off Pack");
-const PATH_NAMES = { 1: "ทางตรง", 2: "ทางโค้ง", 3: "เนินขึ้น", 4: "เนินลง" };
-const GROUP_NAMES = { front: "กลุ่มหน้า", middle: "กลุ่มกลาง", back: "กลุ่มหลัง" };
-function triggerText(trigger) {
-  const parts = [];
-  if (trigger.style) parts.push(`สาย ${trigger.style}`);
-  if (trigger.phase_min !== undefined || trigger.phase_max !== undefined) {
-    const lo = trigger.phase_min ?? 1;
-    const hi = trigger.phase_max ?? 4;
-    parts.push(lo === hi ? `Phase ${lo}` : `Phase ${lo}–${hi}`);
-  }
-  if (trigger.path_type) parts.push(PATH_NAMES[trigger.path_type]);
-  if (trigger.position_group) parts.push(`อยู่ใน${GROUP_NAMES[trigger.position_group]}`);
-  if (trigger.not_front) parts.push("ไม่อยู่กลุ่มหน้า");
-  if (trigger.lastspurt) parts.push("Last Spurt (Phase 4)");
-  if (trigger.last_corner) parts.push("โค้งสุดท้าย");
-  if (trigger.front_blocked) parts.push("มีคู่แข่งขวางหน้าในเลนเดียวกัน");
-  if (trigger.nearby_uma_count) parts.push(`มีคู่แข่งใกล้ ${trigger.nearby_uma_count} คนขึ้นไป`);
-  if (trigger.skill_use_count_min) parts.push(`ใช้สกิลมาแล้ว ${trigger.skill_use_count_min} ครั้ง`);
-  if (trigger.used_rush === false) parts.push("ยังไม่เคยใช้ Rush");
-  if (trigger.distance_type) parts.push(trigger.distance_type);
-  return parts.length ? parts.join(" · ") : "ใช้ได้ทุกเมื่อ";
-}
-function effectText(skill) {
-  return skill.effects.map((effect) => { try { return describeRaceEffect(effect); } catch { return null; } }).filter(Boolean);
-}
 const sumValues = (object) => Object.values(object).reduce((total, value) => total + value, 0);
 const baseStats = () => ({ speed: 1, stamina: 1, power: 1, gut: 1, wit: 1 });
 
@@ -240,7 +215,7 @@ function Prep({ plan, setPlan }) {
           </div>
         </div>)}
       </section>
-      <p className="training-muted-line">Zone ใช้ได้ 1 ครั้งต่อการแข่งก่อน Run ผลของคะแนน เต๋า และโทษ Blocked ใช้กับ Run ถัดไป ส่วนการฟื้น Stamina และความเร่งเกิดทันที</p>
+      <p className="training-muted-line">Zone ใช้ได้ 1 ครั้งต่อการแข่งก่อน Run ผลของคะแนน เต๋า และโทษ Blocked ใช้กับ Run ถัดไป ส่วนการฟื้น Stamina และการเร่งความเร็วปัจจุบันเกิดทันที</p>
     </section>
 
     <ul className="tf-pr-checks" aria-label="ความพร้อมก่อนแข่ง">

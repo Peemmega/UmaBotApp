@@ -3,6 +3,7 @@ import { Dialog } from "./ui";
 import { playSound } from "../utils/soundManager";
 import { BOT_API_BASE } from "../api/playerApi";
 import Toast from "./Toast";
+import { zoneResultText } from "../utils/zoneEffects";
 
 import { Minus, Plus, RotateCcw } from "lucide-react";
 
@@ -11,7 +12,7 @@ const ZONE_FIELDS = [
   ["add_dkh", "เพิ่มจำนวนลูกเต๋า d/kh"],
   ["cap_floor", "เพิ่มค่าทอยลูกเต๋าขั้นต่ำและสูงสุด"],
   ["self_heal_stamina", "ฟื้นฟู Stamina (+10% ต่อระดับ)"],
-  ["modify_current_speed", "เพิ่มอัตราเร่ง"],
+  ["modify_current_speed", "เร่งความเร็วปัจจุบัน"],
   ["race_speed", "เพิ่มเพดานความเร็วสูงสุด (+2 ต่อ Zone pt)"],
   ["reduce_block_penalty", "ลดโทษ Blocked (10% ต่อระดับ สำหรับ Run ถัดไป)"],
 ];
@@ -184,7 +185,7 @@ export default function ZoneEditModal({ userId, player, zone, onClose, onSaved }
               const value = draft[key] ?? 0;
               return (
                 <div className="zone-effect-row" key={key}>
-                  <div className="zone-effect-label">{label}</div>
+                  <div className="zone-effect-label">{label}<small className={`zone-effect-result${value > 0 ? " is-on" : ""}`}>{value > 0 ? zoneResultText(key, value) : "ยังไม่ได้เพิ่ม"}</small></div>
                   <div className="zone-effect-pips" aria-hidden="true">
                     {Array.from({ length: MAX_PER_FIELD }, (_, i) => <i key={i} className={i < value ? "is-on" : ""} />)}
                   </div>
@@ -198,6 +199,7 @@ export default function ZoneEditModal({ userId, player, zone, onClose, onSaved }
             })}
           </section>
         </div>
+
 
         <footer className="profile-modal-footer">
           <button type="button" className="profile-modal-btn is-ghost" onClick={resetDraft} disabled={saving}><RotateCcw size={15} /> รีเซ็ต</button>
