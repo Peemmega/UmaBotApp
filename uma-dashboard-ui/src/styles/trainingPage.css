@@ -1125,3 +1125,6 @@ body .tf-over-lesson { z-index: 6000; }
 .tf-pick-zone li { color: var(--uma-ink); font-size: 15px; font-weight: 600; }
 .tf-pick-situation em { color: #b73838; font-size: 14px; font-style: normal; font-weight: 800; }
 .tf-pick-heading { margin: 0; color: var(--uma-ink); font-size: 17px; font-weight: 900; }
+.tf-case b { font-size: 16px; line-height: 1.4; }
+.tf-fact-label { display: flex; align-items: center; gap: 6px; }
+.tf-fact-label img { width: 22px; height: 22px; object-fit: contain; }

@@ -120,6 +120,110 @@ function zoneBuildQuiz(id, scenario, builds) {
       skillIds: scenario.usedSkillIds, checks: scenario.usedSkillIds.map(() => ({ ok: true, best: false, reason: "" })), answer: [], cardsOnly: true, noReasons: true } };
 }
 
+/* ---- final exam: integrated situations that mix the lessons. Facts are shown in a panel above the question. ---- */
+function caseQuiz(id, facts, goal, prompt, options, answer, explain) {
+  return { id, prompt, options, answer, explain, caseFacts: facts, caseGoal: goal };
+}
+
+function examStamina() {
+  const race = getRace("TakarazukaKinen");
+  const currentTurn = 7; // downhill: costs no lane Stamina, so the lane change ordered now is free to prepare
+  const currentLane = 5;
+  const stamina = 640;
+  const upcoming = race.path.slice(currentTurn); // turns 8..12: the lane picked now takes effect from turn 8
+  const costFrom = (lane) => upcoming.reduce((sum, pathId, index) => sum + turnCost(lane, pathId, currentTurn + index + 1), 0);
+  const lanes = [4, 3, 2, 1];
+  const best = lanes.filter((lane) => costFrom(lane) <= stamina)[0];
+  const answer = lanes.indexOf(best);
+  const costText = lanes.map((lane) => `เลน ${lane} ใช้ ${formatNumber(costFrom(lane))}`).join(" · ");
+  return caseQuiz("final-q1", [
+    { label: "สนาม", value: `${race.name.replace(" (GI)", "")} · ${race.turns} เทิร์น`, key: true },
+    { label: "ตอนนี้", value: `เทิร์น ${currentTurn}/${race.turns} (${PATH_INFO[race.path[currentTurn - 1]].label}) อยู่เลน ${currentLane}` },
+    { label: "เส้นทางที่เหลือ เทิร์น 8–12", value: upcoming.map((pathId) => PATH_INFO[pathId].label).join(" · ") },
+    { label: "Stamina ที่เหลือ", value: formatNumber(stamina), warn: true, stat: "stamina" },
+  ], "สั่งย้ายเลนตอนนี้จะมีผลตั้งแต่เทิร์น 8 ไม่นับ Draft แดดจัด และโบนัส Guts", "ควรสั่งย้ายไปเลนไหน เพื่อให้ Stamina พอจ่ายถึงเส้นชัย โดยยังอยู่วงนอกที่สุดเท่าที่ทำได้",
+    lanes.map((lane) => `เลน ${lane} (<:Stamina:0> ${rules.laneCosts[lane]} ต่อเทิร์น)`), answer,
+    `เทิร์น 7 เป็นเนินลง ไม่เสีย Stamina จากเลน การสั่งย้ายตอนนี้จึงไม่มีต้นทุน และมีผลตั้งแต่เทิร์น 8 ส่วนที่เหลือ 5 เทิร์น (${upcoming.map((pathId) => PATH_INFO[pathId].label).join(" · ")}) ต้นทุนรวม = ฐานเลน × 6 (เนินขึ้นนับ 2 เท่า) ${costText} เทียบกับ Stamina ที่เหลือ ${formatNumber(stamina)} เลน ${best} เป็นเลนวงนอกสุดที่ยังพอจ่ายครบ (${formatNumber(costFrom(best))}) ส่วนเลนวงนอกกว่านั้นจะขาดแล้วเกิด Fatigue`);
+}
+
+const D = (style, pack, phase) => {
+  const rule = rules.dicePreset[style][pack][phase];
+  return rule.kh === undefined ? `${rule.d}d` : `${rule.d}d kh${rule.kh}`;
+};
+
+function examDice() {
+  const style = "End";
+  const speed = 24;
+  const min = Math.floor(speed / 4);
+  const rule = rules.dicePreset[style].Gold[4];
+  const kept = rule.kh ?? rule.d;
+  const lo = min * kept;
+  const hi = speed * kept;
+  const offRule = rules.dicePreset[style].White[4];
+  return caseQuiz("final-q2", [
+    { label: "สาย", value: style },
+    { label: "ช่วงแข่ง", value: "Phase 4" },
+    { label: "สถานะ", value: "In Pack", key: true },
+    { label: "เต๋าตอน In Pack", value: `${D(style, "Gold", 4)} · ทอย ${rule.d} ลูก เก็บ ${kept} ลูกที่สูงสุด`, key: true },
+    { label: "เต๋าตอน Off Pack", value: `${D(style, "White", 4)} · ทอย ${offRule.d} ลูก เก็บ ${offRule.kh ?? offRule.d} ลูกที่สูงสุด` },
+    { label: "ความเร็วปัจจุบัน", value: String(speed), key: true, stat: "speed" },
+  ], "ยังไม่รวมโบนัสจาก Stats ความถนัด สกิล และ Zone", "ผลรวมของเต๋าที่เก็บอย่างเดียว (ก่อนบวกโบนัสอื่น) จะอยู่ระหว่างเท่าไร",
+    [`${lo} ถึง ${hi}`, `${min} ถึง ${speed}`, `${lo} ถึง ${speed * rule.d}`, `${min * (offRule.kh ?? offRule.d)} ถึง ${speed * (offRule.kh ?? offRule.d)}`], 0,
+    `สาย ${style} ใน Phase 4 ตอน In Pack ใช้ ${D(style, "Gold", 4)} คือทอย ${rule.d} ลูกเก็บ ${kept} ลูก เต๋าแต่ละลูกมีค่าสูงสุดเท่าความเร็วปัจจุบัน ${speed} และต่ำสุดคือ 1 ใน 4 = ${min} ผลรวมที่เก็บ ${kept} ลูกจึงต่ำสุด ${min} × ${kept} = ${lo} และสูงสุด ${speed} × ${kept} = ${hi} ถ้าเป็น Off Pack จะใช้ ${D(style, "White", 4)} (เก็บ ${offRule.kh ?? offRule.d} ลูก) ช่วงจึงต่างออกไป`);
+}
+
+function examSkill() {
+  const race = getRace("TakarazukaKinen");
+  const turn = 9;
+  const lane = 3;
+  const maxStamina = 1000;
+  const stamina = 400;
+  const remainingPath = race.path.slice(turn - 1);
+  const costs = remainingPath.map((pathId, index) => turnCost(lane, pathId, turn + index));
+  const need = costs.reduce((sum, cost) => sum + cost, 0);
+  const skillQuiz = skillPickQuiz("final-q3", { style: "Pace", phase: 3, turn, totalTurns: race.turns, path: race.path[turn - 1], lastCorner: race.path.lastIndexOf(2) === turn - 1, mana: 70, stamina: (stamina / maxStamina) * 100, maxStamina, drain: costs[0], need: { total: need, path: remainingPath, lane }, group: "middle", cooldowns: {}, goal: `วิ่งเลน ${lane} ต่อจนจบสนาม ต้องมี Stamina พอจ่ายทุกเทิร์นที่เหลือ ถ้าเทิร์นใดไม่พอจะเกิด Fatigue คะแนนรวมลด 70%` },
+    ["acc_020", "vel_033", "rec_010", "vel_023"], "rec_010", {
+      vel_033: "เพิ่มคะแนนได้ แต่ Stamina 400 ไม่พอจ่าย 550 จนจบสนาม จะเกิด Fatigue ที่เทิร์น 11",
+      vel_023: "ตรงกับทางโค้งของเทิร์นนี้พอดีจึงน่าใช้ แต่ Stamina 400 ไม่พอจ่าย 550 จนจบสนาม จะเกิด Fatigue ที่เทิร์น 11",
+    });
+  return { ...skillQuiz, prompt: "เทิร์นนี้ควรกดสกิลไหน เพื่อให้ Stamina พอจ่ายจนถึงเส้นชัย โดยไม่เกิด Fatigue",
+    explain: `เส้นทางที่เหลือ (${remainingPath.map((pathId) => PATH_INFO[pathId].label).join(" · ")}) ใช้ Stamina ${costs.map(formatNumber).join(" + ")} = ${formatNumber(need)} แต่เหลือแค่ ${stamina} จะไม่พอที่เทิร์น 11 (เนินขึ้นต้องจ่าย ${formatNumber(costs[2])}) Corner Recovery ใช้ได้ในเทิร์นนี้เพราะเป็นทางโค้ง ฟื้น 15% ของ ${formatNumber(maxStamina)} = 150 ทำให้มี ${stamina + 150} พอดีกับ ${formatNumber(need)} (จ่าย Mana 50 จาก 70) ส่วน Corner Adept และ On the Attack เพิ่มคะแนนได้ แต่ Stamina ที่เหลือยังขาด ส่วน Highlander ใช้ได้เฉพาะเนินขึ้น เทิร์นนี้ไม่ใช่` };
+}
+
+function examRush() {
+  const stat = 4;
+  const maxStamina = startingStamina(stat);
+  const cost = rushStaminaCost(stat);
+  const speed = 26;
+  const now = 160;
+  const drain = turnCost(3, 1, 8);
+  return caseQuiz("final-q4", [
+    { label: "ความเร็วปัจจุบัน", value: String(speed), stat: "speed" },
+    { label: "Stamina ตอนนี้", value: `${now} / ${formatNumber(maxStamina)}`, warn: true, stat: "stamina" },
+    { label: "เทิร์นหน้า", value: `ทางตรง เลน 3 ต้องจ่าย ${drain}`, key: true },
+    { label: "Rush", value: "ยังไม่เคยใช้ (ใช้ได้ 1 ครั้งต่อการแข่ง)" },
+  ], "คะแนนรวมในเทิร์นหน้าปกติราว 100 ถ้าเกิด Fatigue จะลดลง 70%", "ควรใช้ Rush ตอนนี้หรือไม่",
+    [`ใช้ เพราะได้ Score +${speed} ทันที`, `ไม่ควรใช้ Rush ทำให้ Stamina เหลือ ${now - cost} ไม่พอจ่าย ${drain} เกิด Fatigue เสียมากกว่าที่ได้`, `ใช้ เพราะ Stamina ${now} ยังมากกว่า ${drain} ที่ต้องจ่าย`, `ใช้ได้ แล้วค่อย Reroll ถ้าผลไม่ดี`], 1,
+    `Rush ได้ Score +${speed} (เท่าความเร็วปัจจุบัน) แต่หัก Stamina 5% ของค่าสูงสุด ${formatNumber(maxStamina)} = ${cost} ทำให้เหลือ ${now - cost} ซึ่งน้อยกว่า ${drain} ที่ต้องจ่ายในเทิร์นหน้า จึงเกิด Fatigue คะแนนรวมเทิร์นหน้าราว 100 ลดลง 70% เสียไปราว 70 มากกว่า +${speed} ที่ได้ ถ้าไม่ใช้ Rush ตอนนี้ Stamina ${now} ยังพอจ่าย ${drain}`);
+}
+
+function examReroll() {
+  const wit = 6;
+  const rank = "B";
+  const threshold = rerollThreshold(wit, rank);
+  const first = 150;
+  const base = 170;
+  return caseQuiz("final-q5", [
+    { label: "ตอนนี้", value: "เทิร์น 12/12 (เทิร์นสุดท้าย)", key: true },
+    { label: "ค่า Wit", value: String(wit), stat: "wit" },
+    { label: "ความถนัด Style", value: `${rank} (+${aptitudePercent(rank)}%)` },
+    { label: "ผลเต๋าพื้นฐานตอนนี้", value: `${base} (ทอยครั้งแรกได้ ${first} แล้วกด Wit Reroll ไปหนึ่งครั้ง)`, warn: true },
+    { label: "สิทธิ์ที่เหลือ", value: "Reroll ปกติ 1 · Wit Reroll 1", key: true },
+  ], "สิทธิ์ Reroll ใช้ได้เฉพาะการแข่งนี้ หลังเทิร์นสุดท้ายสิทธิ์ที่เหลือไม่มีประโยชน์ ต้องการผลทอยที่ดีที่สุดโดยไม่เสี่ยงให้ต่ำลง", "เทิร์นสุดท้ายนี้ควรทำอย่างไร",
+    [`กด Reroll ปกติ เพราะยังเหลือสิทธิ์ และผลใหม่ต้องดีขึ้น`, `กด Wit Reroll อีกครั้ง เพราะ ${base} ยังต่ำกว่าเกณฑ์ ${threshold} และผลใหม่รับประกันว่าดีกว่า ${base}`, `ไม่กดอะไร เก็บสิทธิ์ไว้ใช้การแข่งครั้งหน้า`, `กด Wit Reroll ไม่ได้อีก เพราะใช้ไปแล้ว 1 ครั้ง`], 1,
+    `เกณฑ์ Wit Reroll = Wit × 25 × ความถนัด Style = ${wit} × 25 × ${rules.aptitudeModifier[rank]} = ${threshold} ผลเต๋าพื้นฐาน ${base} ยังต่ำกว่าเกณฑ์ และ Wit Reroll เริ่มแข่งด้วย 2 สิทธิ์ ใช้ไปแล้ว 1 ยังเหลือ 1 กดได้ ผลใหม่รับประกันว่าดีกว่า ${base} ส่วน Reroll ปกติสุ่มใหม่อาจได้ต่ำกว่าเดิม และเมื่อเป็นเทิร์นสุดท้าย สิทธิ์ที่ไม่ใช้จะไม่ถูกเก็บไปการแข่งครั้งหน้า (เริ่มใหม่ทุกการแข่ง) จึงควรใช้ Wit Reroll ที่เหลือให้หมด`);
+}
+
 function choice(id, prompt, options, answer, explain) {
   return { id, prompt, options, answer, explain };
 }
@@ -278,24 +382,16 @@ export function buildCourse({ maxStat = rules.maxCoreStats.main } = {}) {
         { id: "prep-2", title: "ลองวางแผนสนามจริง", lines: [
           "เลือกสนามและสายวิ่ง กระดานนี้จะสรุปให้ว่าความถนัดตัวไหนมีผล ต้องระวังเส้นทางตรงไหน และเลนที่เลือกกินพลังเท่าไร",
         ], widget: "prep-board" },
-        { id: "prep-3", title: "สอบรวม ข้อ 1", lines: ["ถึงเวลาสอบรวม 5 ข้อ ใช้สิ่งที่เรียนมาทั้งหมดได้เลย"],
-          quiz: numeric("final-q1", "สาวม้าที่มี Stamina 4 เริ่มแข่งด้วยพลังเท่าไร", startingStamina(4), [400, 1100, 1300], 2,
-            "800 + (100 × 4) = 1,200") },
-        { id: "prep-4", title: "สอบรวม ข้อ 2", lines: ["ข้อนี้เรื่องเลนและเนินขึ้น"],
-          quiz: numeric("final-q2", "เทิร์น 5 ที่เป็นเนินขึ้น ถ้าอยู่เลน 1 ต้องจ่ายพลังจากเลนเท่าไร (ไม่รวม Draft และแดด)", turnCost(1, 3, 5), [90, 100, 270], 0,
-            `เลน 1 ฐาน ${rules.laneCosts[1]} × 2 สำหรับเนินขึ้น = ${turnCost(1, 3, 5)} STA`) },
-        { id: "prep-5", title: "สอบรวม ข้อ 3", lines: ["ข้อนี้เรื่อง Zone"],
-          quiz: numeric("final-q3", "ใส่ 2 ระดับในทาง “ฟื้น Stamina” จะฟื้นพลังกี่เปอร์เซ็นต์ (ไม่เกินค่าสูงสุด)", zoneEffect("self_heal_stamina", 2), [10, 15, 30], 1,
-            `ฟื้น +${rules.zoneValue.self_heal_stamina}% ต่อระดับ 2 ระดับ = ${zoneEffect("self_heal_stamina", 2)}%`, (value) => `${value}%`) },
-        { id: "prep-6", title: "สอบรวม ข้อ 4", lines: ["ข้อนี้เรื่องกลุ่มสาวม้า"],
-          quiz: choice("final-q4", "เมื่อไรที่สาวม้านับว่า In Pack", [
-            `มีคู่แข่งอย่างน้อย 1 คนที่ห่างคะแนนไม่เกิน ${rules.packRange} และต่างเลนไม่เกิน ${rules.packLaneTolerance}`,
-            "เมื่ออยู่อันดับหนึ่งของการแข่ง", "เมื่ออยู่เลน 1 เท่านั้น", "เมื่อใช้สกิลครบทุกช่อง"], 0,
-            `In Pack ต้องมีคู่แข่งอย่างน้อย 1 คนที่ระยะ Score ≤ ${rules.packRange} และต่างเลน ≤ ${rules.packLaneTolerance} จึงเลือกตาราง Gold ของสายวิ่งได้`) },
-        { id: "prep-7", title: "สอบรวม ข้อ 5", lines: ["ข้อสุดท้ายแล้ว"],
-          quiz: choice("final-q5", "ข้อใดเป็นขั้นตอนแรกที่ควรทำก่อนลงสนาม", [
-            "จัด Stats และความถนัดให้เข้ากับสนาม", "กด Run ทันที", "ใช้ Zone ก่อนเริ่มเทิร์น 1", "เลือกเลนของเทิร์นถัดไป"], 0,
-            "เริ่มจากจัด Stats และความถนัดให้เข้ากับสนามก่อน แล้วจึงเตรียมสกิลและ Zone อ่านเส้นทาง และค่อย Run") },
+        { id: "prep-3", title: "สอบรวม ข้อ 1: วางแผนเลนด้วย Stamina ที่เหลือ", lines: ["ถึงเวลาสอบรวม 5 ข้อ แต่ละข้อเป็นสถานการณ์ที่ต้องเอาความรู้จากหลายบทมาใช้ร่วมกัน ดูข้อมูลในกรอบให้ครบก่อนตอบ"],
+          quiz: examStamina() },
+        { id: "prep-4", title: "สอบรวม ข้อ 2: อ่านเต๋าจากสาย ความเร็ว และสถานะ", lines: ["ข้อนี้ต้องใช้ทั้งตารางเต๋า สถานะ In Pack ความเร็วปัจจุบัน และกติกาการเก็บเต๋า"],
+          quiz: examDice() },
+        { id: "prep-5", title: "สอบรวม ข้อ 3: เนินขึ้น Stamina และ Mana", lines: ["ข้อนี้ต้องดูเส้นทาง เลน Stamina Mana และเงื่อนไขของสกิลพร้อมกัน"],
+          quiz: examSkill() },
+        { id: "prep-6", title: "สอบรวม ข้อ 4: Rush กับ Fatigue", lines: ["ข้อนี้ต้องเทียบผลได้ของ Rush กับผลเสียถ้า Stamina ไม่พอ"],
+          quiz: examRush() },
+        { id: "prep-7", title: "สอบรวม ข้อ 5: Reroll กับ Wit", lines: ["ข้อสุดท้าย ต้องใช้ทั้งค่า Wit ความถนัด และสิทธิ์ Reroll ที่เหลือ"],
+          quiz: examReroll() },
       ],
     },
   ];
@@ -399,10 +495,6 @@ function applyExtras(course) {
 
 /* ---- chapters added in the v2 curriculum ---- */
 function extraChapters() {
-  const D = (style, pack, phase) => {
-    const rule = rules.dicePreset[style][pack][phase];
-    return rule.kh === undefined ? `${rule.d}d` : `${rule.d}d kh${rule.kh}`;
-  };
   const packRange = rules.packRange;
   const packLane = rules.packLaneTolerance;
   const scenarioQuestion = (sc) => {

@@ -131,12 +131,12 @@ function SkillPick({ pick, picked, onPick, reveal, locked, solved }) {
     <div className="tf-pick-situation" aria-label="สถานการณ์">
       <div><small>สาย</small><b>{situation.style}</b></div>
       <div><small>ช่วงแข่ง</small><b>Phase {situation.phase} · เทิร์น {situation.turn}/{situation.totalTurns}</b></div>
-      <div><small>เส้นทางเทิร์นนี้</small><b><img src={RACE_PATH_ICONS[situation.path]} alt="" /> {PATH_INFO[situation.path].label}</b></div>
-      {situation.speed !== undefined && <div className="is-key"><small>ความเร็วปัจจุบัน</small><b>{situation.speed}</b></div>}
+      <div><small>เส้นทางเทิร์นนี้</small><b><img src={RACE_PATH_ICONS[situation.path]} alt="" /> {PATH_INFO[situation.path].label}{situation.lastCorner ? " (โค้งสุดท้าย)" : ""}</b></div>
+      {situation.speed !== undefined && <div className="is-key"><small className="tf-fact-label"><img src={statMeta.find((item) => item.key === "speed")?.icon} alt="" />ความเร็วปัจจุบัน</small><b>{situation.speed}</b></div>}
       {situation.dice && <div><small>ลูกเต๋าที่ทอย</small><b>{situation.dice}</b></div>}
       {!situation.hideResources && <>
         <div className="is-key"><small>Mana ที่มี</small><b>{situation.mana}</b></div>
-        <div className={situation.stamina <= 40 ? "is-warn" : ""}><small>Stamina ที่เหลือ</small><b>{situation.maxStamina ? `${Math.round(situation.stamina * situation.maxStamina / 100)} / ${situation.maxStamina.toLocaleString("en-US")}` : `${situation.stamina}%`}{situation.stamina <= 40 ? " · ต่ำ" : ""}</b>{situation.drain && <em>Run เทิร์นนี้ต้องจ่าย {situation.drain}</em>}</div>
+        <div className={situation.stamina <= 40 ? "is-warn" : ""}><small className="tf-fact-label"><img src={statMeta.find((item) => item.key === "stamina")?.icon} alt="" />Stamina ที่เหลือ</small><b>{situation.maxStamina ? `${Math.round(situation.stamina * situation.maxStamina / 100)} / ${situation.maxStamina.toLocaleString("en-US")}` : `${situation.stamina}%`}{situation.stamina <= 40 ? " · ต่ำ" : ""}</b>{situation.drain && <em>Run เทิร์นนี้ต้องจ่าย {situation.drain}</em>}{situation.need && <em>ต้องจ่ายจนจบสนาม {situation.need.total}</em>}</div>
         <div><small>ตำแหน่ง</small><b>{GROUP_LABELS[situation.group]}</b></div>
       </>}
       {situation.zone && <div className="tf-pick-zone"><b>Zone ที่ประกอบไว้ (ยังไม่ได้ใช้)</b><ul>{zoneSummaryLines(situation.zone).map((line) => <li key={line}>{line}</li>)}</ul></div>}
@@ -160,7 +160,7 @@ function SkillPick({ pick, picked, onPick, reveal, locked, solved }) {
       {healed > 0 && <div className="tf-pick-stamina" role="img" aria-label={`Stamina ${situation.stamina}% เป็น ${situation.stamina + healed}%`}>
         <span>Stamina</span>
         <i><b className="is-before" style={{ width: `${situation.stamina}%` }} /><b className="is-gain" style={{ width: `${healed}%` }} /></i>
-        <em>{situation.maxStamina ? `${Math.round(situation.stamina * situation.maxStamina / 100)} → ${Math.round((situation.stamina + healed) * situation.maxStamina / 100)}` : `${situation.stamina}% → ${situation.stamina + healed}%`}{situation.drain ? (situation.stamina + healed) * situation.maxStamina / 100 >= situation.drain ? ` · พอจ่าย Run ${situation.drain}` : ` · ไม่พอจ่าย Run ${situation.drain}` : ""}</em>
+        <em>{situation.maxStamina ? `${Math.round(situation.stamina * situation.maxStamina / 100)} → ${Math.round((situation.stamina + healed) * situation.maxStamina / 100)}` : `${situation.stamina}% → ${situation.stamina + healed}%`}{situation.need ? (situation.stamina + healed) * situation.maxStamina / 100 >= situation.need.total ? ` · พอจ่ายจนจบสนาม ${situation.need.total}` : ` · ไม่พอจ่ายจนจบสนาม ${situation.need.total}` : situation.drain ? (situation.stamina + healed) * situation.maxStamina / 100 >= situation.drain ? ` · พอจ่าย Run ${situation.drain}` : ` · ไม่พอจ่าย Run ${situation.drain}` : ""}</em>
       </div>}
       <ul>{[...(pick.usesZone ? zoneSummaryLines(situation.zone).map((line) => ({ skill: "Zone", line })) : []), ...solvedSkills.flatMap((skill) => effectText(skill).map((line) => ({ skill: skill.name, line })))].map((item, index) => <li key={index}>{cardsOnly && <b>{item.skill}: </b>}<SkillText text={item.line} /></li>)}</ul>
     </div>}
@@ -188,12 +188,16 @@ function Quiz({ quiz, passed, onPass }) {
     <div className="training-quiz-tag"><BookOpenCheck size={18} aria-hidden="true" /> Quiz</div>
     <h3>{quiz.prompt}</h3>
     {quiz.visual && <QuizVisual visual={quiz.visual} action={outcomeAction} />}
+    {quiz.caseFacts && <div className="tf-pick-situation tf-case" aria-label="ข้อมูลสถานการณ์">
+      {quiz.caseFacts.map((fact) => <div key={fact.label} className={fact.key ? "is-key" : fact.warn ? "is-warn" : ""}><small className="tf-fact-label">{fact.stat && <img src={statMeta.find((item) => item.key === fact.stat)?.icon} alt="" />}{fact.label}</small><b>{fact.value}</b></div>)}
+      {quiz.caseGoal && <p className="tf-pick-goal"><b>หมายเหตุ:</b> {quiz.caseGoal}</p>}
+    </div>}
     {quiz.skillPick && <SkillPick pick={quiz.skillPick} picked={shownPick} onPick={setPicked} reveal={solved || isWrong} locked={solved || isWrong} solved={solved} />}
     {(!quiz.skillPick || quiz.skillPick.cardsOnly) && <div className="training-quiz-options" role="radiogroup" aria-label={quiz.prompt}>
       {quiz.options.map((option, index) => {
         const state = solved && index === quiz.answer ? "is-correct" : isWrong && index === picked ? "is-incorrect" : shownPick === index ? "is-picked" : "";
         return <button type="button" role="radio" aria-checked={shownPick === index} key={option} className={state} disabled={solved || isWrong} onClick={() => setPicked(index)}>
-          <b>{String.fromCharCode(65 + index)}</b><span>{option}</span>
+          <b>{String.fromCharCode(65 + index)}</b><span><SkillText text={option} /></span>
         </button>;
       })}
     </div>}

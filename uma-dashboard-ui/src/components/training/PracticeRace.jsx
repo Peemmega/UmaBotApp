@@ -12,6 +12,7 @@ import * as E from "../../utils/practiceRace";
 import { PRACTICE_RECOMMENDATIONS } from "../../data/practiceRecommendations";
 import { getSkillIcon } from "../../utils/getSkillIcon";
 import RealSkillCard from "./RealSkillCard";
+import CoursePhases, { CourseStats } from "./CoursePhases";
 import { effectText, triggerText } from "../../utils/skillText";
 import StatOverview from "../StatOverview";
 import statsPointIcon from "../../assets/icons/statsPoint.webp";
@@ -83,18 +84,12 @@ const FOCUS = [
 ];
 
 function CourseBriefing({ stamina }) {
-  const counts = [1, 2, 3, 4].map((type) => [type, COURSE_PATH.filter((item) => item === type).length]);
   const inner = routeDrain(2);
   const outer = routeDrain(6);
   const owned = E.maxStaminaOf(stamina);
   return <section className="tf-pr-brief" aria-label="ข้อมูลสนาม">
-    <div className="tf-scenario-chips">
-      <span className="training-tag is-track">{E.PRACTICE_TRACK.surface}</span>
-      <span className="training-tag is-distance">Mile · {E.PRACTICE_TRACK.distanceM.toLocaleString("en-US")} m</span>
-      <span className="training-tag is-turns">{COURSE_PATH.length} เทิร์น · Phase ละ {COURSE_PATH.length / 4} เทิร์น</span>
-      {counts.map(([type, count]) => <span className="training-tag is-gray" key={type}>{PATH_INFO[type].label} ×{count}</span>)}
-    </div>
-    <CourseStrip />
+    <CourseStats name={E.PRACTICE_TRACK.name} track={E.PRACTICE_TRACK.surface} distance={E.PRACTICE_TRACK.distanceType} distanceM={E.PRACTICE_TRACK.distanceM} turns={COURSE_PATH.length} />
+    <CoursePhases path={COURSE_PATH} label="เส้นทางแต่ละเทิร์นของสนามฝึก" />
     <div className="tf-pr-focus">
       <h5>แนะนำให้โฟกัสค่าไหนในสนามนี้</h5>
       <ol>

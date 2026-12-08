@@ -10,12 +10,13 @@ import { getSkillIcon } from "../../utils/getSkillIcon";
 import { PRACTICE_SKILLS } from "../../data/practiceSkills";
 import RealSkillCard from "./RealSkillCard";
 import { effectText, triggerText } from "../../utils/skillText";
+import CoursePhases, { CourseStats } from "./CoursePhases";
 import { roundLikePython } from "../../utils/witMana";
 import { useTrainingAvatar } from "./TrainingAvatar";
 import "../../styles/raceReplayPage.css";
 import {
   DISTANCE_LABELS, PATH_INFO, PRACTICE_STAT_POOL, RANKS, TRACK_LABELS, ZONE_FIELDS,
-  aptitudePercent, formatNumber, getRace, manaRegen, phaseOf, rerollThreshold, routeCost,
+  aptitudePercent, formatNumber, getRace, manaRegen, phaseOf, rerollThreshold,
   startingMana, startingStamina, turnCost, zoneEffect,
 } from "../../data/trainingCourse";
 
@@ -103,36 +104,13 @@ export function AptitudeLab() {
 }
 
 /* ---- Lesson 4, page 1: one real course laid out like the race detail page (Phase rows of turn cards) ---- */
-const PATH_COLOR = { 1: "straight", 2: "curve", 3: "uphill", 4: "downhill" };
-const PHASE_NAMES = ["Start", "Mid", "Late", "Last Spurt"];
-
 export function CourseRouteLab() {
   const [raceId, setRaceId] = useState("TakarazukaKinen");
   const race = getRace(raceId);
-  const phases = PHASE_NAMES.map((label, index) => ({
-    label, phase: index + 1,
-    turns: race.path.map((pathId, turnIndex) => ({ pathId, turn: turnIndex + 1 })).filter((item) => phaseOf(item.turn, race.turns) === index + 1),
-  }));
   return <div className="training-lab tf-course-route">
     <RacePicker raceId={raceId} onChange={setRaceId} />
-    <div className="tf-course-stats" aria-label="ข้อมูลสนาม">
-      <div><span>สนามแข่ง</span><strong>{race.name}</strong></div>
-      <div><span>Track</span><strong>{TRACK_LABELS[race.track]}</strong></div>
-      <div><span>Distance</span><strong>{DISTANCE_LABELS[race.distanceType]} · {formatNumber(race.course.distance_m)} m</strong></div>
-      <div><span>จำนวนเทิร์น</span><strong>{race.turns}</strong></div>
-    </div>
-    <div className="tf-course-phases" aria-label={`เส้นทางการแข่งขัน ${race.name}`}>
-      {phases.map(({ phase, label, turns }) => <div className={`tf-course-phase phase-${phase}`} key={phase}>
-        <div className="tf-course-phase-label"><span>PHASE {phase}</span><strong>{label}</strong></div>
-        <div className="tf-course-turns" style={{ "--turn-count": turns.length }}>
-          {turns.map(({ pathId, turn }) => <div className={`tf-course-turn is-${PATH_COLOR[pathId]}`} key={turn}>
-            <span>TURN {String(turn).padStart(2, "0")}</span>
-            <img src={RACE_PATH_ICONS[pathId]} alt="" />
-            <strong>{PATH_INFO[pathId].label}</strong>
-          </div>)}
-        </div>
-      </div>)}
-    </div>
+    <CourseStats name={race.name} track={TRACK_LABELS[race.track]} distance={DISTANCE_LABELS[race.distanceType]} distanceM={race.course.distance_m} turns={race.turns} />
+    <CoursePhases path={race.path} label={`เส้นทางการแข่งขัน ${race.name}`} />
   </div>;
 }
 
@@ -684,10 +662,10 @@ export function PrepBoard({ maxStat }) {
       {RUNNING_STYLES.map((item) => <button type="button" key={item.id} className={item.id === styleId ? "is-selected" : ""} style={{ "--style-color": item.color }} aria-pressed={item.id === styleId} onClick={() => setStyleId(item.id)}><strong>{item.id}</strong><span>{item.thai}</span></button>)}
     </div>
     <ol className="training-plan">
-      <li><b>จัดความถนัด</b><span>สนามนี้ใช้ {TRACK_LABELS[race.track]} · {DISTANCE_LABELS[race.distanceType]} · {style.id} เท่านั้น ถ้าถนัดตัวไหนต่ำ ลองเปลี่ยนสายวิ่งหรือเลือกสนามอื่น</span></li>
+      <li><b>จัดความถนัด</b><span>สนามนี้ใช้ {TRACK_LABELS[race.track]} · {DISTANCE_LABELS[race.distanceType]} · {style.id} เลือกสนามที่ความถนัดตรงกับสาวม้าของคุณ</span></li>
       <li><b>อ่านเส้นทาง</b><span>{race.turns} เทิร์น Phase ละ {race.turns / 4} เทิร์น · {Object.entries(counts).map(([id, count]) => `${PATH_INFO[id].label} ${count}`).join(" · ")}</span></li>
       <li><b>จุดต้องระวัง</b><span>{uphillTurns.length ? `เนินขึ้นที่เทิร์น ${uphillTurns.join(", ")} Stamina ที่ใช้เป็น 2 เท่า และโบนัส Power ×3 เตรียมสกิลหรือ Zone ให้พร้อมก่อนถึงช่วงนี้` : "สนามนี้ไม่มีเนินขึ้น"}</span></li>
-      <li><b>เตรียม Stamina</b><span>คิดต้นทุนฐาน {ROUTE_BASE_COST} ต่อเทิร์น (เลน 2) ทั้งสนามใช้ Stamina {formatNumber(total)} (ยังไม่รวม Draft แดด Guts) {staminaNeeded > maxStat ? `ต้องมีค่า Stamina มากกว่า ${maxStat} จึงพอจ่ายครบ` : `ต้องมีค่า Stamina อย่างน้อย ${staminaNeeded} จึงพอจ่ายครบ`}</span></li>
+      <li><b>เตรียม Stamina</b><span>คาดการณ์ไว้ประมาณ {ROUTE_BASE_COST} ต่อเทิร์น (เลน 2) ทั้งสนามใช้ Stamina {formatNumber(total)} (ยังไม่รวม Draft แดด Guts) {staminaNeeded > maxStat ? `ต้องมีค่า Stamina มากกว่า ${maxStat} จึงพอจ่ายครบ` : `ต้องมีค่า Stamina อย่างน้อย ${staminaNeeded} จึงพอจ่ายครบ`}</span></li>
       <li><b>เลือกกลยุทธ์</b><span>{style.strategy}</span></li>
     </ol>
   </div>;

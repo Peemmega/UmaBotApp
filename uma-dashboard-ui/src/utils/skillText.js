@@ -100,6 +100,7 @@ export function checkSkillUse(skill, situation) {
     const range = t.phase_min === t.phase_max ? `Phase ${t.phase_min}` : `Phase ${t.phase_min}-${t.phase_max}`;
     return { ok: false, step: "condition", reason: `ใช้ได้เฉพาะ ${range} แต่ตอนนี้เป็น Phase ${situation.phase}` };
   }
+  if (t.last_corner && !situation.lastCorner) return { ok: false, step: "condition", reason: "ใช้ได้เฉพาะในโค้งสุดท้าย แต่เทิร์นนี้ไม่ใช่" };
   if (has(t, "path_type") && t.path_type !== situation.path) return { ok: false, step: "condition", reason: `ใช้ได้เมื่ออยู่บน${PATH_NAMES[t.path_type]} แต่เทิร์นนี้เป็น${PATH_NAMES[situation.path]}` };
   if (has(t, "position_group") && t.position_group !== situation.group) return { ok: false, step: "condition", reason: `ใช้ได้เมื่ออยู่ใน${GROUP_NAMES[t.position_group]} แต่คุณอยู่ใน${GROUP_NAMES[situation.group]}` };
   if (t.not_front && situation.group === "front") return { ok: false, step: "condition", reason: "ใช้ไม่ได้เมื่ออยู่ในกลุ่มนำ" };
