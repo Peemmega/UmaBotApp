@@ -14,6 +14,7 @@ import { aptitudeRows } from "../../data/dashboardConfig";
 import AptitudeItem from "../../components/AptitudeItem";
 import horseshoeIcon from "../../assets/icons/horseshoe.webp";
 import RaceHistoryDetailModal from "../../components/RaceHistoryDetailModal";
+import RaceFormList from "../../components/RaceFormList";
 import { playSound } from "../../utils/soundManager";
 
 const APP_API_BASE = APP_BASE_URL;
@@ -111,37 +112,6 @@ async function keepCurrentRoleSummaries(profiles) {
     keptIds.add(uniqueId);
     return true;
   });
-}
-
-function raceName(record) {
-  return record?.race_name || record?.stage_name || record?.race?.name || record?.name || record?.track_name || "Unknown race";
-}
-
-function raceTrack(record) {
-  const track = record?.track || record?.track_type || record?.race?.track || "-";
-  return record?.record_type === "practice" ? `${track} · ซ้อม` : track;
-}
-
-function racePlacement(record) {
-  const place = record?.final_rank ?? record?.placement ?? record?.rank ?? record?.position ?? record?.place;
-  return Number.isFinite(Number(place)) ? `#${place}` : "-";
-}
-
-function raceDate(record) {
-  const value = record?.finished_at || record?.finishedAt || record?.date;
-  if (!value) return "-";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "-";
-  return new Intl.DateTimeFormat("th-TH-u-nu-latn", {
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(date);
-}
-
-function raceScore(record) {
-  const score = record?.final_score ?? record?.score;
-  return Number.isFinite(Number(score)) ? new Intl.NumberFormat().format(Number(score)) : "-";
 }
 
 const EMPTY_BASIC_PROFILE = {
@@ -794,18 +764,8 @@ function CharacterProfilePage({ character, userId, detail, loading, error, onClo
                 <div><span>ที่ 2</span><strong>{racePlacements.second.toLocaleString()}</strong></div>
                 <div><span>ที่ 3</span><strong>{racePlacements.third.toLocaleString()}</strong></div>
               </div>
-              {detail?.history?.length ? (filteredRaceHistory.length ? <div className="character-race-list" role="table" aria-label="ประวัติการแข่ง">
-                <div className="character-race-row character-race-row--header" role="row">
-                  <span>วันที่</span><span>รายการ</span><span>เทรนเนอร์</span><span>สายวิ่ง</span><span>อันดับ</span><span>คะแนน</span>
-                </div>
-                {paginatedRaceHistory.map((record, index) => <button type="button" className="character-race-row character-race-row--button" role="row" key={record.race_id || record.id || `${raceName(record)}-${index}`} onClick={() => onOpenRace(record)}>
-                  <time data-label="วันที่">{raceDate(record)}</time>
-                  <span data-label="รายการ"><strong>{raceName(record)}</strong><em>{raceTrack(record)}</em></span>
-                  <span data-label="เทรนเนอร์">{record.trainer_name || "-"}</span>
-                  <span data-label="สายวิ่ง">{record.running_style || "-"}</span>
-                  <strong data-label="อันดับ" className="character-race-placement">{racePlacement(record)}</strong>
-                  <strong data-label="คะแนน">{raceScore(record)}</strong>
-                </button>)}
+              {detail?.history?.length ? (filteredRaceHistory.length ? <div className="character-race-list character-race-list--cards">
+                <RaceFormList records={paginatedRaceHistory} onOpen={onOpenRace} />
                 <Pagination
                   page={historyPage}
                   pageCount={historyPageCount}

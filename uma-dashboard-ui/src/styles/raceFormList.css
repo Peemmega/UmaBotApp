@@ -1,0 +1,27 @@
+.race-form-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.race-form-list > li { margin: 0; }
+.race-form-card { display: flex; gap: 14px; align-items: stretch; width: 100%; padding: 8px; border: 1px solid color-mix(in srgb, var(--uma-primary, #4a9a52) 22%, #fff); border-radius: 14px; background: #fff; text-align: left; cursor: pointer; font: inherit; color: inherit; transition: background .18s ease, box-shadow .18s ease; }
+.race-form-card:hover, .race-form-card:focus-visible { background: color-mix(in srgb, var(--uma-primary, #4a9a52) 6%, #fff); box-shadow: 0 3px 10px rgba(0,0,0,.07); outline: none; }
+.race-form-thumb { flex: 0 0 132px; aspect-ratio: 4 / 3; border-radius: 10px; overflow: hidden; background: #e9efe7; }
+.race-form-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.race-form-body { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 5px; }
+.race-form-title-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.race-form-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; font-weight: 800; letter-spacing: .01em; color: var(--uma-primary-dark, #2f6b3a); }
+.race-form-type { flex: none; padding: 3px 9px; border-radius: 999px; font-size: 10px; font-weight: 800; color: #fff; }
+.race-form-type.is-official { background: #3d8f48; }
+.race-form-type.is-practice { background: #7d8b97; }
+.race-form-meta { color: #6b7a70; font-size: 13px; font-weight: 600; }
+.race-form-result { display: flex; align-items: center; gap: 9px; min-width: 0; font-size: 13px; color: #4b5a50; }
+.race-form-rank { flex: none; min-width: 34px; padding: 3px 10px; border: 1px solid #c9d3cc; border-radius: 4px; background: #f1f4f2; text-align: center; font-size: 18px; font-weight: 800; color: #26332b; }
+.race-form-rank.place-1 { background: #fff3cf; border-color: #e5b951; color: #8a5f0a; }
+.race-form-rank.place-2 { background: #eef2f6; border-color: #a8b8c7; color: #556574; }
+.race-form-rank.place-3 { background: #f8e8dc; border-color: #c98f62; color: #85502d; }
+.race-form-sub { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+@media (max-width: 640px) {
+  .race-form-card { gap: 10px; padding: 6px; }
+  .race-form-thumb { flex-basis: 96px; }
+  .race-form-title { font-size: 14px; }
+  .race-form-meta, .race-form-result { font-size: 12px; }
+  .race-form-rank { font-size: 16px; }
+}
+.character-race-list.character-race-list--cards, body .character-race-list.character-race-list--cards { border: 0; border-radius: 0; overflow: visible; }

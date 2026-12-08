@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { fetchRaceHistory } from "../api/raceHistoryApi";
 import RaceHistoryDetailModal from "./RaceHistoryDetailModal";
+import RaceFormList from "./RaceFormList";
 import { Pagination } from "./ui";
 
 const PAGE_SIZE = 6;
@@ -16,12 +17,6 @@ function getPlacement(record) {
   return Number.isFinite(value) ? value : null;
 }
 
-function formatDate(value) {
-  if (!value) return "-";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "-";
-  return new Intl.DateTimeFormat("th-TH-u-nu-latn", { year: "numeric", month: "short", day: "numeric" }).format(date);
-}
 
 export default function ProfileRaceStats({ userId }) {
   const [races, setRaces] = useState([]);
@@ -106,24 +101,7 @@ export default function ProfileRaceStats({ userId }) {
             <div className="profile-race-list-heading"><h3 id="profile-race-list-title">ประวัติการแข่งทั้งหมด</h3><span>{filteredRaces.length.toLocaleString()} รายการ</span></div>
             {pageRaces.length ? (
               <>
-                <div className="profile-race-table-wrap">
-                  <table className="profile-race-table">
-                    <thead><tr><th>วันที่</th><th>รายการแข่ง</th><th>ประเภท</th><th>อันดับ</th><th>คะแนน</th></tr></thead>
-                    <tbody>
-                      {pageRaces.map((race, index) => {
-                        const place = getPlacement(race);
-                        const raceName = race.stage_name || race.race_name || race.name || race.stage_key || "รายการแข่ง";
-                        return <tr key={race.race_id || race.id || `${raceName}-${index}`}>
-                          <td>{formatDate(race.finished_at)}</td>
-                          <td><button type="button" className="profile-race-open" onClick={() => setSelectedRace(race)}>{raceName}</button></td>
-                          <td><span className={`profile-race-type is-${race.record_type === "official" ? "official" : "practice"}`}>{race.record_type === "official" ? "ทางการ" : "ซ้อม"}</span></td>
-                          <td><strong className={place && place <= 3 ? `profile-race-place place-${place}` : "profile-race-place"}>{place ? `ที่ ${place}` : "-"}</strong></td>
-                          <td>{Number.isFinite(Number(race.final_score)) ? Number(race.final_score).toLocaleString() : "-"}</td>
-                        </tr>;
-                      })}
-                    </tbody>
-                  </table>
-                </div>
+                <RaceFormList records={pageRaces} onOpen={setSelectedRace} />
                 <Pagination page={page} pageCount={pageCount} onPageChange={setPage} label="ประวัติการแข่ง" />
               </>
             ) : <p className="profile-page-status">ยังไม่มีประวัติการแข่งในประเภทนี้</p>}
