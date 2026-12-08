@@ -1,0 +1,584 @@
+import { useMemo, useState } from "react";
+import { RotateCcw } from "lucide-react";
+import rules from "../../data/systemGuideRules.json";
+import { statMeta } from "../../data/statMeta";
+import { RACE_PATH_ICONS } from "../../data/racePathIcons";
+import { RUNNING_STYLES } from "../../data/systemGuide";
+import { raceImageMap } from "../../utils/raceSchedule";
+import RacePositionTrack from "../RacePositionTrack";
+import { useTrainingAvatar } from "./TrainingAvatar";
+import "../../styles/raceReplayPage.css";
+import {
+  DISTANCE_LABELS, PATH_INFO, PRACTICE_STAT_POOL, RANKS, TRACK_LABELS, ZONE_FIELDS,
+  aptitudePercent, formatNumber, getRace, manaRegen, phaseOf, rerollThreshold, routeCost,
+  startingMana, startingStamina, turnCost, zoneEffect,
+} from "../../data/trainingCourse";
+
+const LANES = [1, 2, 3, 4, 5, 6];
+
+function RacePicker({ raceId, onChange }) {
+  return <div className="training-race-picker" role="group" aria-label="เลือกสนามตัวอย่าง">
+    {rules.raceExamples.map((race) => <button type="button" key={race.id} className={race.id === raceId ? "is-selected" : ""} aria-pressed={race.id === raceId} onClick={() => onChange(race.id)}>
+      <img src={raceImageMap[race.id]} alt="" loading="lazy" />
+      <span>{race.name}</span>
+    </button>)}
+  </div>;
+}
+
+function RankPills({ label, value, onChange }) {
+  return <div className="training-rank-pills" role="radiogroup" aria-label={label}>
+    {RANKS.map((rank) => <button type="button" role="radio" aria-checked={rank === value} className={rank === value ? "is-selected" : ""} key={rank} onClick={() => onChange(rank)}>{rank}</button>)}
+  </div>;
+}
+
+/* ---- Lesson 1: stat allocation, mirrors EditStatsModal ---- */
+export function StatLab({ config, maxStat }) {
+  const [values, setValues] = useState({ speed: 1, stamina: 1, power: 1, gut: 1, wit: 1 });
+  const used = Object.values(values).reduce((sum, value) => sum + value, 0);
+  const left = PRACTICE_STAT_POOL - used;
+  const setStat = (key, raw) => {
+    const current = values[key];
+    const ceiling = Math.min(maxStat, current + left);
+    const next = Math.max(1, Math.min(Number(raw) || 1, ceiling));
+    if (next !== current) setValues((previous) => ({ ...previous, [key]: next }));
+  };
+  return <div className="training-lab">
+    <div className="training-lab-head">
+      <div className="training-points" aria-live="polite"><span>แต้มฝึกคงเหลือ</span><strong>{left}</strong><em>/ {PRACTICE_STAT_POOL}</em></div>
+      <button type="button" className="training-ghost-btn" onClick={() => setValues({ speed: 1, stamina: 1, power: 1, gut: 1, wit: 1 })}>รีเซ็ตทุกค่าเป็น 1</button>
+    </div>
+    <div className="training-stat-list">
+      {statMeta.map(({ key, label, icon, color, soft, effects }) => <div className="training-stat-row" key={key} style={{ "--stat-color": color, "--stat-soft": soft }}>
+        <span className="training-stat-icon"><img src={icon} alt="" /></span>
+        <div className="training-stat-main">
+          <div className="training-stat-top"><strong>{label}</strong><b>{values[key]}</b></div>
+          <input type="range" min={1} max={maxStat} step={1} value={values[key]} aria-label={`${label} ${values[key]}`} onChange={(event) => setStat(key, event.target.value)} />
+          <ul>{[...effects(values[key], config), ...(key === "speed" ? [`เพิ่มเพดานความเร็วสูงสุด +${values[key]} (ก่อนคูณความถนัด Distance)`] : [])].map((line) => <li key={line}>{line}</li>)}</ul>
+        </div>
+      </div>)}
+    </div>
+    {left === 0 && <p className="training-hint">แต้มหมดแล้ว ถ้าอยากเพิ่มค่าอื่น ต้องลดบางค่าลงก่อน เหมือนในหน้าปรับค่าสถานะจริง</p>}
+  </div>;
+}
+
+/* ---- Lesson 2: which aptitudes apply to a race ---- */
+export function AptitudeLab() {
+  const [raceId, setRaceId] = useState("TakarazukaKinen");
+  const [styleId, setStyleId] = useState("Pace");
+  const [ranks, setRanks] = useState({ track: "C", distance: "B", style: "A" });
+  const race = getRace(raceId);
+  const style = RUNNING_STYLES.find((item) => item.id === styleId);
+  const otherTrack = race.track === "turf" ? "dirt" : "turf";
+  const otherDistances = Object.keys(DISTANCE_LABELS).filter((key) => key !== race.distanceType);
+  const setRank = (key, rank) => setRanks((previous) => ({ ...previous, [key]: rank }));
+  return <div className="training-lab">
+    <RacePicker raceId={raceId} onChange={setRaceId} />
+    <div className="training-style-picker" role="group" aria-label="เลือกสายวิ่ง">
+      {RUNNING_STYLES.map((item) => <button type="button" key={item.id} className={item.id === styleId ? "is-selected" : ""} style={{ "--style-color": item.color }} aria-pressed={item.id === styleId} onClick={() => setStyleId(item.id)}><strong>{item.id}</strong><span>{item.thai}</span></button>)}
+    </div>
+    <div className="training-apt-grid">
+      <div className="training-apt-card">
+        <small>Track</small><h4>{TRACK_LABELS[race.track]}</h4>
+        <RankPills label="ระดับความถนัด Track" value={ranks.track} onChange={(rank) => setRank("track", rank)} />
+        <p>ความเร่งต่อครั้ง <b>+{aptitudePercent(ranks.track)}%</b></p>
+      </div>
+      <div className="training-apt-card">
+        <small>Distance</small><h4>{DISTANCE_LABELS[race.distanceType]} · {formatNumber(race.course.distance_m)} m</h4>
+        <RankPills label="ระดับความถนัด Distance" value={ranks.distance} onChange={(rank) => setRank("distance", rank)} />
+        <p>Speed สำหรับเพดาน <b>+{aptitudePercent(ranks.distance)}%</b> · คะแนนรวมในเทิร์น <b>+{aptitudePercent(ranks.distance)}%</b></p>
+      </div>
+      <div className="training-apt-card" style={{ "--style-color": style.color }}>
+        <small>Style</small><h4>{style.id} · {style.thai}</h4>
+        <RankPills label="ระดับความถนัด Style" value={ranks.style} onChange={(rank) => setRank("style", rank)} />
+        <p>Mana ที่ฟื้นและเกณฑ์ Reroll <b>+{aptitudePercent(ranks.style)}%</b></p>
+      </div>
+    </div>
+    <p className="training-muted-line">ไม่มีผลในสนามนี้: Track {TRACK_LABELS[otherTrack]} · Distance {otherDistances.map((key) => DISTANCE_LABELS[key]).join(", ")} · Style อื่นนอกจาก {style.id}</p>
+  </div>;
+}
+
+/* ---- Lesson 3: the four path types ---- */
+export function PathGuide() {
+  return <div className="training-lab">
+    <div className="training-path-grid">
+      {Object.values(PATH_INFO).map((path) => <div className={`training-path-card is-path-${path.id}`} key={path.id}>
+        <span className="training-path-icon"><img src={RACE_PATH_ICONS[path.id]} alt="" /></span>
+        <h4>{path.label} <small>{path.name}</small></h4>
+        <p>{path.detail}</p>
+        <strong>ต้นทุนเลน ×{path.multiplier}</strong>
+      </div>)}
+    </div>
+    <div className="training-phase-strip" aria-label="4 Phase ของการแข่ง">
+      {["Start", "Mid", "Late", "Last Spurt"].map((name, index) => <div key={name}><span>Phase {index + 1}</span><strong>{name}</strong></div>)}
+    </div>
+  </div>;
+}
+
+/* ---- Lesson 3: total lane stamina for a whole race ---- */
+export function RouteLab({ maxStat }) {
+  const [raceId, setRaceId] = useState("YasudaKinen");
+  const [lane, setLane] = useState(2);
+  const [stamina, setStamina] = useState(Math.min(3, maxStat));
+  const race = getRace(raceId);
+  const rows = useMemo(() => {
+    const costs = race.path.map((pathId, index) => turnCost(lane, pathId, index + 1));
+    return race.path.map((pathId, index) => {
+      const spent = costs.slice(0, index).reduce((sum, value) => sum + value, 0);
+      const before = Math.max(0, startingStamina(stamina) - spent);
+      return { turn: index + 1, pathId, cost: costs[index], phase: phaseOf(index + 1, race.turns), remaining: Math.max(0, before - costs[index]), short: before < costs[index] };
+    });
+  }, [race, lane, stamina]);
+  const total = routeCost(race, lane);
+  const start = startingStamina(stamina);
+  const firstShort = rows.find((row) => row.short);
+  return <div className="training-lab">
+    <RacePicker raceId={raceId} onChange={setRaceId} />
+    <div className="training-controls">
+      <div><span>เลนที่วิ่งตลอดสนาม</span>
+        <div className="training-lane-pills" role="radiogroup" aria-label="เลือกเลน">{LANES.map((number) => <button type="button" role="radio" aria-checked={number === lane} className={number === lane ? "is-selected" : ""} key={number} onClick={() => setLane(number)}>{number}</button>)}</div>
+      </div>
+      <label>Stamina stat <b>{stamina}</b>
+        <input type="range" min={1} max={maxStat} step={1} value={stamina} aria-label={`Stamina ${stamina}`} onChange={(event) => setStamina(Number(event.target.value))} />
+      </label>
+    </div>
+    <div className="training-turn-strip" aria-label={`เส้นทาง ${race.name}`}>
+      {rows.map((row) => <div key={row.turn} className={`is-path-${row.pathId}${row.short ? " is-short" : ""}`}>
+        <small>เทิร์น {row.turn} · P{row.phase}</small>
+        <img src={RACE_PATH_ICONS[row.pathId]} alt="" />
+        <span>{PATH_INFO[row.pathId].label}</span>
+        <strong>{row.cost === 0 ? "0" : `−${row.cost}`}</strong>
+        <em>เหลือ {formatNumber(row.remaining)}</em>
+      </div>)}
+    </div>
+    <div className={`training-summary${firstShort ? " is-warning" : ""}`} aria-live="polite">
+      <div><span>พลังเริ่มต้น</span><strong>{formatNumber(start)}</strong></div>
+      <div><span>ต้นทุนเลนรวม</span><strong>{formatNumber(total)}</strong></div>
+      <div><span>เหลือที่เส้นชัย</span><strong>{formatNumber(Math.max(0, start - total))}</strong></div>
+      <p>{firstShort ? `พลังไม่พอจ่ายตั้งแต่เทิร์น ${firstShort.turn} จะเกิด Fatigue ลองลดเลนหรือเพิ่ม Stamina` : "พลังพอตลอดสนามในตัวอย่างนี้ (ยังไม่รวม Draft แดดจัด และโบนัส Guts)"}</p>
+    </div>
+  </div>;
+}
+
+/* ---- Lesson 3: lane x path cost table ---- */
+export function LaneLab() {
+  const [lane, setLane] = useState(2);
+  return <div className="training-lab">
+    <div className="training-lane-map" role="radiogroup" aria-label="เลือกเลน">
+      <span>วงใน</span>
+      {LANES.map((number) => <button type="button" role="radio" aria-checked={number === lane} className={number === lane ? "is-selected" : ""} key={number} onClick={() => setLane(number)}><b>{number}</b><em>{rules.laneCosts[number]} STA</em></button>)}
+      <span>วงนอก</span>
+    </div>
+    <div className="training-lane-costs" aria-live="polite">
+      {Object.values(PATH_INFO).map((path) => <div key={path.id}><img src={RACE_PATH_ICONS[path.id]} alt="" /><span>{path.label}</span><strong>{turnCost(lane, path.id, 2)} STA</strong></div>)}
+    </div>
+    <p className="training-muted-line">ต้นทุนของเลน {lane} ตั้งแต่เทิร์น 2 เป็นต้นไป · เทิร์น 1 ใช้ฐาน 100 ทุกเลน · Draft ลดต้นทุนอีก {Math.round((1 - rules.draftFactor) * 100)}%</p>
+  </div>;
+}
+
+/* ---- Lesson 4: Mana from Wit and style aptitude ---- */
+export function ManaLab({ maxStat }) {
+  const [wit, setWit] = useState(Math.min(5, maxStat));
+  const [rank, setRank] = useState("C");
+  return <div className="training-lab">
+    <div className="training-controls">
+      <label>Wit <b>{wit}</b>
+        <input type="range" min={1} max={maxStat} step={1} value={wit} aria-label={`Wit ${wit}`} onChange={(event) => setWit(Number(event.target.value))} />
+      </label>
+      <div><span>ความถนัด Style</span><RankPills label="ระดับความถนัด Style" value={rank} onChange={setRank} /></div>
+    </div>
+    <div className="training-summary" aria-live="polite">
+      <div><span>Mana เริ่มต้น</span><strong>{startingMana(wit)}</strong></div>
+      <div><span>ฟื้นต่อเทิร์น</span><strong>{manaRegen(wit, rank)}</strong></div>
+      <div><span>Wit Reroll เมื่อผลเต๋าต่ำกว่า</span><strong>{rerollThreshold(wit, rank)}</strong></div>
+      <p>Mana เริ่มต้น = 100 + 10 × Wit · ฟื้น = round((10 + 2 × Wit) × Style) · Wit Reroll มี 2 สิทธิ์ต่อการแข่ง</p>
+    </div>
+  </div>;
+}
+
+/* ---- Lesson 4: Zone builder ---- */
+export function ZoneLab() {
+  const [levels, setLevels] = useState({});
+  const used = Object.values(levels).reduce((sum, value) => sum + value, 0);
+  const left = rules.zonePoints - used;
+  const change = (key, delta) => setLevels((previous) => {
+    const current = previous[key] || 0;
+    const next = current + delta;
+    if (next < 0 || next > rules.zoneMaxPerField || (delta > 0 && left <= 0)) return previous;
+    return { ...previous, [key]: next };
+  });
+  return <div className="training-lab">
+    <div className="training-lab-head">
+      <div className="training-points" aria-live="polite"><span>แต้ม Zone คงเหลือ</span><strong>{left}</strong><em>/ {rules.zonePoints}</em></div>
+      <button type="button" className="training-ghost-btn" onClick={() => setLevels({})}>ล้าง Zone</button>
+    </div>
+    <div className="training-zone-list">
+      {ZONE_FIELDS.map((field) => {
+        const level = levels[field.key] || 0;
+        const perLevel = rules.zoneValue[field.key];
+        return <div className={`training-zone-row${level ? " is-active" : ""}`} key={field.key}>
+          <div><strong>{field.label}</strong><small>{field.sign}{perLevel}{field.unit} ต่อระดับ · {field.when}</small></div>
+          <div className="training-zone-stepper">
+            <button type="button" aria-label={`ลด ${field.label}`} disabled={level === 0} onClick={() => change(field.key, -1)}>−</button>
+            <b aria-live="polite">{level}</b>
+            <button type="button" aria-label={`เพิ่ม ${field.label}`} disabled={left <= 0 || level >= rules.zoneMaxPerField} onClick={() => change(field.key, 1)}>+</button>
+          </div>
+          <span className="training-zone-total">{level ? `${field.sign}${zoneEffect(field.key, level)}${field.unit}` : "—"}</span>
+        </div>;
+      })}
+    </div>
+    <p className="training-muted-line">แต่ละทางใส่ได้ไม่เกิน {rules.zoneMaxPerField} ระดับ · ใช้ Zone ได้ 1 ครั้งต่อการแข่ง</p>
+  </div>;
+}
+
+/* ---- Lesson 5: pre-race planning board ---- */
+export function PrepBoard({ maxStat }) {
+  const [raceId, setRaceId] = useState("TennoShoSpring");
+  const [styleId, setStyleId] = useState("Late");
+  const [lane, setLane] = useState(2);
+  const race = getRace(raceId);
+  const style = RUNNING_STYLES.find((item) => item.id === styleId);
+  const counts = race.path.reduce((acc, pathId) => ({ ...acc, [pathId]: (acc[pathId] || 0) + 1 }), {});
+  const uphillTurns = race.path.map((pathId, index) => (pathId === 3 ? index + 1 : null)).filter(Boolean);
+  const total = routeCost(race, lane);
+  const staminaNeeded = Math.max(1, Math.ceil((total - 800) / 100));
+  return <div className="training-lab">
+    <RacePicker raceId={raceId} onChange={setRaceId} />
+    <div className="training-style-picker" role="group" aria-label="เลือกสายวิ่ง">
+      {RUNNING_STYLES.map((item) => <button type="button" key={item.id} className={item.id === styleId ? "is-selected" : ""} style={{ "--style-color": item.color }} aria-pressed={item.id === styleId} onClick={() => setStyleId(item.id)}><strong>{item.id}</strong><span>{item.thai}</span></button>)}
+    </div>
+    <div className="training-controls"><div><span>เลนที่คิดไว้</span>
+      <div className="training-lane-pills" role="radiogroup" aria-label="เลือกเลน">{LANES.map((number) => <button type="button" role="radio" aria-checked={number === lane} className={number === lane ? "is-selected" : ""} key={number} onClick={() => setLane(number)}>{number}</button>)}</div>
+    </div></div>
+    <ol className="training-plan">
+      <li><b>จัดความถนัด</b><span>สนามนี้ใช้ {TRACK_LABELS[race.track]} · {DISTANCE_LABELS[race.distanceType]} · {style.id} เท่านั้น ถ้าถนัดตัวไหนต่ำ ลองเปลี่ยนสายวิ่งหรือเลือกสนามอื่น</span></li>
+      <li><b>อ่านเส้นทาง</b><span>{race.turns} เทิร์น Phase ละ {race.turns / 4} เทิร์น · {Object.entries(counts).map(([id, count]) => `${PATH_INFO[id].label} ${count}`).join(" · ")}</span></li>
+      <li><b>จุดต้องระวัง</b><span>{uphillTurns.length ? `เนินขึ้นที่เทิร์น ${uphillTurns.join(", ")} ต้นทุนพลังเป็น 2 เท่า และโบนัส Power ×3 เตรียมสกิลหรือ Zone ให้พร้อมก่อนถึงช่วงนี้` : "สนามนี้ไม่มีเนินขึ้น"}</span></li>
+      <li><b>เตรียมพลัง</b><span>วิ่งเลน {lane} ตลอดใช้ต้นทุนเลน {formatNumber(total)} STA (ยังไม่รวม Draft แดด Guts) {staminaNeeded > maxStat ? `ต้อง Stamina stat มากกว่า ${maxStat} จึงพอจ่ายครบ ลองเลือกเลนวงในที่ถูกกว่า` : `ต้อง Stamina stat อย่างน้อย ${staminaNeeded} จึงพอจ่ายครบ`}</span></li>
+      <li><b>เลือกกลยุทธ์</b><span>{style.strategy}</span></li>
+    </ol>
+  </div>;
+}
+
+/* ---- Lesson 4: In Pack / Off Pack on the same lane map the Race Replay page uses ---- */
+const PACK_SCORE_MIN = 40;
+const PACK_SCORE_MAX = 240;
+const mobImage = (style) => `${import.meta.env.BASE_URL}mobs/rookie_${style}.webp`;
+// Left to right (back to front): End, Late, Pace (you), Front. Each runner shows the mob portrait of its style.
+const PACK_RIVALS = [
+  { id: "end", name: "End", score: 85, lane: 5, running_style: "end", display_number: 1, track_avatar: mobImage("end") },
+  { id: "late", name: "Late", score: 105, lane: 2, running_style: "late", display_number: 2, track_avatar: mobImage("late") },
+  { id: "front", name: "Front", score: 170, lane: 4, running_style: "front", display_number: 4, track_avatar: mobImage("front") },
+];
+const packProgress = (score) => Math.min(1, Math.max(0, (score - PACK_SCORE_MIN) / (PACK_SCORE_MAX - PACK_SCORE_MIN)));
+const packLaneY = (lane) => 12 + (lane - 1) * 15;
+
+export function PackLab() {
+  const myAvatar = useTrainingAvatar();
+  const range = rules.packRange;
+  const tolerance = rules.packLaneTolerance;
+  const [score, setScore] = useState(125);
+  const [lane, setLane] = useState(3);
+
+  const runners = useMemo(() => {
+    const all = [{ id: "you", name: "คุณ", score, lane, running_style: "pace", display_number: 3, track_avatar: myAvatar || mobImage("pace") }, ...PACK_RIVALS];
+    return all.map((runner) => ({
+      ...runner,
+      current_lane: runner.lane,
+      progress_ratio: Math.min(0.96, Math.max(0.04, packProgress(runner.score))),
+      pack_state: all.some((other) => other.id !== runner.id
+        && Math.abs(other.score - runner.score) <= range && Math.abs(other.lane - runner.lane) <= tolerance) ? "in" : "out",
+    }));
+  }, [score, lane, range, tolerance, myAvatar]);
+
+  const you = runners[0];
+  const checks = PACK_RIVALS.map((rival) => {
+    const gap = Math.abs(rival.score - score);
+    const laneGap = Math.abs(rival.lane - lane);
+    return { rival, gap, laneGap, scoreOk: gap <= range, laneOk: laneGap <= tolerance };
+  });
+  const hit = checks.find((check) => check.scoreOk && check.laneOk);
+  const nearest = [...checks].sort((left, right) => (
+    Math.max(0, left.gap - range) / range + Math.max(0, left.laneGap - tolerance)
+    - (Math.max(0, right.gap - range) / range + Math.max(0, right.laneGap - tolerance))
+  ))[0];
+  const detail = (check) => `${check.rival.name}: Score ห่าง ${check.gap} ${check.scoreOk ? "✓" : `✗ (เกิน ${range})`} · เลนต่าง ${check.laneGap} ${check.laneOk ? "✓" : `✗ (เกิน ${tolerance})`}`;
+
+  const zoneTop = packLaneY(Math.max(1, lane - tolerance)) - 7.5;
+  const zoneBottom = packLaneY(Math.min(6, lane + tolerance)) + 7.5;
+  const zoneStyle = {
+    "--zone-left": packProgress(score - range),
+    "--zone-right": packProgress(score + range),
+    "--zone-top": `${zoneTop}%`,
+    "--zone-height": `${zoneBottom - zoneTop}%`,
+  };
+
+  return <div className="training-lab tf-pack-lab">
+    <div className="race-replay-page">
+      <div className="race-replay-stage">
+        <div className="replay-lane-bands" aria-hidden="true">{LANES.map((number) => <span key={number} style={{ "--lane-y": `${packLaneY(number)}%` }} />)}</div>
+        <div className="replay-lane-labels" aria-hidden="true">{LANES.map((number) => <span key={number} style={{ "--lane-y": `${packLaneY(number)}%` }}><small>เลน</small>{number}</span>)}</div>
+        <div className="tf-pack-zone" style={zoneStyle} aria-hidden="true"><span>กรอบ In Pack ของคุณ</span></div>
+        <RacePositionTrack players={runners} currentUserId="you" label="ตำแหน่งนักวิ่งตัวอย่าง" />
+      </div>
+      <div className="replay-field-key"><span><i data-pack="in" /> In Pack</span><span><i data-pack="out" /> Off Pack</span><span>ซ้าย → ขวา: End · Late · Pace (คุณ) · Front</span></div>
+    </div>
+    <div className="training-controls">
+      <label>Score ของคุณ <b>{score}</b>
+        <input type="range" min={60} max={220} step={5} value={score} onChange={(event) => setScore(Number(event.target.value))} />
+      </label>
+      <div role="radiogroup" aria-label="เลือกเลนของคุณ">เลนของคุณ
+        <div className="training-lane-map">
+          {LANES.map((number) => <button type="button" role="radio" aria-checked={number === lane} className={number === lane ? "is-selected" : ""} key={number} onClick={() => setLane(number)}><b>{number}</b></button>)}
+        </div>
+      </div>
+    </div>
+    <div className={`tf-pack-result is-${you.pack_state}`} aria-live="polite">
+      <strong>{you.pack_state === "in" ? "คุณเป็น In Pack" : "คุณเป็น Off Pack"}</strong>
+      <span>{hit ? `${detail(hit)} เข้าเงื่อนไขทั้งสองข้อ` : `ยังไม่มีคู่แข่งเข้าเงื่อนไขทั้งสองข้อ ใกล้สุดคือ ${detail(nearest)}`}</span>
+    </div>
+    <p className="training-muted-line">เงื่อนไข: Score ห่างไม่เกิน {range} และเลนต่างไม่เกิน {tolerance} กับคู่แข่งอย่างน้อย 1 คน</p>
+  </div>;
+}
+
+/* ---- Lesson 4: dice notation and per-style dice tables (White = Off Pack, Gold = In Pack) ---- */
+const diceLabel = (rule) => (rule.kh === undefined ? `${rule.d}d` : `${rule.d}d kh${rule.kh}`);
+const PHASES = [1, 2, 3, 4];
+
+function DicePips({ rule, values }) {
+  const kept = rule.kh ?? rule.d;
+  return <span className="tf-pips" aria-hidden="true">
+    {Array.from({ length: rule.d }, (_, index) => <i key={index} className={index < kept ? "is-kept" : ""}>{values ? values[index].value : ""}</i>)}
+  </span>;
+}
+
+function DiceStyleCard({ styleId }) {
+  const style = RUNNING_STYLES.find((item) => item.id === styleId);
+  const table = rules.dicePreset[styleId];
+  return <div className="tf-dice-card" style={{ "--tf-style": style.color }}>
+    <h4><b>{style.name}</b><span>{style.thai}</span></h4>
+    <div className="tf-dice-table" role="table" aria-label={`ตารางเต๋า ${style.name}`}>
+      <div role="row" className="tf-dice-row is-head"><span role="columnheader" />{PHASES.map((phase) => <span role="columnheader" key={phase}>Phase {phase}</span>)}</div>
+      {[["Gold", "In Pack"], ["White", "Off Pack"]].map(([key, label]) => <div role="row" className={`tf-dice-row is-${key === "Gold" ? "in" : "out"}`} key={key}>
+        <span role="rowheader" className="tf-dice-label"><i data-pack={key === "Gold" ? "in" : "out"} />{label}</span>
+        {PHASES.map((phase) => {
+          const rule = table[key][phase];
+          return <span role="cell" key={phase}><b>{diceLabel(rule)}</b><DicePips rule={rule} /></span>;
+        })}
+      </div>)}
+    </div>
+  </div>;
+}
+
+export function DiceFrontPace() {
+  return <div className="training-lab tf-dice-cards"><DiceStyleCard styleId="Front" /><DiceStyleCard styleId="Pace" /></div>;
+}
+
+export function DiceLateEnd() {
+  return <div className="training-lab tf-dice-cards"><DiceStyleCard styleId="Late" /><DiceStyleCard styleId="End" /></div>;
+}
+
+/* Same layout as the bot's /dice_table embed: one table per pack state, a row per style. */
+const diceCompact = (rule) => (rule.kh === undefined ? `${rule.d}d` : `${rule.d}dkh${rule.kh}`);
+const DICE_STYLES = ["Front", "Pace", "Late", "End"];
+
+export function DiceTableLab() {
+  // The selected cell (style + pack state + phase) decides which dice rule the roll test uses.
+  const [pick, setPick] = useState({ style: "Pace", pack: "Gold", phase: 2 });
+  const [rolled, setRolled] = useState(null);
+  const blocks = [["White", "Off Pack Roll", "out"], ["Gold", "In Pack Roll", "in"]];
+  const rule = rules.dicePreset[pick.style][pick.pack][pick.phase];
+  const kept = rule.kh ?? rule.d;
+  const choose = (style, pack, phase) => { setPick({ style, pack, phase }); setRolled(null); };
+  const roll = () => {
+    const values = Array.from({ length: rule.d }, () => Math.floor(Math.random() * 20) + 1).sort((a, b) => b - a);
+    setRolled(values.map((value, index) => ({ value, kept: index < kept })));
+  };
+  const sum = rolled ? rolled.filter((die) => die.kept).reduce((total, die) => total + die.value, 0) : null;
+  const packLabel = pick.pack === "Gold" ? "In Pack" : "Off Pack";
+  return <div className="training-lab tf-dtable">
+    <div className="tf-dtable-embed">
+      <h4>Dice Table</h4>
+      <p>ตารางการทอยเต๋าตาม Style และ Phase · แตะช่องเพื่อเลือกกติกาที่จะทดสอบทอย</p>
+      {blocks.map(([key, title, pack]) => <section key={key} className="tf-dtable-block">
+        <h5><i data-pack={pack} />{title}</h5>
+        <div className="tf-dtable-grid" role="table" aria-label={title}>
+          <div role="row" className="tf-dtable-row is-head"><span role="columnheader">Style</span>{PHASES.map((phase) => <span role="columnheader" key={phase}>P{phase}</span>)}</div>
+          {DICE_STYLES.map((styleId) => <div role="row" key={styleId} className={`tf-dtable-row${pick.style === styleId && pick.pack === key ? " is-picked-row" : ""}`}>
+            <span role="rowheader">{styleId}</span>
+            {PHASES.map((phase) => {
+              const active = pick.style === styleId && pick.pack === key && pick.phase === phase;
+              return <button type="button" role="cell" key={phase} className={`tf-dtable-cell${active ? " is-selected" : ""}`} aria-pressed={active} aria-label={`${styleId} ${title} Phase ${phase}`} onClick={() => choose(styleId, key, phase)}>{diceCompact(rules.dicePreset[styleId][key][phase])}</button>;
+            })}
+          </div>)}
+        </div>
+      </section>)}
+    </div>
+    <div className={`tf-dtable-test is-${pick.pack === "Gold" ? "in" : "out"}`}>
+      <div className="tf-dtable-pick">
+        <span><i data-pack={pick.pack === "Gold" ? "in" : "out"} />{pick.style} · {packLabel} · Phase {pick.phase}</span>
+        <strong>{diceCompact(rule)}</strong>
+        <small>{rule.kh === undefined ? `ทอย ${rule.d} ลูก รวมทุกลูก` : `ทอย ${rule.d} ลูก เก็บ ${rule.kh} ลูกที่สูงสุดมารวมกัน`}</small>
+      </div>
+      <div className="tf-dice-tray" aria-live="polite">
+        {rolled
+          ? rolled.map((die, index) => <span key={index} className={`tf-die${die.kept ? " is-kept" : ""}`}>{die.value}</span>)
+          : Array.from({ length: rule.d }, (_, index) => <span key={index} className="tf-die is-blank">?</span>)}
+      </div>
+      <div className="tf-dice-actions">
+        <button type="button" className="training-primary-btn" onClick={roll}>ทดสอบทอย</button>
+        <p className="tf-dice-sum">{sum === null ? "กดทดสอบทอยเพื่อดูผล" : `ผลรวมของลูกที่เก็บ = ${sum}`}</p>
+      </div>
+      <p className="training-muted-line">ตัวอย่างนี้สุ่มค่า 1–20 เพื่อดูวิธีเก็บลูก ไม่ใช่เพดานจริงของแต่ละสายและ Phase</p>
+    </div>
+  </div>;
+}
+
+/* A frozen turn-summary situation for decision quizzes: lane map (same as Race Replay), style, Phase, Stamina and action status.
+   When `action` is set ("rush" | "delay" | "none") the "you" marker moves to show what that choice would do. */
+export function ScenarioView({ scenario, action = null }) {
+  const myAvatar = useTrainingAvatar();
+  const range = rules.packRange;
+  const tolerance = rules.packLaneTolerance;
+  const style = RUNNING_STYLES.find((item) => item.id === scenario.style);
+  const gain = scenario.rushGain ?? 15;
+  const baseScore = scenario.you.score;
+
+  const trailing = scenario.rivals
+    .filter((rival) => rival.score < baseScore && Math.abs(rival.lane - scenario.you.lane) <= tolerance
+      && baseScore - rival.score > range && baseScore - rival.score <= range + 20)
+    .sort((left, right) => right.score - left.score)[0];
+
+  let youScore = baseScore;
+  let note = null;
+  let staminaDrop = 0;
+  if (action === "rush") {
+    if (scenario.rushUsed) note = "ใช้ Rush ไม่ได้ เพราะใช้ไปแล้ว";
+    else { youScore += gain; staminaDrop = 5; note = `Rush: Score +${gain}`; }
+  } else if (action === "delay") {
+    if (!trailing) note = "ใช้ Delay ไม่ได้ ไม่มีผู้ตามที่เข้าเงื่อนไข (เลยระยะ In Pack ไม่เกิน +20 และเลนติดกัน)";
+    else { const back = baseScore - trailing.score - range; youScore -= back; note = `Delay: ถอย ${back} Score เพื่อดึงผู้ตามเข้า In Pack`; }
+  } else if (action === "none") note = "ไม่ทำอะไร ตำแหน่งเท่าเดิม";
+
+  const packOf = (list, id) => {
+    const target = list.find((runner) => runner.id === id);
+    return list.some((other) => other.id !== id && Math.abs(other.score - target.score) <= range && Math.abs(other.lane - target.lane) <= tolerance) ? "in" : "out";
+  };
+  const build = (youAt) => [
+    { id: "you", name: "คุณ", score: youAt, lane: scenario.you.lane, running_style: scenario.style.toLowerCase(), display_number: 1, track_avatar: myAvatar || mobImage(scenario.style.toLowerCase()) },
+    ...scenario.rivals.map((rival, index) => ({ id: `r${index}`, name: `R${index + 1}`, score: rival.score, lane: rival.lane, running_style: rival.style, display_number: index + 2, track_avatar: mobImage(rival.style) })),
+  ];
+  const before = build(baseScore);
+  const after = build(youScore);
+  const beforePack = packOf(before, "you");
+  const afterPack = packOf(after, "you");
+
+  // Fixed axis (independent of the chosen action) so markers glide instead of rescaling.
+  const scores = [...scenario.rivals.map((rival) => rival.score), baseScore - 40, baseScore + gain];
+  const min = Math.min(...scores) - 25;
+  const max = Math.max(...scores) + 25;
+  const runners = after.map((runner) => ({
+    ...runner,
+    current_lane: runner.lane,
+    progress_ratio: Math.min(0.94, Math.max(0.06, (runner.score - min) / (max - min))),
+    pack_state: packOf(after, runner.id),
+  }));
+  const behind = scenario.rivals.filter((rival) => rival.score < baseScore).sort((left, right) => right.score - left.score)[0];
+  const packLabel = (value) => (value === "in" ? "In Pack" : "Off Pack");
+  const staminaPercent = scenario.staminaPercent - staminaDrop;
+
+  return <div className="tf-scenario tf-pack-lab">
+    <div className="tf-scenario-chips">
+      <span className="training-tag is-style" style={{ background: `${style.color}22`, color: style.color }}>{style.name} · {style.thai}</span>
+      <span className="training-tag is-distance">Phase {scenario.phase} · เทิร์น {scenario.turn}/{scenario.totalTurns}</span>
+      <span className={`training-tag ${beforePack === "in" ? "is-gold" : "is-gray"}`}>ตอนนี้คุณเป็น {packLabel(beforePack)}</span>
+      <span className={`training-tag ${scenario.rushUsed ? "is-gray" : "is-track"}`}>Rush: {scenario.rushUsed ? "ใช้ไปแล้ว" : `ยังไม่ได้ใช้ (เพิ่มราว +${gain} Score)`}</span>
+      {behind && <span className="training-tag is-turns">ผู้ตามใกล้สุด: ห่าง {baseScore - behind.score} Score · เลนต่าง {Math.abs(behind.lane - scenario.you.lane)}</span>}
+    </div>
+    <div className="race-replay-page">
+      <div className="race-replay-stage">
+        <div className="replay-lane-bands" aria-hidden="true">{LANES.map((number) => <span key={number} style={{ "--lane-y": `${packLaneY(number)}%` }} />)}</div>
+        <div className="replay-lane-labels" aria-hidden="true">{LANES.map((number) => <span key={number} style={{ "--lane-y": `${packLaneY(number)}%` }}><small>เลน</small>{number}</span>)}</div>
+        <RacePositionTrack players={runners} currentUserId="you" label="สถานการณ์ตอนสรุปเทิร์น" />
+      </div>
+      <div className="replay-field-key"><span><i data-pack="in" /> In Pack</span><span><i data-pack="out" /> Off Pack</span><span>วงที่มีป้าย “คุณ” คือตัวคุณ · ซ้ายคือ Score น้อย ขวาคือ Score มาก</span></div>
+    </div>
+    <div className="tf-stamina" role="img" aria-label={`Stamina ${scenario.staminaLabel}`}>
+      <span>Stamina</span>
+      <i><b style={{ width: `${staminaPercent}%` }} className={scenario.staminaTight && action === "rush" ? "is-low" : scenario.staminaPercent <= 25 ? "is-low" : ""} /></i>
+      <em>{scenario.staminaLabel}</em>
+    </div>
+    {action && <p className={`tf-scenario-result is-${afterPack}`} aria-live="polite">
+      <strong>{note}</strong>
+      <span>{beforePack === afterPack ? `สถานะยังเป็น ${packLabel(afterPack)}` : `สถานะเปลี่ยน ${packLabel(beforePack)} → ${packLabel(afterPack)}`}{action === "rush" && scenario.staminaTight && !scenario.rushUsed ? " · Stamina เหลือไม่พอจ่าย Run ถัดไป เกิด Fatigue" : ""}</span>
+    </p>}
+  </div>;
+}
+
+/* ---- Lesson 7: try both rerolls (same buttons and rules as the Discord run result) ---- */
+const REROLL_BONUS = 25;
+const REROLL_THRESHOLD = 28;
+const REROLL_START = 2;
+const rollFour = () => Array.from({ length: 4 }, () => Math.floor(Math.random() * 20) + 1)
+  .sort((left, right) => right - left).map((value, index) => ({ value, kept: index < 2 }));
+const keptSum = (dice) => dice.filter((die) => die.kept).reduce((total, die) => total + die.value, 0);
+
+export function RerollLab() {
+  const [turn, setTurn] = useState(null);
+  const [normalLeft, setNormalLeft] = useState(REROLL_START);
+  const [witLeft, setWitLeft] = useState(REROLL_START);
+  const [log, setLog] = useState([]);
+
+  const run = () => {
+    const dice = rollFour();
+    const base = keptSum(dice);
+    setTurn({ dice, base, topUp: 0, total: base + REROLL_BONUS });
+    setLog([`Run: คะแนนรวม ${base + REROLL_BONUS}`]);
+  };
+  const reroll = (kind) => {
+    const dice = rollFour();
+    const base = keptSum(dice);
+    let total = base + REROLL_BONUS;
+    let topUp = 0;
+    if (kind === "wit" && total <= turn.total) { topUp = turn.total + 1 - total; total += topUp; }
+    const label = kind === "wit" ? "Wit Reroll" : "สุ่มใหม่";
+    setLog((current) => [...current, `${label}: ${turn.total} → ${total}${total < turn.total ? " (ต่ำลง)" : ""}${topUp ? ` (ระบบเติมให้ +${topUp})` : ""}`]);
+    setTurn({ dice, base, topUp, total, previous: turn.total });
+    if (kind === "wit") setWitLeft((value) => value - 1); else setNormalLeft((value) => value - 1);
+  };
+  const reset = () => { setTurn(null); setNormalLeft(REROLL_START); setWitLeft(REROLL_START); setLog([]); };
+
+  const witReady = Boolean(turn) && witLeft > 0 && turn.base < REROLL_THRESHOLD;
+  const delta = turn && turn.previous !== undefined ? turn.total - turn.previous : null;
+  let witHint = "กด Run เพื่อทอยครั้งแรกก่อน";
+  if (turn) {
+    if (witLeft <= 0) witHint = "Wit Reroll หมดแล้ว";
+    else witHint = turn.base < REROLL_THRESHOLD ? `ผลเต๋าพื้นฐาน ${turn.base} ต่ำกว่าเกณฑ์ ${REROLL_THRESHOLD} จึงกดได้` : `ผลเต๋าพื้นฐาน ${turn.base} ไม่ต่ำกว่าเกณฑ์ ${REROLL_THRESHOLD} จึงกดไม่ได้`;
+  }
+
+  return <div className="training-lab tf-reroll">
+    <div className="tf-reroll-card">
+      <div className="tf-dice-tray" aria-live="polite">
+        {turn
+          ? turn.dice.map((die, index) => <span key={`${turn.total}-${index}`} className={`tf-die${die.kept ? " is-kept" : ""}`}>{die.value}</span>)
+          : Array.from({ length: 4 }, (_, index) => <span key={index} className="tf-die is-blank">?</span>)}
+      </div>
+      <dl className="tf-reroll-sum">
+        <div><dt>ผลเต๋าพื้นฐาน (4d kh2)</dt><dd>{turn ? turn.base : "–"}</dd></div>
+        <div><dt>โบนัสจากค่าสถานะ</dt><dd>+{REROLL_BONUS}</dd></div>
+        {turn && turn.topUp > 0 && <div className="is-guarantee"><dt>Wit Reroll รับประกันเพิ่ม</dt><dd>+{turn.topUp}</dd></div>}
+        <div className="is-total"><dt>คะแนนรวมในเทิร์น</dt><dd>{turn ? turn.total : "–"}{delta !== null && <em className={delta >= 0 ? "is-up" : "is-down"}>{delta >= 0 ? "▲" : "▼"} {Math.abs(delta)}</em>}</dd></div>
+      </dl>
+    </div>
+    <div className="tf-reroll-actions">
+      <button type="button" className="training-primary-btn" onClick={run} disabled={Boolean(turn)}>Run</button>
+      <div className="tf-reroll-pair">
+        <button type="button" className="tf-reroll-btn is-normal" disabled={!turn || normalLeft <= 0} onClick={() => reroll("normal")}>🎲 สุ่มใหม่ <small>เหลือ {normalLeft}</small></button>
+        <button type="button" className="tf-reroll-btn is-wit" disabled={!witReady} onClick={() => reroll("wit")}>Wit Reroll <small>เหลือ {witLeft}</small></button>
+      </div>
+      <button type="button" className="training-text-btn" onClick={reset}><RotateCcw size={14} aria-hidden="true" /> เริ่มใหม่</button>
+    </div>
+    <p className="tf-reroll-hint" aria-live="polite">{witHint}</p>
+    {log.length > 0 && <ol className="tf-reroll-log">{log.map((entry, index) => <li key={index}>{entry}</li>)}</ol>}
+    <p className="training-muted-line">ตัวอย่างนี้ตั้งเกณฑ์ Wit Reroll ไว้ที่ {REROLL_THRESHOLD} และสุ่มเต๋า 1–20 เพื่อให้ลองง่าย ค่าจริงขึ้นกับ Wit ความถนัดสายวิ่ง และกติกาเต๋าของคุณ</p>
+  </div>;
+}

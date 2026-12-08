@@ -7,7 +7,9 @@ import "../styles/mailbox.css";
 import MailboxModal, { RaceRegistrationMailDialog } from "../components/MailboxModal";
 import RenameModal from "../components/RenameModal";
 import PageTransition from "../components/PageTransition";
+import { mountBackgroundMusic } from "../utils/musicManager";
 import { AppShell, GameNav, TopBar } from "../components/layout";
+import { resolveRaceAvatar } from "../utils/avatar";
 import LazyLoadingFallback from "../components/LazyLoadingFallback";
 import { BOT_API_BASE, uploadPresetProfileImage } from "../api/playerApi";
 import {
@@ -17,6 +19,7 @@ import {
 
 const ProfilePage = lazy(() => import("./dashboard/ProfilePage"));
 const TutorialsPage = lazy(() => import("./dashboard/TutorialsPage"));
+const TrainingPage = lazy(() => import("./dashboard/TrainingPage"));
 const SkillsPage = lazy(() => import("./dashboard/SkillsPage"));
 const CharactersPage = lazy(() => import("./dashboard/CharactersPage"));
 const QAPage = lazy(() => import("./dashboard/QAPage"));
@@ -41,6 +44,7 @@ const VALID_PAGES = [
   "tools",
   "room-bookings",
   "tutorials",
+  "training",
   "qa",
   "race-replay",
   "news",
@@ -113,6 +117,7 @@ export default function DashboardPage({
   error,
   onLogout,
 }) {
+  useEffect(() => mountBackgroundMusic(), []);
   const [isEditStatsOpen, setIsEditStatsOpen] = useState(false);
   const [isMailboxOpen, setIsMailboxOpen] = useState(false);
   const [registrationMail, setRegistrationMail] = useState(null);
@@ -316,6 +321,9 @@ export default function DashboardPage({
 
       case "tutorials":
         return <TutorialsPage />;
+
+      case "training":
+        return <TrainingPage userId={userId} avatarSrc={resolveRaceAvatar(player, avatarUrl)} onNavigate={changePage} />;
 
       case "skills":
         return (

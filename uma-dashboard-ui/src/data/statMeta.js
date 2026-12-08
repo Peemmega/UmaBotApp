@@ -24,7 +24,7 @@ export const statMeta = [
       const base = config?.stamina_penalty_base_percent;
       const reduction = config?.stamina_penalty_guts_reduction;
       const fatigue = Number.isFinite(base) && Number.isFinite(reduction) && reduction > 0
-        ? [`Fatigue ลดผล Run เหลือ ${fmt(Math.max(0, base - reduction * v))}%`] : [];
+        ? [`Fatigue ลดคะแนนรวมในเทิร์น เหลือ ${fmt(Math.max(0, base - reduction * v))}%`] : [];
       return [
         `Phase 3–4 เพิ่มคะแนนเมื่อทอย +${fmt(v)}`,
         `ถูกบังชน +${fmt(3 * v)} ต่อคู่แข่ง (สูงสุด 2 คน = +${fmt(6 * v)})`,

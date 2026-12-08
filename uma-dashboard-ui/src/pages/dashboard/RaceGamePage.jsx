@@ -1586,7 +1586,7 @@ export default function RaceGamePage({
                   onClick={handleBlock}
                   disabled={hasConfirmedTurn || !myPlayer || myPlayer.used_block || Boolean(actionBusy)}
                 >
-                  Block
+                  Delay
                 </button>
                 <button
                   type="button"
@@ -2139,7 +2139,7 @@ function getRaceActionLogMessage(log) {
   if (actionType === "block") {
     const target = payload.target_name ? ` กับ ${payload.target_name}` : "";
     const moveBack = payload.move_back ?? 0;
-    return `${actor} ใช้ Block${target} ถอย ${moveBack}`;
+    return `${actor} ใช้ Delay${target} ถอย ${moveBack}`;
   }
 
   return log?.message || "-";

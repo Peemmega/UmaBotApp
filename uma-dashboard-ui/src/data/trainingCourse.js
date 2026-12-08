@@ -1,0 +1,657 @@
+import rules from "./systemGuideRules.json";
+import statsImage from "../assets/bg/Gameplay_Stats_Skill_Zone.webp";
+import stylesImage from "../assets/bg/gameplay_running_style.webp";
+import dicePreviewImage from "../assets/image/race_dice_preview.webp";
+import { raceImageMap } from "../utils/raceSchedule";
+
+/* ------------------------------------------------------------------
+   Training course data.
+   Every number used in a lab or a quiz comes from systemGuideRules.json
+   (a copy of the bot's rules) or from the same formulas the System Guide
+   documents, so the lessons cannot drift from the real race system.
+------------------------------------------------------------------- */
+
+export const RANKS = ["G", "F", "E", "D", "C", "B", "A", "S"];
+export const DISTANCE_LABELS = { sprint: "Sprint", mile: "Mile", medium: "Medium", long: "Long" };
+export const TRACK_LABELS = { turf: "Turf", dirt: "Dirt" };
+export const PRACTICE_STAT_POOL = 20;
+
+export const PATH_INFO = {
+  1: { id: 1, label: "ทางตรง", name: "Straight", multiplier: 1, detail: "ใช้ Stamina ตามฐานของเลน ไม่มีการปรับค่าเต๋าจากเส้นทางเพิ่มเติม" },
+  2: { id: 2, label: "ทางโค้ง", name: "Curve", multiplier: 1, detail: "แคปเต๋าลด 5 แล้วเพิ่ม Wit ให้ทั้งแคปและค่าต่ำสุดของเต๋าในเทิร์นนั้น" },
+  3: { id: 3, label: "เนินขึ้น", name: "Uphill", multiplier: 2, detail: "โบนัส Power ×3 และลดความเร็วปัจจุบัน 5% หนึ่งครั้ง ต้นทุนพลังเป็น 2 เท่า" },
+  4: { id: 4, label: "เนินลง", name: "Downhill", multiplier: 0, detail: "เพิ่มแคปและค่าต่ำสุดของเต๋าตาม Wit และไม่เสียพลังจากเลน" },
+};
+
+export const ZONE_FIELDS = [
+  { key: "flat", label: "เพิ่มคะแนนรวมในเทิร์น", unit: "", sign: "+", when: "มีผลกับ Run ถัดไป" },
+  { key: "add_dkh", label: "เพิ่ม d / kh", unit: "", sign: "+", when: "เพิ่มลูกเต๋าและจำนวนที่เก็บ" },
+  { key: "cap_floor", label: "เพิ่ม Floor / Cap", unit: "", sign: "+", when: "มีผลกับ Run ถัดไป" },
+  { key: "self_heal_stamina", label: "ฟื้น Stamina", unit: "%", sign: "+", when: "ฟื้นทันที" },
+  { key: "modify_current_speed", label: "เพิ่มความเร่ง", unit: " ระดับ", sign: "+", when: "เพิ่มความเร็วทันที" },
+  { key: "race_speed", label: "เพิ่มเพดานความเร็ว", unit: "", sign: "+", when: "ตลอดการแข่งขัน" },
+  { key: "reduce_block_penalty", label: "ลดโทษ Blocked", unit: "%", sign: "−", when: "มีผลกับ Run ถัดไป" },
+];
+
+/* ---- formulas shared by labs and quizzes ---- */
+export const startingStamina = (stamina) => 800 + 100 * stamina;
+export const startingMana = (wit) => 100 + 10 * wit;
+export const manaRegen = (wit, styleRank) => Math.round((10 + 2 * wit) * rules.aptitudeModifier[styleRank]);
+export const rerollThreshold = (wit, styleRank) => Math.round(25 * wit * rules.aptitudeModifier[styleRank]);
+export const aptitudePercent = (rank) => Math.round((rules.aptitudeModifier[rank] - 1) * 100);
+export const turnCost = (lane, pathId, turn) => (turn === 1 ? 100 : rules.laneCosts[lane]) * PATH_INFO[pathId].multiplier;
+export const phaseOf = (turn, totalTurns) => Math.min(4, Math.ceil(turn / (totalTurns / 4)));
+export const routeCost = (race, lane) => race.path.reduce((sum, pathId, index) => sum + turnCost(lane, pathId, index + 1), 0);
+export const blockedPenalty = (blockedCount, power) => Math.min(20, Math.max(0, 10 * blockedCount - power));
+export const rushStaminaCost = (stamina) => Math.max(1, Math.round(startingStamina(stamina) * 0.05));
+export const zoneEffect = (key, levels) => rules.zoneValue[key] * levels;
+export const getRace = (id) => rules.raceExamples.find((race) => race.id === id);
+export const formatNumber = (value) => Number(value).toLocaleString("en-US");
+
+/* ---- quiz helpers ---- */
+// Options keep a fixed order: the correct answer sits at `at` and the wrong
+// answers fill the remaining slots in the order given.
+function numeric(id, prompt, correct, wrongs, at, explain, format = formatNumber) {
+  const labels = [...wrongs.map(format)];
+  labels.splice(at, 0, format(correct));
+  return { id, prompt, options: labels, answer: at, explain };
+}
+
+function choice(id, prompt, options, answer, explain) {
+  return { id, prompt, options, answer, explain };
+}
+
+/* ---- the course ---- */
+export function buildCourse({ maxStat = rules.maxCoreStats.main } = {}) {
+  const yasuda = getRace("YasudaKinen");
+  const takarazuka = getRace("TakarazukaKinen");
+  const yasudaTotal = routeCost(yasuda, 3);
+  const yasudaFlat = yasuda.turns * rules.laneCosts[3];
+
+  const base = [
+    {
+      id: "stats",
+      title: "ค่าสถานะและการอัพ Stats",
+      summary: "รู้จักค่าสถานะทั้ง 5 วิธีจัดสรร Stats Points และผลที่เกิดกับการแข่งจริง",
+      icon: "stats",
+      guide: "stats-skills-zone",
+      steps: [
+        { id: "stats-1", title: "ยินดีต้อนรับ", lines: [
+          "ยินดีต้อนรับสู่หลักสูตรเริ่มต้น ฉันเป็นผู้ฝึกสอนที่จะพาคุณลองระบบก่อนลงสนามจริง",
+          "ทุกตัวเลขในบทเรียนนี้มาจาก{green|กติกาการแข่งของจริง} ลองกดลองเล่นได้เต็มที่ ไม่มีอะไรถูกบันทึกลงโปรไฟล์ของคุณ",
+          "ใช้ปุ่มย้อนกลับและถัดไปได้ตามสบาย และจะมี Quiz เป็นช่วง ๆ เพื่อเช็กว่าเข้าใจตรงกัน",
+        ] },
+        { id: "stats-2", title: "การอัพ Stats ทำงานอย่างไร", lines: [
+          `นักวิ่งมีค่าสถานะ 5 ค่า คือ Speed, Stamina, Power, Guts และ Wit แต่ละค่าปรับได้ตั้งแต่ 1 ถึง ${maxStat}`,
+          "**Stats Points** เป็นก้อนเดียวที่ใช้ร่วมกัน เพิ่มค่าหนึ่งต้องใช้แต้มที่เหลือ ถ้าแต้มหมดต้องลดอีกค่าก่อน",
+          "ในหน้าปรับค่าสถานะ คุณจัดสรรใหม่ได้เสมอก่อนกดบันทึก และปุ่มรีเซ็ตจะพาทุกค่ากลับไปที่ 1 เพื่อเริ่มจัดใหม่",
+        ] },
+        { id: "stats-3", title: "ลองจัดสรร Stats", lines: [
+          "ลองดูเอง ฉันให้แต้มฝึกไว้ 20 แต้ม ลองเพิ่มทีละค่าแล้วอ่านผลที่เกิดขึ้นด้านล่างของแต่ละค่า",
+          "จุดที่ต้องรู้ของ Speed คือนอกจากเพิ่มคะแนนและความเร็วเริ่มต้น ยังขยาย{blue|เพดานความเร็วสูงสุด}ด้วย เพดานคือค่าของสายวิ่งในแต่ละ Phase บวก Speed ความเร็วจะเร่งขึ้นไปจนถึงเพดานนี้แต่ไม่เกิน",
+        ], widget: "stat-lab" },
+        { id: "stats-4", title: "Quiz: พลังเริ่มต้น", lines: ["เริ่มจากข้อแรก ใช้สิ่งที่เพิ่งเห็นในห้องทดลองได้เลย"],
+          quiz: numeric("stats-q1", "นักวิ่งที่มี Stamina 6 จะเริ่มแข่งด้วยพลัง (Stamina) เท่าไร", startingStamina(6), [600, 1300, 1500], 2,
+            "Stamina เริ่มต้น = 800 + (100 × Stamina) = 800 + 600 = 1,400 ค่า Stamina ไม่ใช่ตัวคูณของ 100 อย่างเดียว เพราะมีฐาน 800 อยู่ก่อน") },
+        { id: "stats-5", title: "Quiz: Mana จาก Wit", lines: ["ข้อต่อไปเกี่ยวกับ Wit ซึ่งเป็นแหล่งของ Mana สำหรับสกิล"],
+          quiz: numeric("stats-q2", "นักวิ่งที่มี Wit 7 จะเริ่มแข่งด้วย Mana เท่าไร", startingMana(7), [70, 107, 180], 2,
+            "Mana เริ่มต้น = 100 + (10 × Wit) = 100 + 70 = 170") },
+        { id: "stats-6", title: "Quiz: ค่าที่ช่วยรับมือการถูกบัง", lines: ["ข้อสุดท้ายของบทนี้ ลองนึกถึงตอนที่คู่แข่งขวางทางแซง"],
+          quiz: choice("stats-q3", "ค่าสถานะไหนช่วยลดโทษ Blocked ได้โดยตรง", ["Speed", "Stamina", "Power", "Wit"], 2,
+            "Power ลดโทษ Blocked 1 จุดเปอร์เซ็นต์ต่อ Power 1 แต้ม ส่วน Speed เพิ่มเพดานความเร็วและคะแนน Stamina คือพลังสำรอง และ Wit คือ Mana กับโอกาส Reroll") },
+      ],
+    },
+    {
+      id: "aptitudes",
+      title: "ความถนัด: ประเภทสนามและสายวิ่ง",
+      summary: "ดูว่าสนาม ระยะ และสายวิ่งที่เลือก ใช้ความถนัดตัวไหนบ้าง และเปลี่ยนผลอย่างไร",
+      icon: "aptitude",
+      guide: "stats-skills-zone",
+      steps: [
+        { id: "apt-1", title: "ความถนัดมี 3 ชนิด", lines: [
+          "ความถนัดคือระดับ G ถึง S ในแต่ละพื้นสนาม ระยะ และสายวิ่ง ระดับยิ่งสูงยิ่งคูณผลได้มากขึ้น",
+          "จุดสำคัญคือ ทุกการแข่งใช้ความถนัดเพียง {orange|3 ตัว}เท่านั้น คือพื้นสนาม (Turf หรือ Dirt) ระยะของสนามนั้น และสายวิ่งที่คุณเลือก",
+        ] },
+        { id: "apt-2", title: "ลองเลือกสนามและสายวิ่ง", lines: [
+          "เลือกสนามตัวอย่างและสายวิ่ง แล้วลองเปลี่ยนระดับความถนัด สังเกตว่าตัวที่ไม่เกี่ยวข้องกับสนามนี้ จะไม่มีผลเลย",
+        ], widget: "apt-lab" },
+        { id: "apt-3", title: "แต่ละความถนัดเปลี่ยนอะไร", lines: [
+          "{orange|Track} คูณความเร่งต่อครั้งเป็นขั้นสุดท้าย {blue|Distance} คูณ Speed สำหรับเพดานและเพิ่มคะแนนรวมในเทิร์น เป็นเปอร์เซ็นต์ ส่วน {green|Style} คูณ Mana ที่ฟื้นกับเกณฑ์ Wit Reroll",
+          "ดังนั้นการเลือกสนามกับสายวิ่งที่ตรงกับความถนัดสูงของคุณ คือการเพิ่มพลังให้ตัวเองก่อนวิ่งจริงด้วยซ้ำ",
+        ] },
+        { id: "apt-4", title: "Quiz: เลือกความถนัดให้ถูกตัว", lines: ["มาทดสอบกันว่าใช้ความถนัดถูกตัวหรือไม่"],
+          quiz: { ...choice("apt-q1", "ลงแข่งสนามนี้ด้วยสายวิ่ง Late ระบบใช้ความถนัดใดบ้าง", [
+            "Dirt, Long และ Late", "Turf, Long และ Late", "Turf, Medium และ Late", "ใช้ความถนัดสูงสุดสามตัวของนักวิ่ง"], 1,
+            "ระบบใช้เฉพาะความถนัดที่ตรงกับพื้นสนาม ระยะ และสายวิ่งที่เลือกในการแข่งนั้น สนามนี้คือ Turf ระยะ Long และเลือกสายวิ่ง Late ตัวอื่นไม่มีผลในรอบนี้"),
+            visual: { raceId: "TennoShoSpring", style: "Late" } } },
+        { id: "apt-5", title: "Quiz: Distance B", lines: ["ข้อนี้ลองดูตัวเลขจริง"],
+          quiz: numeric("apt-q2", "ความถนัด Distance ระดับ B เพิ่มคะแนนรวมในเทิร์น ประมาณกี่เปอร์เซ็นต์", aptitudePercent("B"), [5, 15, 30], 1,
+            `ระดับ B คูณ ${rules.aptitudeModifier.B} ซึ่งเท่ากับ +${aptitudePercent("B")}% ของผลรวม Run (ก่อนโทษเลนและพลัง) และคูณ Speed สำหรับเพดานด้วย`,
+            (value) => `+${value}%`) },
+        { id: "apt-6", title: "Quiz: Track ส่งผลกับอะไร", lines: ["ข้อสุดท้ายของบทนี้"],
+          quiz: choice("apt-q3", "ความถนัด Track (Turf / Dirt) เปลี่ยนค่าใดโดยตรง", [
+            "คะแนนจาก Power และการลดโทษ Blocked", "ความเร่งต่อครั้ง เป็นตัวคูณขั้นสุดท้าย", "จำนวน Mana ที่ฟื้นต่อเทิร์น", "ต้นทุน Stamina ของเลน"], 1,
+            "Track aptitude คูณความเร่งต่อครั้งเป็นขั้นสุดท้ายเท่านั้น ไม่เปลี่ยน Power ของคะแนน ไม่เปลี่ยนการลด Blocked Mana เป็นของ Style และต้นทุนเลนไม่ขึ้นกับความถนัด") },
+      ],
+    },
+    {
+      id: "paths-lanes",
+      title: "เส้นทาง เทิร์น และเลน",
+      summary: "อ่านเส้นทางของสนาม แบ่ง Phase และวางแผนใช้ Stamina ตามเลนที่เลือก",
+      icon: "route",
+      guide: "races",
+      steps: [
+        { id: "route-1", title: "สนามหนึ่งแห่งประกอบด้วยอะไร", lines: [
+          "สนามมีพื้น (Turf หรือ Dirt) ระยะ และลำดับเส้นทาง จำนวนช่องในลำดับเส้นทางคือจำนวนเทิร์นของการแข่ง",
+          "ระบบแบ่งสนามเป็น {blue|4 Phase} เท่า ๆ กัน สนาม 8 เทิร์นได้ Phase ละ 2 เทิร์น สนาม 12 เทิร์นได้ Phase ละ 3 และสนาม 16 เทิร์นได้ Phase ละ 4",
+        ] },
+        { id: "route-2", title: "เส้นทางทั้ง 4 แบบ", lines: [
+          "แต่ละเทิร์นมีเส้นทางหนึ่งแบบ ทางตรง ทางโค้ง เนินขึ้น หรือเนินลง ผลของมันใช้กับ Run ในเทิร์นนั้น",
+          "สิ่งที่ควรจำก่อนคือต้นทุนพลัง {red|เนินขึ้นแพงเป็น 2 เท่า} {green|เนินลงฟรี} ส่วนทางตรงกับทางโค้งใช้ตามฐานของเลน",
+        ], widget: "path-guide" },
+        { id: "route-3", title: "ลองคำนวณพลังทั้งสนาม", lines: [
+          "เลือกสนาม เลน และค่า Stamina แล้วดูว่าพลังพอถึงเส้นชัยไหม ตัวอย่างนี้ยังไม่รวม Draft แดดจัด และโบนัส Guts เพื่อให้เห็นภาพพื้นฐานก่อน",
+        ], widget: "route-lab" },
+        { id: "route-4", title: "ต้นทุนของแต่ละเลน", lines: [
+          "สนามมี 6 เลน วงในสุดคือเลน 1 ต้นทุนถูกกว่า วงนอกเปิดทางแซงแต่แพงกว่า **เทิร์น 1** ทุกเลนใช้ฐาน {orange|100} ก่อนคูณเส้นทาง",
+          "เลนที่เลือกไว้จะมีผลเมื่อเริ่มเทิร์นถัดไป จึงต้องวางแผน{red|ล่วงหน้าหนึ่งเทิร์น}เสมอ",
+        ], widget: "lane-lab" },
+        { id: "route-5", title: "Quiz: Phase", lines: ["เริ่มจากการอ่าน Phase ของสนามจริง"],
+          quiz: { ...numeric("route-q1", `สนาม ${takarazuka.name} มี ${takarazuka.turns} เทิร์น เทิร์นที่ 7 อยู่ใน Phase ที่เท่าไร`, phaseOf(7, takarazuka.turns), [1, 2, 4], 2,
+            `Phase = ceil(เทิร์นปัจจุบัน ÷ (เทิร์นทั้งหมด ÷ 4)) = ceil(7 ÷ 3) = ${phaseOf(7, takarazuka.turns)} (เทิร์น 7–9 คือ Phase 3)`,
+            (value) => `Phase ${value}`),
+            visual: { raceId: takarazuka.id, path: true, highlight: [7] } } },
+        { id: "route-6", title: "Quiz: ต้นทุนเนินขึ้น", lines: ["ข้อนี้เกี่ยวกับต้นทุนของเลนบนเส้นทางต่าง ๆ"],
+          quiz: numeric("route-q2", "เทิร์น 3 ที่เป็นเนินขึ้น ถ้าอยู่เลน 4 ต้องจ่ายพลังจากเลนเท่าไร (ไม่รวม Draft และแดด)", turnCost(4, 3, 3), [120, 180, 360], 1,
+            `เลน 4 ฐาน ${rules.laneCosts[4]} คูณ 2 สำหรับเนินขึ้น = ${turnCost(4, 3, 3)} STA`) },
+        { id: "route-7", title: "Quiz: ต้นทุนทั้งสนาม", lines: [
+          "ข้อนี้ท้าทายขึ้น ดูสนามและเส้นทางของแต่ละเทิร์นในภาพด้านบน ลองใช้เครื่องมือในห้องทดลองเมื่อครู่ช่วยก็ได้ ย้อนกลับไปดูได้ตลอด",
+        ], quiz: { ...numeric("route-q3", `${yasuda.name} วิ่งเลน 3 ตลอดทั้งสนาม ต้องจ่ายพลังจากเลนรวมเท่าไร (ไม่รวม Draft แดด และโบนัส Guts)`, yasudaTotal, [yasudaFlat, yasudaFlat - rules.laneCosts[3] + 100, yasudaTotal + 110], 2,
+          `เทิร์น 1 ใช้ฐาน 100 × เส้นทาง และเทิร์นอื่นใช้ฐานเลน ${rules.laneCosts[3]} คูณเส้นทาง เนินขึ้นคูณ 2 เนินลงเป็น 0 รวมได้ ${formatNumber(yasudaTotal)} STA`),
+          visual: { raceId: yasuda.id, lane: 3, path: true } } },
+        { id: "route-8", title: "Quiz: เมื่อพลังหมด", lines: ["ข้อสุดท้ายของบทนี้ เรื่องที่ผู้เล่นใหม่มักกลัวที่สุด"],
+          quiz: choice("route-q4", "ถ้าพลังเหลือไม่พอจ่ายต้นทุน Run จะเกิดอะไรขึ้น", [
+            "นักวิ่งหยุดวิ่งทันที", "เกิด Fatigue คะแนนรวมในเทิร์น ลดลง แต่ยังวิ่งต่อได้", "ระบบข้ามเทิร์นนั้นให้", "Mana ถูกหักแทน"], 1,
+            "พลังลดได้ถึง 0 และนักวิ่งยังวิ่งต่อได้ แต่เกิด Fatigue ทำให้คะแนนรวมในเทิร์น ลดลง การวางแผนเลนกับ Stamina จึงสำคัญ") },
+      ],
+    },
+    {
+      id: "skills-zone",
+      title: "สกิลและ Zone",
+      summary: "เข้าใจ Mana ลำดับการใช้สกิล และประกอบ Zone จากแต้มที่มีให้ได้อย่างคุ้มค่า",
+      icon: "skill",
+      guide: "stats-skills-zone",
+      steps: [
+        { id: "skill-1", title: "หลักการของสกิล", lines: [
+          "ก่อนแข่งคุณเตรียมสกิลได้ 4 ช่อง สกิลหนึ่งมี Cooldown, ต้นทุน Mana, เป้าหมาย, เงื่อนไขการใช้ และผลลัพธ์",
+          "เมื่อกดใช้ ระบบตรวจ {blue|Cooldown} ก่อน ตามด้วย{orange|เงื่อนไข} และสุดท้ายคือ {green|Mana} สกิลที่ใช้สำเร็จจะจ่าย Mana ทันที",
+        ] },
+        { id: "skill-2", title: "ลองดู Mana ของนักวิ่ง", lines: [
+          "Mana มาจาก Wit และฟื้นทุกเทิร์นตามความถนัดสายวิ่ง ลองปรับ Wit กับระดับความถนัด Style แล้วดูตัวเลข",
+        ], widget: "mana-lab" },
+        { id: "skill-3", title: "Quiz: ลำดับการตรวจสกิล", lines: ["มาเช็กลำดับที่ระบบใช้ตรวจสกิล"],
+          quiz: choice("skill-q1", "เมื่อกดใช้สกิล ระบบตรวจตามลำดับใด", [
+            "Mana → เงื่อนไข → Cooldown", "Cooldown → เงื่อนไข → Mana", "เงื่อนไข → Mana → Cooldown", "ตรวจพร้อมกัน ไม่มีลำดับ"], 1,
+            "ระบบตรวจ Cooldown ก่อน แล้วตามด้วยเงื่อนไข และ Mana ตามลำดับ") },
+        { id: "skill-4", title: "Zone คืออะไร", lines: [
+          `Zone เป็นความสามารถพิเศษแยกจากสกิล 4 ช่อง คุณมี ${rules.zonePoints} แต้มให้ประกอบเอง ทุกทางใช้ 1 แต้มต่อ 1 ระดับ และเลือกแต่ละทางได้ไม่เกิน ${rules.zoneMaxPerField} ระดับ`,
+          "Zone ใช้ได้เพียง {red|1 ครั้งต่อการแข่ง} และใช้ก่อน Run เลือกจังหวะที่ผลคุ้มที่สุด",
+        ] },
+        { id: "skill-5", title: "ลองประกอบ Zone", lines: [
+          "ลองประกอบ Zone ของคุณ ลองทั้งแบบเน้นคะแนนรวมในเทิร์น และแบบเน้นยืนระยะ แล้วอ่านผลรวมด้านล่าง",
+        ], widget: "zone-lab" },
+        { id: "skill-6", title: "Quiz: คะแนนรวมในเทิร์น จาก Zone", lines: ["ข้อนี้ใช้ตัวเลขจริงของ Zone"],
+          quiz: numeric("skill-q2", "ใส่ 3 ระดับในทาง “เพิ่มคะแนนรวมในเทิร์น” จะได้คะแนนรวมในเทิร์น เพิ่มเท่าไรใน Run ถัดไป", zoneEffect("flat", 3), [30, 40, 90], 1,
+            `เพิ่มคะแนนรวมในเทิร์น ได้ +${rules.zoneValue.flat} ต่อระดับ ดังนั้น 3 ระดับ = +${zoneEffect("flat", 3)}`, (value) => `+${value}`) },
+        { id: "skill-7", title: "Quiz: ข้อจำกัดของ Zone", lines: ["ข้อสุดท้ายของบทนี้"],
+          quiz: choice("skill-q3", `Zone มี ${rules.zonePoints} แต้ม ข้อใดเป็นการประกอบที่ทำไม่ได้`, [
+            "เพิ่มคะแนนรวมในเทิร์น 3 ระดับ + เพิ่ม d / kh 2 ระดับ", "ฟื้น Stamina 3 ระดับ + เพิ่มความเร่ง 2 ระดับ", "เพิ่มคะแนนรวมในเทิร์น 4 ระดับ + เพิ่ม d / kh 1 ระดับ", "เพิ่มคะแนนรวมในเทิร์น 2 ระดับ + ฟื้น Stamina 2 ระดับ + ลดโทษ Blocked 1 ระดับ"], 2,
+            `แต่ละทางเลือกได้ไม่เกิน ${rules.zoneMaxPerField} ระดับ การใส่ 4 ระดับในทางเดียวจึงทำไม่ได้ แม้แต้มรวมจะไม่เกิน ${rules.zonePoints}`) },
+      ],
+    },
+    {
+      id: "preparation",
+      title: "เตรียมตัวก่อนลงสนาม",
+      summary: "รวมทุกอย่างเป็นแผนก่อนแข่ง และสอบรวมก่อนจบหลักสูตร",
+      icon: "prepare",
+      guide: "running-styles",
+      steps: [
+        { id: "prep-1", title: "ลำดับการเตรียมตัว", lines: [
+          "ก่อนลงสนามจริง ให้ทำตามลำดับนี้ 1) จัด Stats และความถนัดให้เข้ากับสนาม 2) เตรียมสกิล 4 ช่องและ Build Zone 3) อ่านเส้นทาง เลน และ Stamina 4) Run แล้วดูผล ใช้ Reroll เมื่อจำเป็น 5) เลือกเลนของเทิร์นถัดไป แล้ว Confirm",
+        ] },
+        { id: "prep-2", title: "ลองวางแผนสนามจริง", lines: [
+          "เลือกสนามและสายวิ่ง กระดานนี้จะสรุปให้ว่าความถนัดตัวไหนมีผล ต้องระวังเส้นทางตรงไหน และเลนที่เลือกกินพลังเท่าไร",
+        ], widget: "prep-board" },
+        { id: "prep-3", title: "สอบรวม ข้อ 1", lines: ["ถึงเวลาสอบรวม 5 ข้อ ใช้สิ่งที่เรียนมาทั้งหมดได้เลย"],
+          quiz: numeric("final-q1", "นักวิ่งที่มี Stamina 4 เริ่มแข่งด้วยพลังเท่าไร", startingStamina(4), [400, 1100, 1300], 2,
+            "800 + (100 × 4) = 1,200") },
+        { id: "prep-4", title: "สอบรวม ข้อ 2", lines: ["ข้อนี้เรื่องเลนและเนินขึ้น"],
+          quiz: numeric("final-q2", "เทิร์น 5 ที่เป็นเนินขึ้น ถ้าอยู่เลน 1 ต้องจ่ายพลังจากเลนเท่าไร (ไม่รวม Draft และแดด)", turnCost(1, 3, 5), [90, 100, 270], 0,
+            `เลน 1 ฐาน ${rules.laneCosts[1]} × 2 สำหรับเนินขึ้น = ${turnCost(1, 3, 5)} STA`) },
+        { id: "prep-5", title: "สอบรวม ข้อ 3", lines: ["ข้อนี้เรื่อง Zone"],
+          quiz: numeric("final-q3", "ใส่ 2 ระดับในทาง “ฟื้น Stamina” จะฟื้นพลังกี่เปอร์เซ็นต์ (ไม่เกินค่าสูงสุด)", zoneEffect("self_heal_stamina", 2), [10, 15, 30], 1,
+            `ฟื้น +${rules.zoneValue.self_heal_stamina}% ต่อระดับ 2 ระดับ = ${zoneEffect("self_heal_stamina", 2)}%`, (value) => `${value}%`) },
+        { id: "prep-6", title: "สอบรวม ข้อ 4", lines: ["ข้อนี้เรื่องกลุ่มนักวิ่ง"],
+          quiz: choice("final-q4", "เมื่อไรที่นักวิ่งนับว่า In Pack", [
+            `มีคู่แข่งอย่างน้อย 1 คนที่ห่างคะแนนไม่เกิน ${rules.packRange} และต่างเลนไม่เกิน ${rules.packLaneTolerance}`,
+            "เมื่ออยู่อันดับหนึ่งของการแข่ง", "เมื่ออยู่เลน 1 เท่านั้น", "เมื่อใช้สกิลครบทุกช่อง"], 0,
+            `In Pack ต้องมีคู่แข่งอย่างน้อย 1 คนที่ระยะ Score ≤ ${rules.packRange} และต่างเลน ≤ ${rules.packLaneTolerance} จึงเลือกตาราง Gold ของสายวิ่งได้`) },
+        { id: "prep-7", title: "สอบรวม ข้อ 5", lines: ["ข้อสุดท้ายแล้ว"],
+          quiz: choice("final-q5", "ข้อใดเป็นขั้นตอนแรกที่ควรทำก่อนลงสนาม", [
+            "จัด Stats และความถนัดให้เข้ากับสนาม", "กด Run ทันที", "ใช้ Zone ก่อนเริ่มเทิร์น 1", "เลือกเลนของเทิร์นถัดไป"], 0,
+            "เริ่มจากจัด Stats และความถนัดให้เข้ากับสนามก่อน แล้วจึงเตรียมสกิลและ Zone อ่านเส้นทาง และค่อย Run") },
+      ],
+    },
+  ];
+
+  const byId = Object.fromEntries(base.map((chapter) => [chapter.id, chapter]));
+  const extra = extraChapters();
+  const stats = insertSteps(byId.stats, "stats-3", [extra.statsSnapshot]);
+  const aptitudes = moveStep(insertSteps(byId.aptitudes, "apt-1", [extra.aptRanks]), "apt-3", "apt-rank");
+  const skills = insertSteps(insertSteps(insertSteps(byId["skills-zone"], "skill-2", [extra.skillWeb]), "skill-5", [extra.zoneWeb]), "zone-web", [extra.comboLab, extra.comboQ1, extra.comboQ2]);
+  const prep = insertSteps(byId.preparation, "prep-2", [extra.prepStrategy]);
+  return applyExtras([extra.firstRace, stats, aptitudes, byId["paths-lanes"], { ...extra.readTurn, steps: [...extra.speedSteps, ...extra.readTurn.steps] }, extra.blockedRush, extra.reroll, skills, prep, extra.practiceRace]);
+}
+
+function moveStep(chapter, stepId, afterId) {
+  const moving = chapter.steps.find((step) => step.id === stepId);
+  if (!moving) return chapter;
+  const rest = chapter.steps.filter((step) => step.id !== stepId);
+  const at = rest.findIndex((step) => step.id === afterId) + 1;
+  return { ...chapter, steps: [...rest.slice(0, at), moving, ...rest.slice(at)] };
+}
+
+function insertSteps(chapter, afterId, steps) {
+  const index = chapter.steps.findIndex((step) => step.id === afterId);
+  const at = index < 0 ? chapter.steps.length : index + 1;
+  return { ...chapter, steps: [...chapter.steps.slice(0, at), ...steps, ...chapter.steps.slice(at)] };
+}
+
+/* Illustrations and info cards per step. Illustration + title show immediately; facts, labs and
+   quizzes animate in once the trainer has finished speaking. */
+const STEP_EXTRAS = {
+  "stats-1": { image: { src: statsImage, alt: "หน้าค่าสถานะ ความถนัด Skill Loadout และ Zone", caption: "หน้าโปรไฟล์: ค่าสถานะ ความถนัด สกิล และ Zone" } },
+  "apt-rank": { infographic: { type: "ranks", banner: "ระดับยิ่งสูง ยิ่งเพิ่มมาก ทุกระดับเพิ่มขึ้นทีละ 5%", items: RANKS.map((rank) => ({ rank, value: `+${aptitudePercent(rank)}%` })) } },
+  "turn-2": { widget: "pack-lab" },
+  "dice-1": { infographic: { type: "cards", banner: "เต๋าของแต่ละสายใช้ต่างกันตามสถานะ", items: [
+    { icon: "style", accent: "green", tag: "Front · สายหนี", title: "เด่นตอนวิ่งเดี่ยว", value: "Off Pack", text: "ตั้งแต่ Phase 2 ได้เต๋าดีกว่าเมื่อไม่มีใครอยู่ใกล้ (Phase 1 กลับกัน)" },
+    { icon: "style", accent: "orange", tag: "Pace · สายเกาะกลุ่ม", title: "เด่นตอนเกาะกลุ่ม", value: "In Pack", text: "ช่วง Phase 2–3 ได้เต๋าดีกว่าเมื่ออยู่ในกลุ่ม" },
+    { icon: "style", accent: "blue", tag: "Late · สายเร่งแซง", title: "ท้ายเกมเด่นในกลุ่ม", value: "In Pack", text: "ต้นเกมได้เต๋าน้อย แต่ Phase 3–4 อยู่ในกลุ่มแล้วได้เต๋าดีขึ้นมาก" },
+    { icon: "style", accent: "purple", tag: "End · สายไล่ท้าย", title: "สลับตามช่วง", value: "Off Pack → In Pack", text: "Phase 3 วิ่งเดี่ยวดีกว่า แต่ Phase 4 อยู่ในกลุ่มดีกว่า" },
+  ] } },
+  "turn-1": { image: { src: dicePreviewImage, alt: "การ์ดผลทอยจากบอท", caption: "ตัวอย่างผลทอยจริงจากบอท: เทิร์น 3/5 · ทางตรง · In Pack · เลน 6 · ความเร็วปัจจุบัน 16 · คะแนนรวมในเทิร์น 36" } },
+  "stats-2": { infographic: { type: "stat-rows", banner: "ค่าสถานะ 5 ค่า · ผลต่อ Stat 1 แต้ม" } },
+  "apt-3": { infographic: { type: "cards", banner: `ตัวอย่าง: ความถนัดระดับ B = +${aptitudePercent("B")}%`, items: [
+    { icon: "track", accent: "orange", tag: "Track · Turf / Dirt", title: "ความเร่งต่อครั้ง", value: `+${aptitudePercent("B")}%`, text: "เพิ่มเป็นขั้นสุดท้าย ไม่เปลี่ยน Power และการลดโทษ Blocked" },
+    { icon: "distance", accent: "blue", tag: "Distance · ระยะ", title: "Speed เพดาน และคะแนนรวมในเทิร์น", value: `+${aptitudePercent("B")}%`, text: "เพิ่ม Speed สำหรับเพดาน และเพิ่มคะแนนรวมในเทิร์นตามเปอร์เซ็นต์นี้" },
+    { icon: "style", accent: "green", tag: "Style · สายวิ่ง", title: "Mana ที่ฟื้น และเกณฑ์ Wit Reroll", value: `+${aptitudePercent("B")}%`, text: "เพิ่มตามสายวิ่งที่เลือก ใช้เลือกตารางเต๋าด้วย" },
+  ] } },
+  "skill-1": { infographic: { type: "flow", banner: "เมื่อกดใช้สกิล ระบบตรวจตามลำดับนี้", items: [
+    { icon: "cooldown", accent: "blue", tag: "ขั้น 1", title: "Cooldown", text: "ยังอยู่ในช่วงพักหรือไม่" },
+    { icon: "condition", accent: "orange", tag: "ขั้น 2", title: "เงื่อนไข", text: "เข้าเงื่อนไขของสกิลหรือไม่" },
+    { icon: "mana", accent: "green", tag: "ขั้น 3", title: "Mana", text: "มี Mana พอจ่ายหรือไม่ ถ้าผ่านจะจ่ายทันที" },
+  ] } },
+  "skill-4": { infographic: { type: "cards", banner: "Zone ใช้ได้ 1 ครั้งต่อการแข่ง ก่อน Run", items: [
+    { icon: "points", accent: "orange", tag: "แต้ม", title: `${rules.zonePoints} แต้ม`, text: "ทุกทางใช้ 1 แต้มต่อ 1 ระดับ" },
+    { icon: "ways", accent: "blue", tag: "ทางเลือก", title: "7 ทาง", text: "เช่น เพิ่มคะแนนรวมในเทิร์น ฟื้น Stamina เพิ่มความเร่ง" },
+    { icon: "limit", accent: "red", tag: "ข้อจำกัด", title: `สูงสุด ${rules.zoneMaxPerField} ระดับ`, text: "ต่อหนึ่งทาง จึงต้องกระจายแต้ม" },
+  ] } },
+  "prep-1": { infographic: { type: "flow", banner: "ลำดับก่อนลงสนามจริง", items: [
+    { icon: "stats", accent: "green", tag: "ขั้น 1", title: "จัด Stats และความถนัด", text: "ให้เข้ากับสนามและสายวิ่ง" },
+    { icon: "skill", accent: "purple", tag: "ขั้น 2", title: "สกิลและ Zone", text: "ติดตั้งสกิล 4 ช่อง และ Build Zone" },
+    { icon: "route", accent: "blue", tag: "ขั้น 3", title: "อ่านเส้นทาง", text: "ดูเส้นทาง เลน และ Stamina" },
+    { icon: "run", accent: "orange", tag: "ขั้น 4", title: "ลงสนาม", text: "แล้วค่อย Run" },
+  ] } },
+  "apt-1": { image: { src: stylesImage, alt: "นักวิ่งหลายคนกำลังแข่งขัน", caption: "สนาม พื้น ระยะ และสายวิ่ง เลือกความถนัดที่ตรงกับสนาม" } },
+  "route-1": { image: { src: raceImageMap.TakarazukaKinen, alt: "สนาม Takarazuka Kinen", caption: "ตัวอย่างสนาม Takarazuka Kinen" } },
+  "route-4": { facts: [
+    { title: "เลนในสุดถูกกว่า", text: "เลน 1 ต้นทุนต่ำสุด เลน 6 สูงสุด วงนอกเปิดทางแซงแต่เสียพลังมากกว่า" },
+    { title: "เทิร์น 1 ฐานเท่ากัน", text: "เทิร์นแรกทุกเลนใช้ฐาน 100 ก่อนคูณเส้นทาง เพื่อให้การออกตัวเท่าเทียมกัน" },
+  ] },
+};
+
+function applyExtras(course) {
+  return course.map((chapter) => ({
+    ...chapter,
+    steps: chapter.steps.map((step) => ({ ...step, ...STEP_EXTRAS[step.id] })),
+  }));
+}
+
+/* ---- chapters added in the v2 curriculum ---- */
+function extraChapters() {
+  const D = (style, pack, phase) => {
+    const rule = rules.dicePreset[style][pack][phase];
+    return rule.kh === undefined ? `${rule.d}d` : `${rule.d}d kh${rule.kh}`;
+  };
+  const packRange = rules.packRange;
+  const packLane = rules.packLaneTolerance;
+  return {
+    firstRace: {
+      id: "first-race",
+      title: "เริ่มแข่งครั้งแรก",
+      summary: "ดูภาพรวมของหนึ่งสนาม วงจรของเทิร์น และคำสั่งที่ต้องใช้ จบสนามแรกได้โดยไม่ต้องใช้สกิลหรือ Zone",
+      icon: "flag",
+      guide: "races",
+      steps: [
+        { id: "first-1", title: "ยินดีต้อนรับสู่สนามแข่ง", lines: [
+          "ยินดีต้อนรับ ฉันเป็นผู้ฝึกสอนที่จะพาคุณไปทีละขั้น ก่อนอื่นมาดูภาพใหญ่ของเกมนี้กัน",
+          "นี่คือเกมแข่งม้าแบบผลัดเทิร์นใน Discord ทุกครั้งที่คุณ **Run** จะได้ Score เพิ่ม ใครมี {orange|Score สะสมสูงสุด}เมื่อสนามจบ คนนั้น{green|ชนะ}",
+        ], image: { src: stylesImage, alt: "นักวิ่งหลายคนกำลังแข่งขัน", caption: "ผู้ชนะคือคนที่มี Score สะสมสูงสุดเมื่อจบสนาม" },
+          facts: [
+            { title: "ชนะอย่างไร", text: "Score สะสมสูงสุดเมื่อจบสนามเป็นผู้ชนะ" },
+            { title: "ผลัดเทิร์น", text: "ทุกคนวิ่งเทิร์นเดียวกันพร้อมกัน ระบบคิดจากสถานะตอนเริ่มเทิร์น ไม่ต้องกังวลว่าใครกดก่อน" },
+            { title: "เริ่มได้เลย", text: "ครั้งแรกยังไม่ต้องใช้ Skill, Zone, Rush, Delay หรือ Reroll" },
+          ] },
+        { id: "first-2", title: "วงจรของหนึ่งสนาม", lines: [
+          "หนึ่งสนามเริ่มจากล็อบบี้ ผู้เล่นกด **Join** แล้วเลือก**สไตล์การวิ่ง** เจ้าของห้องกด **Start** เมื่อทุกคนพร้อม",
+          "จากนั้นระบบสุ่มลำดับออกตัวและเลนเริ่มต้น แล้วเข้าสู่เทิร์นที่ 1 ทุกเทิร์นวนซ้ำแบบเดียวกันจนจบสนาม",
+        ], facts: [
+          { title: "1 · Lobby", text: "กด Join แล้วเลือกสไตล์ Front, Pace, Late หรือ End" },
+          { title: "2 · Start", text: "เจ้าของห้องกด Start ระบบสุ่มลำดับออกตัวและเลนเริ่มต้น" },
+          { title: "3 · Run", text: "ใช้ /game run หนึ่งครั้งต่อเทิร์น แล้วดูผลการวิ่งของตัวเอง" },
+          { title: "4 · ยืนยัน", text: "เมื่อทุกคน Run แล้วจะมีสรุปเทิร์น กดยืนยันเพื่อไปเทิร์นถัดไป" },
+          { title: "5 · จบสนาม", text: "หลังเทิร์นสุดท้าย ระบบเรียง Score และประกาศผล" },
+        ] },
+        { id: "first-3", title: "คำสั่งที่ใช้บ่อย", lines: [
+          "คำสั่งที่ต้องใช้จริงมีไม่มาก {orange|/game run} ใช้ทุกเทิร์น ส่วนที่เหลือเป็นตัวช่วย",
+          "ถ้าไม่เปลี่ยนเลน เลนจะอยู่เหมือนเดิม และถ้าหมดเวลาแต่ทุกคน Run แล้ว ระบบจะไปต่อให้",
+        ], facts: [
+          { title: "/game run", text: "ทอยเต๋าเดินในเทิร์นนี้ ใช้หนึ่งครั้งต่อเทิร์น" },
+          { title: "/game lane", text: "เลือกเลน 1–6 สำหรับเทิร์นถัดไป ไม่ใช้ก็ได้" },
+          { title: "/game unconfirmed", text: "ดูว่าใครยังไม่ Run หรือยังไม่ยืนยันในเทิร์นนี้" },
+          { title: "/game roster", text: "ดูรายชื่อและลำดับผู้เข้าแข่งขันในห้อง" },
+        ] },
+        { id: "first-4", title: "Quiz: ทำอะไรในหนึ่งเทิร์น", lines: ["ลองทบทวนสิ่งที่ต้องทำขั้นต่ำในหนึ่งเทิร์น"],
+          quiz: choice("first-q1", "ในหนึ่งเทิร์น สิ่งที่ต้องทำอย่างน้อยคืออะไร", [
+            "ใช้ Skill, Zone และ Rush ให้ครบ", "ใช้ /game run แล้วกดยืนยันหลังสรุปเทิร์น", "เปลี่ยนเลนทุกเทิร์น", "รอให้ทุกคนอื่น Run ก่อน"], 1,
+            "ขั้นต่ำคือ /game run หนึ่งครั้ง แล้วกดยืนยันเมื่อสรุปเทิร์นปรากฏ ส่วนเปลี่ยนเลน Skill, Zone, Rush, Delay และ Reroll เป็นทางเลือก") },
+        { id: "first-5", title: "Quiz: ใครชนะ", lines: ["ข้อสุดท้ายของบทนี้"],
+          quiz: choice("first-q2", "ใครเป็นผู้ชนะการแข่งขัน", [
+            "คนที่ Score สะสมสูงสุดเมื่อจบสนาม", "คนที่กด Run ก่อนทุกเทิร์น", "คนที่อยู่เลน 1", "คนที่ใช้ Zone"], 0,
+            "ผู้ชนะคือผู้ที่มี Score สะสมสูงสุดเมื่อสนามจบ ลำดับการกดและเลนไม่ได้ตัดสินผล") },
+      ],
+    },
+    aptRanks: {
+      id: "apt-rank", title: "ความถนัดมีกี่ระดับ", lines: [
+        "ความถนัดมี 8 ระดับ เรียงจากต่ำไปสูงคือ G, F, E, D, C, B, A และ S",
+        "ระดับ {orange|G} ไม่เพิ่มอะไรเลย แล้วทุกระดับที่สูงขึ้นจะเพิ่มอีก {green|5%} จนถึง {green|S} ที่เพิ่ม {green|35%} ตัวเลขนี้ใช้กับทั้ง Track, Distance และ Style",
+      ],
+    },
+    statsSnapshot: {
+      id: "stats-snap", title: "จัดค่าให้เสร็จก่อน Start", lines: [
+        "สิ่งสำคัญก่อนลงสนามคือ ค่าสถานะและความถนัดในโปรไฟล์ถูก{orange|ถ่ายสำเนา}ไว้ตอนเริ่มแข่ง",
+        "ดังนั้น{red|ปรับให้เสร็จก่อนกด Start} โดยเฉพาะสไตล์ ระยะ และพื้นสนามที่ตรงกับสนามที่จะแข่ง",
+      ], facts: [
+        { title: "ถ่ายสำเนาตอน Start", text: "Stat, Aptitude, สกิล และ Zone ที่ตั้งไว้ถูกบันทึกเมื่อเริ่มแข่ง" },
+        { title: "ปรับก่อนเริ่ม", text: "เปลี่ยนหลังเริ่มแข่งแล้วจะไม่ส่งผลกับสนามนั้น" },
+      ],
+    },
+    readTurn: {
+      id: "read-turn",
+      title: "อ่านผลหนึ่งเทิร์น",
+      summary: "อ่านคะแนนรวมในเทิร์น ให้เข้าใจ และรู้จักสถานะ In Pack กับ Off Pack ที่เปลี่ยนตารางเต๋า",
+      icon: "dice",
+      guide: "running-styles",
+      steps: [
+        { id: "turn-1", title: "คะแนนรวมในเทิร์น ประกอบด้วยอะไร", lines: [
+          "เมื่อคุณ Run ระบบทอยเต๋าตามตารางของสไตล์ แล้วบวกโบนัสจากค่าสถานะ ผลรวมที่ได้คือ {orange|Score} ที่เพิ่มในเทิร์นนั้น",
+          "คะแนนรวมในเทิร์น ที่แสดงให้เห็นหลัก ๆ มี สถานะ In Pack หรือ Off Pack, กติกาเต๋าที่ใช้, โบนัส, Score ที่ได้ และ Stamina คงเหลือ",
+        
+          "ลองดูการ์ดผลทอยจริงจากบอทด้านบน ตัวเลขใหญ่ทางขวาคือ{orange|คะแนนรวมในเทิร์น} เต๋าที่ขีดเส้นใต้คือลูกที่ถูกเก็บ ส่วนแถวไอคอนคือโบนัสจาก Speed, Guts, Power และ Stamina ที่บวกเข้าไป (8 + 6 + 10 + 4 + 7 + 1 = 36)",
+        ], facts: [
+          { title: "In Pack / Off Pack", text: "สถานะที่เลือกตารางเต๋าของเทิร์นนั้น" },
+          { title: "กติกาเต๋า", text: "เช่น 4d kh2 คือทอย 4 ลูก เก็บ 2 ลูกที่สูงสุดมารวม" },
+          { title: "โบนัส", text: "มาจากค่าสถานะ ความถนัด และเอฟเฟกต์ที่มีผล" },
+          { title: "Score ที่ได้", text: "ผลรวมของเทิร์น เพิ่มเข้า Score สะสมที่ใช้จัดอันดับ" },
+          { title: "Stamina คงเหลือ", text: "พลังที่เหลือหลังจ่ายต้นทุนของเลนและเส้นทาง" },
+        ] },
+        { id: "turn-2", title: "In Pack กับ Off Pack", lines: [
+          `ก่อน Run ระบบดูคู่แข่งจาก Score ตอนเริ่มเทิร์น ถ้ามีคู่แข่งห่างไม่เกิน ${packRange} Score และต่างเลนไม่เกิน ${packLane} คุณคือ {green|In Pack}`,
+          "นอกเหนือจากนั้นคือ {blue|Off Pack} บางสไตล์เด่นเมื่ออยู่ในกลุ่ม บางสไตล์เด่นเมื่อวิ่งเดี่ยว ตารางเต๋าจึงเปลี่ยนไปตามสถานะ",
+          "ลองเลื่อน Score และเปลี่ยนเลนของคุณในแผนที่ด้านล่าง กรอบเส้นประสีทองคือพื้นที่ที่ถ้ามีคู่แข่งอยู่ในนั้น คุณจะเป็น In Pack",
+        ], facts: [
+          { title: "In Pack", text: `มีคู่แข่ง Score ห่าง ≤ ${packRange} และต่างเลน ≤ ${packLane}` },
+          { title: "Off Pack", text: "ไม่มีคู่แข่งอยู่ในระยะนั้น" },
+          { title: "ผลกับเต๋า", text: "สถานะกำหนดว่าใช้ตารางเต๋าชุดไหนตามสไตล์และ Phase" },
+        ] },
+        { id: "dice-1", title: "เต๋าของแต่ละสายไม่เหมือนกัน", lines: [
+          "ลูกเต๋าที่ใช้ทอยไม่เหมือนกันทุกสาย และ {orange|เปลี่ยนตามสถานะ In Pack หรือ Off Pack} ด้วย",
+          "ดูการ์ดด้านล่างเป็นภาพรวม บางสายเด่นตอนอยู่ในกลุ่ม บางสายเด่นตอนวิ่งเดี่ยว และบางสายสลับตามช่วงของสนาม หน้าถัดไปจะเป็นตารางเต๋าจริงให้ลองทอย",
+        ] },
+        { id: "dice-table", title: "ตารางเต๋าทั้งหมด", lines: [
+          "นี่คือตารางเต๋าทั้งหมดของระบบ ตารางเดียวกับที่คำสั่ง {orange|/dice_table} แสดงในเกม ตารางบนคือ {blue|Off Pack Roll} ตารางล่างคือ {orange|In Pack Roll} แต่ละแถวคือหนึ่งสายวิ่ง แต่ละคอลัมน์คือ Phase",
+          "ตัวเลขอ่านเป็นรูป {orange|Nd khK} เช่น {orange|4d kh2} คือทอย 4 ลูก แล้วเก็บ 2 ลูกที่ค่าสูงสุดมารวมกัน ส่วน {orange|2d} คือรวมทุกลูก",
+          "ลองแตะช่องในตาราง เพื่อเลือกสาย สถานะ และ Phase แล้วกด {orange|ทดสอบทอย} ระบบจะทอยตามกติกาของช่องที่เลือก หน้าถัดไปเราจะไล่อธิบายทีละสาย",
+        ], widget: "dice-table" },
+        { id: "dice-2", title: "สาย Front และ Pace", lines: [
+          "แต่ละสายมีตารางเต๋าสองชุดตามสถานะ ชุด {orange|In Pack} (ขอบทอง) กับชุด {blue|Off Pack} (ขอบเทา) และเปลี่ยนไปตาม Phase",
+          `**Front** ชอบวิ่งเดี่ยว ตั้งแต่ Phase 2 ตอน Off Pack ได้ ${D("Front", "White", 2)} และ ${D("Front", "White", 4)} ใน Phase 4 แต่ถ้า In Pack จะเหลือแค่ ${D("Front", "Gold", 2)} {red|ถูกไล่ทันแล้วตารางจะลดลงทันที} มีเพียง Phase 1 ที่ In Pack ดีกว่า (${D("Front", "Gold", 1)} ต่อ ${D("Front", "White", 1)})`,
+          `**Pace** ชอบอยู่ในกลุ่มช่วงกลางเกม Phase 2–3 ตอน In Pack ได้ ${D("Pace", "Gold", 2)} เทียบกับ Off Pack ที่ได้แค่ ${D("Pace", "White", 2)} จึงควร{green|เกาะกลุ่มไว้} ส่วน Phase 1 (${D("Pace", "Gold", 1)}) และ Phase 4 (${D("Pace", "Gold", 4)}) ทั้งสองสถานะได้เท่ากัน`,
+        ], widget: "dice-front-pace" },
+        { id: "dice-3", title: "สาย Late และ End", lines: [
+          `**Late** และ **End** เก็บแรงไว้ท้ายเกม สองสายนี้ Phase 1–2 ได้เต๋าน้อยมาก (1d ถึง ${D("Late", "Gold", 2)}) ไม่ว่าสถานะใด`,
+          `Late ตอน Phase 3–4 ถ้า {orange|In Pack} จะได้ ${D("Late", "Gold", 3)} ทั้งสอง Phase เทียบกับ Off Pack ที่ได้ ${D("Late", "White", 3)} และ ${D("Late", "White", 4)}`,
+          `End ใน Phase 3 ตอน Off Pack ดีกว่า (${D("End", "White", 3)} ต่อ ${D("End", "Gold", 3)}) แต่ Phase 4 กลับ {orange|In Pack ดีกว่า} (${D("End", "Gold", 4)} ต่อ ${D("End", "White", 4)}) สถานะที่ดีที่สุดจึงเปลี่ยนไปตามสายและ Phase`,
+        ], widget: "dice-late-end" },
+        { id: "dice-4", title: "Quiz: ตารางเต๋าตามสถานะ", lines: ["ลองใช้ตารางเมื่อครู่ตอบ ย้อนกลับไปดูได้ตลอด"],
+          quiz: choice("dice-q1", `สาย Pace ใน Phase 2 ขณะ In Pack ใช้กติกาเต๋าใด`, [D("Pace", "White", 2), D("Pace", "Gold", 2), D("Pace", "Gold", 1), D("Front", "Gold", 1)], 1,
+            `Pace ใน Phase 2 ตอน In Pack ใช้ ${D("Pace", "Gold", 2)} ส่วน ${D("Pace", "White", 2)} คือตอน Off Pack`) },
+        { id: "dice-5", title: "Quiz: In Pack ดีกว่าเสมอไหม", lines: ["ข้อสุดท้ายของเรื่องลูกเต๋า"],
+          quiz: choice("dice-q2", "ข้อใดถูกต้อง", [
+            "In Pack ได้เต๋าดีกว่า Off Pack เสมอทุกสายทุก Phase", `สาย Front ใน Phase 4 ตอน Off Pack ได้ ${D("Front", "White", 4)} ดีกว่าตอน In Pack ที่ได้ ${D("Front", "Gold", 4)}`, "สถานะไม่มีผลกับลูกเต๋า", "สถานะมีผลเฉพาะ Phase 1"], 1,
+            `ไม่เสมอไป Front ชอบ Off Pack ตั้งแต่ Phase 2 (${D("Front", "White", 4)} ต่อ ${D("Front", "Gold", 4)} ใน Phase 4) ส่วน Pace ชอบ In Pack ตารางจึงตัดสินว่าควรไล่กลุ่มหรือหนีเดี่ยว`) },
+        { id: "turn-3", title: "Quiz: Off Pack", lines: ["ลองตัดสินสถานะจากสถานการณ์จริง"],
+          quiz: choice("turn-q1", `คู่แข่งที่ใกล้ที่สุดห่างจากคุณ ${packRange + 15} Score คุณอยู่สถานะใด`, [
+            "In Pack", "Off Pack", "ขึ้นกับเลน", "ขึ้นกับสไตล์"], 1,
+            `In Pack ต้องมีคู่แข่งห่างไม่เกิน ${packRange} Score คู่แข่งที่ห่าง ${packRange + 15} จึงไกลเกิน คุณคือ Off Pack`) },
+        { id: "turn-4", title: "Quiz: อันดับตัดสินจากอะไร", lines: ["ข้อสุดท้ายของบทนี้"],
+          quiz: choice("turn-q2", "อันดับตอนจบสนามตัดสินจากค่าใด", [
+            "Score ที่ได้ในเทิร์นสุดท้าย", "Score สะสมทั้งสนาม", "Stamina คงเหลือ", "จำนวนครั้งที่ใช้สกิล"], 1,
+            "อันดับตัดสินจาก Score สะสมทั้งสนาม ไม่ใช่เฉพาะเทิร์นสุดท้าย") },
+      ],
+    },
+    blockedRush: {
+      id: "blocked-rush",
+      title: "Draft, Blocked, Rush และ Delay",
+      summary: "รู้จักผลของการวิ่งในเลนเดียวกับคู่แข่ง และแอ็กชันตอนสรุปเทิร์นที่ใช้จำนวนครั้งจำกัด",
+      icon: "lane",
+      guide: "lanes",
+      steps: [
+        { id: "br-1", title: "Draft: วิ่งตามเพื่อประหยัดแรง", lines: [
+          "ถ้ามีคู่แข่งนำหน้าคุณในเลนเดียวกันและอยู่ในระยะ In Pack การวิ่งตามหลังจะช่วยให้ใช้ Stamina ลดลง {green|10%} ในรอบนั้น",
+          "จึงเป็นวิธีเก็บแรงโดยไม่ต้องเปลี่ยนเลนไปเลนที่ถูกกว่า",
+        ], facts: [
+          { title: "เงื่อนไข", text: "คู่แข่งนำหน้าในเลนเดียวกัน และอยู่ในระยะ In Pack" },
+          { title: "ผล", text: "ต้นทุน Stamina ของ Run นั้นลดลง 10%" },
+        ] },
+        { id: "br-2", title: "Blocked: ถูกบังตอนแซง", lines: [
+          "ถ้าคะแนนรวมในเทิร์น จะพาคุณวิ่งผ่านคู่แข่งที่อยู่ข้างหน้าในเลนเดียวกัน คุณจะถูกคิด{red|โทษ Blocked}ต่อคนที่วิ่งผ่าน",
+          "Power ช่วยลดโทษนี้ได้ แต่โทษสูงสุดถูกจำกัดไว้ไม่เกิน {red|20%}",
+        ], facts: [
+          { title: "โทษ", text: "10% ต่อคู่แข่งหนึ่งคนที่วิ่งผ่านในเลนเดียวกัน" },
+          { title: "Power ช่วยลด", text: "ลดโทษ 1 จุดเปอร์เซ็นต์ต่อ Power 1 แต้ม" },
+          { title: "ขอบเขต", text: "โทษสุดท้ายอยู่ระหว่าง 0% ถึง 20%" },
+        ] },
+        { id: "br-3", title: "Quiz: โทษ Blocked", lines: ["ลองคำนวณโทษจริง"],
+          quiz: numeric("br-q1", "วิ่งผ่านคู่แข่ง 2 คนในเลนเดียวกัน และมี Power 5 โทษ Blocked กี่เปอร์เซ็นต์", blockedPenalty(2, 5), [5, 10, 20], 1,
+            `10% × 2 = 20% แล้วหัก Power 5 ได้ ${blockedPenalty(2, 5)}%`, (value) => `${value}%`) },
+        { id: "br-4", title: "Quiz: เพดานโทษ", lines: ["ข้อนี้ดูเพดานของโทษ"],
+          quiz: numeric("br-q2", "วิ่งผ่านคู่แข่ง 3 คนในเลนเดียวกัน และมี Power 6 โทษ Blocked สุดท้ายกี่เปอร์เซ็นต์", blockedPenalty(3, 6), [6, 24, 30], 1,
+            "10% × 3 = 30% หัก Power 6 ได้ 24% แต่โทษสูงสุดถูกจำกัดไว้ที่ 20% จึงเหลือ 20%", (value) => `${value}%`) },
+        { id: "br-5", title: "Rush: เพิ่มคะแนนทันที", lines: [
+          "Rush ใช้ตอนสรุปเทิร์น **เพิ่ม Score ทันที**เท่ากับความเร็วปัจจุบัน แลกกับ Stamina 5% ของค่าสูงสุด",
+          "ใช้ได้เพียง {red|1 ครั้งต่อการแข่ง} ควรเก็บไว้ใช้ตอนที่คุ้มที่สุด",
+        ], facts: [
+          { title: "ผล", text: "Score เพิ่มเท่ากับความเร็วปัจจุบัน (ปัดเป็นจำนวนเต็ม อย่างน้อย 1)" },
+          { title: "ราคา", text: "Stamina 5% ของค่าสูงสุด อย่างน้อย 1" },
+          { title: "ข้อจำกัด", text: "ใช้ได้ 1 ครั้งต่อการแข่ง ใช้ตอนสรุปเทิร์น" },
+        ] },
+        { id: "br-6", title: "Quiz: ราคาของ Rush", lines: ["ลองคำนวณต้นทุน Rush"],
+          quiz: numeric("br-q3", "นักวิ่งที่มี Stamina 6 มี Stamina สูงสุด 1,400 ใช้ Rush แล้วเสีย Stamina เท่าไร", rushStaminaCost(6), [14, 140, 700], 1,
+            `5% ของ 1,400 = ${rushStaminaCost(6)}`) },
+        { id: "br-7", title: "Delay: ชะลอตัวเพื่อดึงคู่แข่งเข้ากลุ่ม", lines: [
+          "Delay ใช้เมื่อมีผู้ตามหลังในเลนเดียวกันหรือเลนติดกัน ที่อยู่เลยระยะ In Pack ไปเล็กน้อย",
+          "ผู้ใช้จะถอย Score เท่าที่จำเป็นเพื่อให้ระยะห่างเหลือเท่าระยะ In Pack ผู้ตามจึง{orange|กลับเข้ากลุ่ม} ไม่ใช่การผลักเขาไปข้างหน้า",
+        ], facts: [
+          { title: "เงื่อนไข", text: "มีผู้ตามหลังที่อยู่เลยระยะ In Pack แต่ห่างไม่เกินระยะ In Pack + 20" },
+          { title: "ผล", text: "คุณถอย Score เพื่อดึงผู้ตามเข้า In Pack" },
+          { title: "ข้อจำกัด", text: "ใช้ได้ 1 ครั้งต่อเทิร์น" },
+        ] },
+        { id: "br-8", title: "Quiz: จำนวนครั้งที่ใช้ได้", lines: ["ข้อสุดท้ายของบทนี้"],
+          quiz: choice("br-q4", "ข้อใดถูกต้อง", [
+            "Rush และ Delay ใช้ได้อย่างละ 1 ครั้งต่อการแข่ง", "Rush ใช้ได้ 1 ครั้งต่อการแข่ง ส่วน Delay ใช้ได้ 1 ครั้งต่อเทิร์น", "Rush ใช้ได้ 1 ครั้งต่อเทิร์น ส่วน Delay ใช้ได้ 1 ครั้งต่อการแข่ง", "ทั้งสองใช้ได้ไม่จำกัด"], 1,
+            "Rush ใช้ได้ 1 ครั้งต่อการแข่ง ส่วน Delay ใช้ได้ 1 ครั้งต่อเทิร์น") },
+        { id: "br-9", title: "เลือกใช้ Rush และ Delay เมื่อไร", lines: [
+          "{orange|Delay} ได้ผลเมื่อมันพาคุณเข้า {orange|In Pack} ในช่วงที่สายของคุณใช้เต๋า In Pack ได้ดีกว่า แต่ถ้าสายของคุณเด่นตอน Off Pack การ Delay จะ{red|ทำให้เสียเปรียบ}",
+          "{blue|Rush} ใช้ได้ครั้งเดียวต่อการแข่ง ใช้ได้ผลตอน{blue|พุ่งขึ้นไปเข้ากลุ่มข้างหน้า} แต่ถ้าคุณอยู่ In Pack อยู่แล้ว Rush อาจ{red|พาคุณหลุดกลุ่ม} และอย่าใช้ตอน Stamina ตึงเพราะอาจเกิด Fatigue ถ้าสถานการณ์ดีอยู่แล้ว ก็{green|ไม่ต้องทำอะไร}",
+          "ต่อไปคือสถานการณ์จริงของแต่ละสาย ดูแผนที่แล้วเลือกว่าควร Rush, Delay หรือไม่ทำอะไร พอกดตรวจคำตอบ ตัวคุณบนแผนที่จะขยับให้ดูว่าผลเป็นอย่างไร",
+        ], facts: [
+          { title: "Rush", text: "ใช้พุ่งเข้ากลุ่มข้างหน้าเมื่อ Stamina เหลือพอ ระวังหลุดกลุ่มถ้าอยู่ In Pack อยู่แล้ว" },
+          { title: "Delay", text: "ใช้เมื่อมีผู้ตามอยู่หลังเลยระยะ In Pack ไม่เกิน +20 และเต๋า In Pack ของสายคุณดีกว่า Off Pack" },
+          { title: "ไม่ทำอะไร", text: "เมื่อตารางเต๋าที่ใช้อยู่ดีอยู่แล้ว หรือ Stamina ตึงจนไม่ควรเสี่ยง" },
+        ] },
+        { id: "br-s1", title: "สถานการณ์ 1: สาย Pace", lines: ["ตอนสรุปเทิร์น ดูสถานการณ์ของสาย Pace แล้วตัดสินใจ"],
+          quiz: { ...choice("br-sq1", "คุณเป็น Off Pack และมีผู้ตามอยู่เลนติดกัน เลยระยะ In Pack ไปไม่มาก ควรทำอย่างไร", ["Rush", "Delay", "ไม่ทำอะไร"], 1,
+            `Pace ใน Phase 2 ตอน In Pack ได้ ${D("Pace", "Gold", 2)} เทียบกับ Off Pack ที่ได้ ${D("Pace", "White", 2)} การ Delay ถอยแค่ 8 Score ก็ดึงผู้ตามเข้า In Pack ได้ ส่วน Rush ไม่ได้เปลี่ยนสถานะ`),
+            visual: { scenario: { style: "Pace", phase: 2, turn: 5, totalTurns: 12, rushUsed: false, rushGain: 15, staminaPercent: 70, staminaLabel: "เหลือพอ (70%)", you: { score: 120, lane: 3 }, rivals: [{ score: 92, lane: 4, style: "late" }, { score: 175, lane: 2, style: "front" }] } } } },
+        { id: "br-s2", title: "สถานการณ์ 2: สาย Front", lines: ["ต่อไปเป็นสาย Front ซึ่งเด่นคนละแบบกับ Pace"],
+          quiz: { ...choice("br-sq2", "คุณเป็น Off Pack นำอยู่ในเลนเดียวกับผู้ตาม และใช้ Rush ไปแล้ว ควรทำอย่างไร", ["Rush", "Delay", "ไม่ทำอะไร"], 2,
+            `Front ใน Phase 3 ตอน Off Pack ได้ ${D("Front", "White", 3)} แต่ตอน In Pack เหลือ ${D("Front", "Gold", 3)} การ Delay จะดึงผู้ตามเข้ามาแล้วทำให้เสียเปรียบ และ Rush ใช้ไปแล้ว จึงไม่ต้องทำอะไร`),
+            visual: { scenario: { style: "Front", phase: 3, turn: 7, totalTurns: 12, rushUsed: true, rushGain: 18, staminaPercent: 55, staminaLabel: "เหลือพอ (55%)", you: { score: 160, lane: 2 }, rivals: [{ score: 130, lane: 2, style: "pace" }, { score: 95, lane: 5, style: "end" }] } } } },
+        { id: "br-s3", title: "สถานการณ์ 3: สาย Late", lines: ["สาย Late เด่นช่วงท้ายเกมตอนอยู่ในกลุ่ม"],
+          quiz: { ...choice("br-sq3", "คุณเป็น Off Pack มีผู้ตามอยู่เลนติดกัน และใช้ Rush ไปแล้ว ควรทำอย่างไร", ["Rush", "Delay", "ไม่ทำอะไร"], 1,
+            `Late ใน Phase 3 ตอน In Pack ได้ ${D("Late", "Gold", 3)} ส่วน Off Pack ได้ ${D("Late", "White", 3)} การ Delay ถอยแค่ 5 Score เพื่อเข้า In Pack จึงคุ้ม`),
+            visual: { scenario: { style: "Late", phase: 3, turn: 8, totalTurns: 12, rushUsed: true, rushGain: 18, staminaPercent: 60, staminaLabel: "เหลือพอ (60%)", you: { score: 140, lane: 3 }, rivals: [{ score: 115, lane: 4, style: "end" }, { score: 200, lane: 1, style: "front" }] } } } },
+        { id: "br-s4", title: "สถานการณ์ 4: สาย End", lines: ["สาย End ใกล้ช่วงปิดเกมแล้ว ลองดูว่า Rush ช่วยอะไรได้บ้าง"],
+          quiz: { ...choice("br-sq4", "คุณเป็น Off Pack มีกลุ่มอยู่ข้างหน้าห่างไปเล็กน้อย ยังไม่เคยใช้ Rush Stamina เหลือพอ และเหลือ Run อีก 1 ครั้ง ควรทำอย่างไร", ["Rush", "Delay", "ไม่ทำอะไร"], 0,
+            `End ใน Phase 4 ตอน In Pack ได้ ${D("End", "Gold", 4)} ดีกว่าตอน Off Pack ที่ได้ ${D("End", "White", 4)} Rush พุ่งคุณไปข้างหน้าเข้ากลุ่มได้ ส่วน Delay ใช้ไม่ได้เพราะไม่มีผู้ตามอยู่ใกล้พอ`),
+            visual: { scenario: { style: "End", phase: 4, turn: 11, totalTurns: 12, rushUsed: false, rushGain: 18, staminaPercent: 60, staminaLabel: "เหลือพอ (60%)", you: { score: 150, lane: 3 }, rivals: [{ score: 178, lane: 3, style: "late" }, { score: 184, lane: 4, style: "front" }, { score: 100, lane: 5, style: "pace" }] } } } },
+        { id: "br-s5", title: "สถานการณ์ 5: Stamina ตึง", lines: ["ข้อสุดท้าย สาย Pace อีกครั้ง แต่คราวนี้ดู Stamina ด้วย"],
+          quiz: { ...choice("br-sq5", "คุณเป็น In Pack อยู่แล้ว ยังไม่เคยใช้ Rush แต่ Stamina เหลือพอจ่าย Run ถัดไปพอดีเท่านั้น ควรทำอย่างไร", ["Rush", "Delay", "ไม่ทำอะไร"], 2,
+            `Pace ใน Phase 2 ตอน In Pack ได้ ${D("Pace", "Gold", 2)} ดีอยู่แล้ว ส่วน Rush เสีย Stamina 5% ของค่าสูงสุด ทำให้พลังไม่พอจ่าย Run ถัดไปและเกิด Fatigue จึงไม่ควรทำอะไร`),
+            visual: { scenario: { style: "Pace", phase: 2, turn: 5, totalTurns: 12, rushUsed: false, rushGain: 14, staminaTight: true, staminaPercent: 15, staminaLabel: "ตึง (พอจ่าย Run ถัดไปพอดี)", you: { score: 120, lane: 3 }, rivals: [{ score: 108, lane: 2, style: "front" }, { score: 70, lane: 5, style: "end" }] } } } },
+      ],
+    },
+    reroll: {
+      id: "reroll",
+      title: "Reroll และ Wit Reroll",
+      summary: "ทอยคะแนนรวมในเทิร์น ใหม่เมื่อผลไม่ดี และรู้ว่า Wit Reroll ต่างจาก Reroll ปกติอย่างไร",
+      icon: "reroll",
+      guide: "stats-skills-zone",
+      steps: [
+        { id: "rr-1", title: "Reroll ปกติ", lines: [
+          "หลัง Run จะมีปุ่ม Reroll ให้กดหากยังใช้ได้ ระบบคำนวณผลใหม่จากสถานะเดิมของเทิร์นนั้น แล้วแทนที่ Score ของ Run เดิม",
+          "ผู้เล่นเริ่มแข่งด้วย {orange|Reroll ปกติ 2 ครั้ง} ผลใหม่{red|ไม่ได้ดีกว่าเดิมเสมอไป}",
+        ], facts: [
+          { title: "จำนวนครั้ง", text: "เริ่มแข่งด้วย Reroll ปกติ 2 ครั้ง" },
+          { title: "ผลใหม่แทนผลเดิม", text: "ผลใหม่อาจต่ำกว่าเดิมก็ได้ ต้องตัดสินใจก่อนกด" },
+        ] },
+        { id: "rr-2", title: "Wit Reroll", lines: [
+          "Wit Reroll เป็นอีกชุด 2 ครั้ง ใช้ได้เมื่อผลเต๋าพื้นฐานต่ำกว่า**เกณฑ์ของ Wit** นักวิ่ง และผลใหม่จะ{green|ดีกว่าผลเดิม}",
+          "ค่า Wit ยิ่งสูง เกณฑ์ที่ต้องต่ำกว่าก็ยิ่งสูง จึงใช้ได้ง่ายขึ้น",
+        ], facts: [
+          { title: "จำนวนครั้ง", text: "Wit Reroll 2 ครั้ง แยกจาก Reroll ปกติ" },
+          { title: "เงื่อนไข", text: "ผลเต๋าพื้นฐานต้องต่ำกว่าเกณฑ์ Wit ของนักวิ่ง" },
+          { title: "รับประกัน", text: "ผลใหม่ดีกว่าผลเดิมหลังคิดโทษเลนและ Stamina แล้ว" },
+        ] },
+        { id: "rr-lab", title: "ลองกด Reroll ทั้ง 2 แบบ", lines: [
+          "ลองกด {orange|Run} เพื่อทอยครั้งแรก แล้วลองกดปุ่ม {orange|สุ่มใหม่} ดูว่าผลใหม่แทนผลเดิม และอาจต่ำลงได้",
+          "ส่วน {green|Wit Reroll} จะกดได้เฉพาะตอนผลเต๋าพื้นฐานต่ำกว่าเกณฑ์ และผลใหม่จะดีกว่าเดิมเสมอ ลองทอยหลายรอบดูความต่าง",
+        ], widget: "reroll-lab" },
+        { id: "rr-3", title: "Quiz: Wit กับ Wit Reroll", lines: ["ข้อนี้ไม่ต้องคำนวณ แค่เทียบสองนักวิ่ง"],
+          quiz: choice("rr-q1", "นักวิ่ง A มี Wit 8 และนักวิ่ง B มี Wit 4 (ความถนัดเท่ากัน) ใครใช้ Wit Reroll ได้ง่ายกว่า", [
+            "นักวิ่ง A (Wit 8)", "นักวิ่ง B (Wit 4)", "ง่ายเท่ากัน", "ขึ้นกับ Stamina"], 0,
+            "ค่า Wit ยิ่งสูง เกณฑ์ที่ผลเต๋าพื้นฐานต้องต่ำกว่าก็ยิ่งสูง จึงใช้ Wit Reroll ได้ง่ายขึ้น นักวิ่ง A จึงใช้ได้ง่ายกว่า") },
+        { id: "rr-4", title: "Quiz: เมื่อไรใช้ Wit Reroll", lines: ["ข้อสุดท้ายของบทนี้"],
+          quiz: choice("rr-q2", "Wit Reroll ใช้ได้เมื่อไร", [
+            "ผลเต๋าพื้นฐานต่ำกว่าเกณฑ์ Wit ของนักวิ่ง", "ทุกเทิร์นโดยไม่จำกัด", "เมื่อ Stamina เต็ม", "ก่อนกด Run"], 0,
+            "Wit Reroll ใช้ได้เมื่อผลเต๋าพื้นฐานต่ำกว่าเกณฑ์ Wit ของนักวิ่ง และมีสิทธิ์เหลือ") },
+      ],
+    },
+    skillWeb: {
+      id: "skill-web", title: "ลองติดตั้งสกิลแบบเว็บจริง", lines: [
+        "ก่อนแข่ง คุณต้องติดตั้งสกิลลงช่อง 4 ช่องที่หน้า {orange|Skills} บนเว็บ คลิกการ์ดสกิลที่ต้องการ แล้วเลือก {orange|ใส่ในช่อง} ที่จะติดตั้ง",
+        "ลองฝึกตรงนี้ได้เลย ที่นี่ไม่มีอะไรถูกบันทึกลงโปรไฟล์ ระหว่างแข่งในห้องใช้สกิลด้วย /game skill",
+      ], widget: "skills-sandbox",
+    },
+    zoneWeb: {
+      id: "zone-web", title: "ลองตั้ง Zone แบบเว็บจริง", lines: [
+        "Zone ตั้งที่หน้า {orange|Profile} บนเว็บ กดไอคอนแก้ไขที่การ์ดโซน แล้วกระจายแต้ม 5 แต้มในหน้าต่างจัดการโซน จากนั้นกดบันทึก",
+        "ลองฝึกตรงนี้ได้เลย ที่นี่ไม่มีอะไรถูกบันทึก ระหว่างแข่งดูตัวอย่างผลของ Zone ได้ด้วย /zone_preview",
+      ], widget: "zone-sandbox",
+    },
+    practiceRace: {
+      id: "practice-race",
+      title: "ลองวิ่งสนามจริง (Pre-Race)",
+      summary: "เตรียม Stats สกิล และ Zone แล้วลงแข่งสนาม Pre-Race (Mile 1,600 m) 8 เทิร์นกับ rookie 8 คน ใช้ข้อมูลฝึก ไม่กระทบโปรไฟล์",
+      icon: "flag",
+      guide: "races",
+      steps: [
+        { id: "pr-1", title: "ถึงเวลาลงสนาม", lines: [
+          "ถึงเวลาลงสนามจริงแล้ว ครั้งนี้คุณจะวิ่งสนาม {orange|Pre-Race} 8 เทิร์น แข่งกับนักวิ่ง rookie 8 คนแบบเดียวกับห้อง Debut",
+          "ที่นี่เป็นการฝึก ใช้ข้อมูลฝึกทั้งหมด {green|ไม่กระทบโปรไฟล์} ของคุณ เตรียม Stats สกิล และ Zone ให้พร้อม แล้วใช้ทุกอย่างที่เรียนมาแข่งทีละเทิร์น",
+        ], image: { src: raceImageMap.Debut, alt: "สนาม Pre-Race", caption: "Pre-Race · Turf 1,600 m · 8 เทิร์น" },
+          facts: [
+            { title: "1 · เตรียมตัว", text: "เลือกสายวิ่ง จัด Stats สกิล 4 ช่อง และ Zone 5 แต้ม" },
+            { title: "2 · ลงแข่ง", text: "หน้าเต็มจอ พิมพ์ /game run, /game skill และ /game lane เองเหมือนใน Discord" },
+            { title: "3 · ชนะแล้วจบ", text: "ชนะอันดับ 1 แล้วกด “ยืนยันจบการสอน” เพื่อจบหลักสูตร" },
+          ] },
+        { id: "pr-2", title: "เตรียมตัวและลงแข่ง", gate: "race-win", lines: [
+          "เริ่มจากเตรียมตัวทั้ง 3 ส่วนเรียงลงมา คือ สายวิ่งและ Stats, สกิล และ Zone แล้วกดปุ่ม {orange|เริ่มแข่ง Pre-Race} มุมขวาล่าง ระบบจะพาไปหน้าแข่งเต็มจอ",
+          "ในหน้าแข่งคุณต้อง{green|พิมพ์คำสั่งเอง} เช่น /game run ถ้าลืมคำสั่งกดปุ่ม {orange|ไกด์คำสั่ง} มุมบน และผู้ฝึกสอนจะคอยแนะนำเป็นช่วงๆ ชนะอันดับ 1 เมื่อไรก็กดยืนยันจบการสอนได้ ลองแข่งใหม่ได้ไม่จำกัด",
+        ], widget: "practice-race" },
+      ],
+    },
+    comboLab: {
+      id: "combo-lab", title: "รวมสกิลและ Zone ให้แรงขึ้น", lines: [
+        "ในเกมจริง ใช้สกิลได้{orange|มากกว่า 1 ตัวต่อเทิร์น} ตราบที่ผ่านเงื่อนไข มี Mana พอ และไม่อยู่ใน Cooldown แล้วใช้ Zone เพิ่มได้อีก 1 ครั้งต่อการแข่ง",
+        "ผลแบบ {green|รอบนี้} ของทุกตัวจะ{orange|รวมกัน}ใน Run เดียว ทั้งแต้มบวก ลูกเต๋าที่เพิ่ม และขั้นต่ำ/สูงสุดของเต๋า ลองเปิดทีละตัวแล้วกด Run ดูลูกเต๋าและคะแนน เทียบกับค่าเฉลี่ยตอนไม่ใช้อะไรเลย",
+      ], widget: "combo-lab",
+    },
+    comboQ1: {
+      id: "combo-1", title: "Quiz: ใช้ได้กี่สกิลต่อเทิร์น", lines: ["ลองคิดเลขง่ายๆ จากการทดลองเมื่อครู่"],
+      quiz: numeric("combo-q1", "นักวิ่งมี Mana 130 สกิลแต่ละตัวต้นทุน 60 Mana และเข้าเงื่อนไขทุกตัว ใช้สกิลได้กี่ตัวในเทิร์นเดียว", 2, [1, 3, 4], 1,
+        "สกิลตัวละ 60 ใช้ 2 ตัวหมด 120 เหลือ 10 ซึ่งไม่พอตัวที่ 3 จึงใช้ได้ 2 ตัว"),
+    },
+    comboQ2: {
+      id: "combo-2", title: "Quiz: รวมผลในรอบเดียว", lines: ["ข้อสุดท้ายของเรื่องการรวมผล"],
+      quiz: numeric("combo-q2", `ใช้ Zone “เพิ่มคะแนนรวมในเทิร์น” 2 ระดับ (+${zoneEffect("flat", 2)}) พร้อมสกิลที่ให้โบนัส +20 ใน Run เดียวกัน ได้โบนัสคะแนนเพิ่มรวมเท่าไร`, zoneEffect("flat", 2) + 20, [20, 40, 80], 2,
+        `ผลแบบรอบนี้รวมกันใน Run เดียว ${zoneEffect("flat", 2)} + 20 = ${zoneEffect("flat", 2) + 20}`, (value) => `+${value}`),
+    },
+    speedSteps: [
+      { id: "speed-1", title: "ความเร็วปัจจุบันของนักวิ่ง", lines: [
+        "ก่อนไปอ่านผลทอย ต้องรู้จัก {blue|ความเร็วปัจจุบัน} ก่อน เพราะมันกำหนดว่า{orange|เต๋าแต่ละลูกมีค่าสูงสุดเท่าไร} ยิ่งเร็วเต๋ายิ่งสูง",
+        "ความเร็วเริ่มต้นมาจากสายวิ่ง บวก 0.5 ต่อ Speed 1 แต้ม และเพิ่มได้ไม่เกิน{red|เพดาน}ของ Phase ที่อยู่ ค่าสูงสุดของเต๋าเท่ากับความเร็วปัจจุบัน ส่วนค่าต่ำสุดคือ 1 ใน 4 ของค่าสูงสุด",
+      ], infographic: { type: "cards", banner: "ยิ่งเร็ว เต๋ายิ่งสูง", items: [
+        { icon: "speed", accent: "blue", tag: "1 · ออกตัว", title: "เริ่มจากค่าของสายวิ่ง", value: `${rules.maxSpeedPhase.Pace.start} หรือ ${rules.maxSpeedPhase.Late.start}`, text: `Front/Pace เริ่ม ${rules.maxSpeedPhase.Pace.start} · Late/End เริ่ม ${rules.maxSpeedPhase.Late.start} แล้วบวกเพิ่มตาม Speed ของคุณ` },
+        { icon: "limit", accent: "red", tag: "2 · เพดาน", title: "เร็วขึ้นได้แค่ระดับหนึ่ง", value: "ท้ายเกมสูงกว่า", text: "ใกล้ท้ายเกมเพดานยิ่งสูง และ Speed ของคุณช่วยยกเพดานให้" },
+        { icon: "run", accent: "orange", tag: "3 · เต๋า", title: "ความเร็ว = ค่าสูงสุดของเต๋า", value: "เช่น 22 → 5–22", text: "ค่าต่ำสุดของเต๋าคือ ¼ ของค่าสูงสุด" },
+      ] } },
+      { id: "speed-2", title: "ค่าเร่งความเร่ง", lines: [
+        "ความเร็วไม่ได้เท่าเดิมทั้งเกม ทุกเทิร์นจะ{blue|เร่ง}ขึ้นตาม{orange|ค่าเร่งความเร่ง} ซึ่งมาจาก Power ของคุณ (Power ยิ่งสูงยิ่งเร่งไว) และแต่ละสายเร่งแรงไม่เท่ากันในแต่ละ Phase",
+        "ลองปรับสายวิ่ง Speed และ Power ในกราฟด้านล่าง ดูว่าความเร็วและช่วงของเต๋าเปลี่ยนอย่างไร สังเกตเนินขึ้นที่ลดความเร็ว 5% และลองเทียบ Power ต่ำกับสูง",
+      ], facts: [
+        { title: "สกิลและ Zone ที่เพิ่มความเร่ง", text: "เหมือนเร่งเพิ่มอีก 1 ระดับทันที ตามจำนวนระดับของสกิลหรือ Zone" },
+        { title: "Rush", text: "เพิ่ม Score เท่ากับความเร็วปัจจุบัน จึงยิ่งเร็วยิ่งได้มาก" },
+        { title: "ความถนัดสนาม (Track)", text: "คูณค่าเร่งเป็นขั้นสุดท้าย ส่วน Speed เป็นตัวยกเพดานและความเร็วเริ่มต้น" },
+      ], widget: "speed-lab" },
+      { id: "speed-3", title: "Quiz: อะไรทำให้เร่งเร็วขึ้น", lines: ["ลองทบทวนจากกราฟเมื่อครู่"],
+        quiz: choice("speed-q1", "ค่าสถานะไหนมีผลต่อความเร็วที่เพิ่มขึ้นในแต่ละเทิร์นโดยตรง", ["Speed", "Stamina", "Power", "Wit"], 2,
+          "Power เป็นตัวกำหนดค่าเร่งต่อเทิร์น (ค่าเร่ง = 0.6 + ค่าสายวิ่งตาม Phase × Power × 2) ส่วน Speed ยกความเร็วเริ่มต้นและเพดาน ไม่ได้เร่งเอง") },
+      { id: "speed-4", title: "Quiz: ช่วงของเต๋า", lines: ["ข้อสุดท้ายของเรื่องความเร็ว"],
+        quiz: choice("speed-q2", "ความเร็วปัจจุบัน 22 เต๋าแต่ละลูกมีค่าตั้งแต่เท่าไรถึงเท่าไร (ยังไม่รวมโบนัสอื่น)", ["1–22", "5–22", "11–22", "5–25"], 1,
+          "ค่าสูงสุดเท่ากับความเร็วปัจจุบัน 22 และค่าต่ำสุดคือ 1 ใน 4 ของค่าสูงสุด ปัดลง = 5") },
+    ],
+    prepStrategy: {
+      id: "prep-strategy", title: "แนวทางตัดสินใจในสนาม", lines: [
+        "ก่อนไปสอบรวม ลองดูแนวทางตัดสินใจที่ใช้ได้จริง ฉันสรุปไว้เป็นข้อ ๆ ด้านล่าง",
+      ], facts: [
+        { title: "เลือกสไตล์ที่ถนัดสูง", text: "ดูตาราง In Pack และ Off Pack ก่อนตัดสินใจว่าจะไล่กลุ่มหรือหนีเดี่ยว" },
+        { title: "Stamina ต่ำ", text: "พิจารณาเลนในหรือเกาะ Draft แทนการใช้เลนนอก" },
+        { title: "ระวัง Blocked", text: "อย่าเปลี่ยนเข้าเลนเดียวกับคู่แข่งที่อยู่หน้า ถ้าผลของคุณมีแนวโน้มวิ่งผ่าน" },
+        { title: "เก็บของดีไว้ถูกจังหวะ", text: "เก็บ Zone และสกิลไว้ใช้ใน Phase ที่สไตล์ของคุณเด่นหรือช่วงท้าย" },
+        { title: "Rush และ Delay", text: "ใช้ Rush เพิ่ม Score ทันที หรือใช้ Delay ดึงผู้ตามเข้ากลุ่มตามจังหวะที่ต้องการ" },
+      ],
+    },
+  };
+}

@@ -29,7 +29,7 @@ export function formatReplayAction(action) {
     case "lane_change_queued": return `เตรียมเปลี่ยนเลน ${data.from_lane ?? "?"} → ${data.to_lane ?? "?"}`;
     case "zone": return `ใช้ Zone${data.zone_name ? ` ${data.zone_name}` : ""}`;
     case "rush": return `ใช้ Rush เพิ่ม ${data.move_forward ?? 0} คะแนน`;
-    case "block": return `ใช้ Block ถอย ${data.move_back ?? 0} คะแนน`;
+    case "block": return `ใช้ Delay ถอย ${data.move_back ?? 0} คะแนน`;
     case "blocked": return `Blocked ระหว่างวิ่ง${data.blocked_count ? ` · ผ่านคู่แข่งในเลนเดียวกัน ${data.blocked_count} คน` : ""}`;
     case "draft": return "ได้รับโบนัส Draft";
     case "reroll": return `ทอยใหม่${data.rerolls_left != null ? ` · เหลือ ${data.rerolls_left} ครั้ง` : ""}`;

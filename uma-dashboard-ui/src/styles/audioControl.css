@@ -1,0 +1,30 @@
+/* Audio control. Literal px >= 14 for font sizes (the build's desktop font-floor plugin rewrites smaller ones). */
+.audio-control { position: relative; display: inline-flex; }
+.audio-btn { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 1px solid var(--uma-border, #d9e6d2); border-radius: 10px; background: #fff; color: var(--uma-primary-dark, #39782d); cursor: pointer; }
+.audio-btn:hover, .audio-btn[aria-expanded="true"] { background: var(--uma-bg-soft, #edf8e5); }
+.audio-btn:focus-visible, .audio-panel button:focus-visible, .audio-panel input:focus-visible { outline: 3px solid #3f87e8; outline-offset: 2px; }
+.audio-panel { position: absolute; z-index: 80; top: calc(100% + 10px); right: 0; display: grid; gap: 14px; width: 296px; max-width: calc(100vw - 24px); padding: 16px; border: 1px solid var(--uma-border, #d9e6d2); border-radius: 18px; background: #fff; box-shadow: 0 16px 36px rgba(29, 79, 163, .22); color: var(--uma-ink, #29392d); text-align: left; }
+.audio-panel h3 { margin: 0; font-size: 16px; font-weight: 900; }
+.audio-row { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; align-items: start; }
+.audio-row-toggle { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 12px; background: var(--uma-primary, #65b846); color: #fff; cursor: pointer; }
+.audio-row.is-muted .audio-row-toggle { background: #c7d1de; }
+.audio-row-main { display: grid; gap: 4px; min-width: 0; }
+.audio-row-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.audio-row-top label { font-size: 15px; font-weight: 800; }
+.audio-row-top b { color: #e8741a; font-size: 14px; font-weight: 900; }
+.audio-row.is-muted .audio-row-top b { color: var(--uma-muted, #718071); }
+.audio-row-main small { color: var(--uma-muted, #718071); font-size: 14px; font-weight: 600; }
+.audio-panel input[type="range"] { width: 100%; height: 6px; margin: 8px 0; border-radius: 999px; background: linear-gradient(90deg, var(--uma-primary, #65b846) var(--audio-fill, 0%), #e3ebe0 var(--audio-fill, 0%)); accent-color: var(--uma-primary, #65b846); -webkit-appearance: none; appearance: none; cursor: pointer; }
+.audio-panel input[type="range"]::-webkit-slider-thumb { width: 18px; height: 18px; border: 3px solid #fff; border-radius: 50%; background: #e8741a; box-shadow: 0 1px 4px rgba(0, 0, 0, .35); -webkit-appearance: none; appearance: none; }
+.audio-panel input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border: 3px solid #fff; border-radius: 50%; background: #e8741a; box-shadow: 0 1px 4px rgba(0, 0, 0, .35); }
+.audio-panel input[type="range"]:disabled { opacity: .45; cursor: not-allowed; }
+@media (max-width: 760px) {
+  .audio-panel { position: fixed; top: 64px; right: 12px; left: 12px; width: auto; max-width: none; }
+}
+
+/* Topbar has 11 nav items plus the audio button: tighten spacing on narrower desktops so nothing collides. */
+@media (min-width: 1180px) and (max-width: 1459px) {
+  body .topbar .game-nav-btn.game-nav-btn { padding: 0 5px; }
+  body .topbar.topbar { gap: 8px; padding-inline: 16px; }
+  body .topbar .dashboard-title.dashboard-title { font-size: 17px; }
+}

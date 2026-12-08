@@ -20,10 +20,10 @@ export const SYSTEM_TOPICS = [
   },
   {
     id: "lanes", label: "Lanes", title: "เลือกเส้นทางของจังหวะแซง",
-    caption: "6 เลน 6 ต้นทุนพลัง เลือกจังหวะ Draft หลบการบัง และใช้ Block เพื่อกลับเข้ากลุ่ม",
+    caption: "6 เลน 6 ต้นทุนพลัง เลือกจังหวะ Draft หลบการบัง และใช้ Delay เพื่อกลับเข้ากลุ่ม",
     intro: "เลนที่ดีช่วยเก็บพลังและเปิดทางแซง อ่านคู่แข่งล่วงหน้าก่อนเลือกตำแหน่งในเทิร์นถัดไป",
     image: lanesImage, imageAlt: "ตำแหน่งนักวิ่งบนสนาม 6 เลน",
-    sections: [["lane-basics", "เลนและการเปลี่ยนเลน"], ["lane-cost", "ต้นทุน Stamina"], ["draft", "วิ่งตามเพื่อ Draft"], ["blocked", "เมื่อถูกบังระหว่างวิ่ง"], ["block-action", "แอ็กชัน Block / Rush"]],
+    sections: [["lane-basics", "เลนและการเปลี่ยนเลน"], ["lane-cost", "ต้นทุน Stamina"], ["draft", "วิ่งตามเพื่อ Draft"], ["blocked", "เมื่อถูกบังระหว่างวิ่ง"], ["block-action", "แอ็กชัน Delay / Rush"]],
   },
   {
     id: "running-styles", label: "Running Styles", title: "สี่สายวิ่ง สี่จังหวะทำเกม",

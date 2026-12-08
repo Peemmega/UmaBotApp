@@ -52,7 +52,7 @@ function formatRaceAction(action) {
   if (type === "zone") return `ใช้ Zone ${data.zone_name || "-"}`;
   if (data.summary) return String(data.summary);
   if (type === "rush") return `ใช้ Rush +${data.move_forward ?? "-"}`;
-  if (type === "block") return `ใช้ Block ถอย ${data.move_back ?? "-"}`;
+  if (type === "block") return `ใช้ Delay ถอย ${data.move_back ?? "-"}`;
   return action?.action_type || "-";
 }
 

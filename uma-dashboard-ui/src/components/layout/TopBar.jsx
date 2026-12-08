@@ -4,6 +4,7 @@ import { Bell, LogOut, Menu, X } from "lucide-react";
 import discordIcon from "../../assets/icons/discord_icon.webp";
 import mailIcon from "../../assets/icons/mail_icon.webp";
 import { playSound } from "../../utils/soundManager";
+import AudioControl from "../AudioControl";
 
 export default function TopBar({
   unreadCount = 0,
@@ -66,6 +67,8 @@ export default function TopBar({
               <Bell size={18} /><span className="topbar-action-label">แจ้งเตือน</span>
             </button>
           )}
+
+          <AudioControl />
 
           <a
             className="discord-btn"

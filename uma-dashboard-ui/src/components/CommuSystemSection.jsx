@@ -42,7 +42,7 @@ export default function CommuSystemSection({ onNavigate }) {
     return () => clearTimeout(timer);
   }, [activeIndex, paused, reducedMotion]);
   return <section className="commu-system" id="race-system" aria-labelledby="commu-system-title">
-    <header className="commu-system-heading"><h2 id="commu-system-title">ระบบการแข่ง</h2></header>
+    <header className="commu-system-heading"><h2 id="commu-system-title"><span className="home-title-gem" aria-hidden="true">✦</span> RACE SYSTEM <span className="home-title-gem" aria-hidden="true">✦</span></h2><p>ระบบการแข่ง</p></header>
     <div className="commu-system-stage" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
       {[-1, 1].map((offset) => {
         const preview = SYSTEM_TOPICS[(activeIndex + offset + SYSTEM_TOPICS.length) % SYSTEM_TOPICS.length];

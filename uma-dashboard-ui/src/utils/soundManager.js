@@ -2,6 +2,7 @@ import openSound from "../assets/sounds/click.mp3";
 import closeSound from "../assets/sounds/close.mp3";
 import clickSound from "../assets/sounds/click.mp3";
 import saveSound from "../assets/sounds/click.mp3";
+import { getAudioSettings, updateAudioSettings } from "./audioSettings";
 
 const sounds = {
   open: new Audio(openSound),
@@ -10,34 +11,33 @@ const sounds = {
   save: new Audio(saveSound),
 };
 
-let enabled = true;
-let volume = 0.25;
-
 export function playSound(name) {
-  if (!enabled) return;
+  const { sfxEnabled, sfxVolume } = getAudioSettings();
+  if (!sfxEnabled) return;
 
   const sound = sounds[name];
   if (!sound) return;
 
   sound.pause();
   sound.currentTime = 0;
-  sound.volume = volume;
+  sound.volume = sfxVolume;
   sound.play().catch(() => {});
 }
 
 export function setSoundEnabled(value) {
-  enabled = value;
+  updateAudioSettings({ sfxEnabled: Boolean(value) });
 }
 
 export function toggleSound() {
-  enabled = !enabled;
-  return enabled;
+  const next = !getAudioSettings().sfxEnabled;
+  updateAudioSettings({ sfxEnabled: next });
+  return next;
 }
 
 export function isSoundEnabled() {
-  return enabled;
+  return getAudioSettings().sfxEnabled;
 }
 
 export function setSoundVolume(value) {
-  volume = Math.max(0, Math.min(1, value));
+  updateAudioSettings({ sfxVolume: value });
 }

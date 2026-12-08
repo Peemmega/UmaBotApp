@@ -79,14 +79,14 @@ body .home-month-panel::before { content: none; }
 body .home-month-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 body .home-month-heading h3 { margin: 2px 0 0; color: #1f3a66; font-weight: 800; }
 body .home-month-kicker { color: #3f87e8; font-weight: 800; }
-body .home-month-count { padding: 4px 14px; border-radius: 999px; background: #e7f1ff; color: #2f6fd0; font-weight: 800; }
+body .home-month-count { padding: 4px 14px; border-radius: 999px; background: #e7f1ff; color: #2e6527; font-weight: 800; }
 body .home-month-panel .home-month-carousel { position: relative; display: flex; flex-direction: column; min-height: 360px; }
 body .home-month-panel .news-listing-card.is-event { border: 0; border-radius: 20px; box-shadow: none; background: #fff; }
 body .home-month-panel .news-listing-card.is-event .news-listing-banner { border-radius: 18px; }
 body .home-month-panel .news-listing-card.is-event .news-listing-kind { background: #f0e8ff; color: #6a45c9; border-radius: 10px; }
 body .home-month-panel .news-listing-card.is-event h3 { color: #1b2f57; font-weight: 800; }
 body .home-month-panel .news-listing-card.is-event p { color: #6b7785; }
-body .home-month-panel .news-listing-card.is-event .news-listing-details { color: #2f6fd0; text-decoration: underline; text-underline-offset: 4px; }
+body .home-month-panel .news-listing-card.is-event .news-listing-details { color: #2e6527; text-decoration: underline; text-underline-offset: 4px; }
 .home-month-progress { height: 4px; margin: 10px 0 0; border-radius: 999px; background: #e7f1ff; overflow: hidden; }
 .home-month-progress span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #ffbd5c, #e8741a); transform-origin: left; animation: homeProgress 6.5s linear forwards; }
 .home-month-progress span.is-paused { animation-play-state: paused; }
@@ -115,7 +115,7 @@ body .home-event-item .news-listing-card.is-compact .news-listing-banner { overf
 body .home-event-item .news-listing-card:hover .news-listing-banner { transform: scale(1.04); }
 body .home-event-item .news-listing-content h3 { color: #1b2f57; font-weight: 800; }
 body .home-event-item .news-listing-content p { color: #707a89 !important; }
-body .home-event-item .news-listing-card.is-compact .news-listing-details { color: #2f6fd0; text-decoration: underline; text-underline-offset: 3px; justify-self: end; margin-left: auto; }
+body .home-event-item .news-listing-card.is-compact .news-listing-details { color: #2e6527; text-decoration: underline; text-underline-offset: 3px; justify-self: end; margin-left: auto; }
 body .home-event-item .news-listing-card.is-compact .news-listing-kind { border-radius: 8px; color: #fff; }
 body .home-event-item .news-listing-card.is-compact.is-event .news-listing-kind { background: #7b52d9; color: #fff; }
 body .home-event-item .news-listing-card.is-compact.is-race .news-listing-kind { background: #2f9ee0; }
@@ -274,9 +274,9 @@ body .home-hero-actions { margin-top: clamp(120px, 20vw, 260px); }
 
 /* ---------- News & Event: bold centered title, left card fills its column, arrows tucked on the card edge ---------- */
 body .home-section-heading { width: 100%; justify-items: center; text-align: center; margin-bottom: clamp(26px, 3.4vw, 44px); }
-body .home-section-heading h2 { width: 100%; justify-content: center; flex-wrap: wrap; gap: clamp(8px, 1.6vw, 22px); font-size: clamp(36px, 6.4vw, 88px); line-height: 1.05; text-align: center; text-shadow: 0 3px 0 #2f6fd0, 0 6px 0 #1f56b5, 0 10px 14px #0f3a8a66; }
-body .home-section-heading p { font-size: clamp(20px, 2.6vw, 34px); text-align: center; text-shadow: 0 2px 0 #2f6fd0, 0 4px 0 #1f56b5, 0 8px 10px #0f3a8a4d; }
-.home-title-gem { font-size: .5em; text-shadow: 0 0 12px #fff, 0 3px 0 #2f6fd0; }
+body .home-section-heading h2 { width: 100%; justify-content: center; flex-wrap: wrap; gap: clamp(8px, 1.6vw, 22px); font-size: clamp(36px, 6.4vw, 88px); line-height: 1.05; text-align: center; text-shadow: 0 3px 0 #2e6527, 0 6px 0 #1f56b5, 0 10px 14px #0f3a8a66; }
+body .home-section-heading p { font-size: clamp(20px, 2.6vw, 34px); text-align: center; text-shadow: 0 2px 0 #2e6527, 0 4px 0 #1f56b5, 0 8px 10px #0f3a8a4d; }
+.home-title-gem { font-size: .5em; text-shadow: 0 0 12px #fff, 0 3px 0 #2e6527; }
 
 @media (min-width: 1021px) {
   body .home-events-layout { align-items: stretch; }
@@ -324,3 +324,30 @@ body .home-events-layout > .home-view-all { grid-column: 2; grid-row: 2; justify
   body .home-month-panel, body .home-upcoming-panel, body .home-events-layout > .home-view-all { grid-column: 1; grid-row: auto; }
   body .home-upcoming-panel { display: block; }
 }
+
+/* ---------- News & Event heading: centered across the full section, plain white text (no shadow) ---------- */
+body .home-events > .home-section-heading { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; max-width: none; margin: 0 auto clamp(26px, 3.4vw, 44px); text-align: center; }
+body .home-events > .home-section-heading h2 { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; width: 100%; margin: 0; color: #fff; font-size: clamp(36px, 6.4vw, 88px); font-weight: 900; line-height: 1.05; text-align: center; text-shadow: none; }
+body .home-events > .home-section-heading p { width: 100%; margin: 0; color: #fff; font-size: clamp(16px, 2.6vw, 34px); font-weight: 800; text-align: center; text-shadow: none; }
+body .home-events > .home-section-heading .home-title-gem { text-shadow: none; }  
+
+/* News & Event heading: larger and more prominent */
+body .home-events > .home-section-heading h2 { gap: clamp(12px, 2.4vw, 36px); font-size: clamp(32px, 4vw, 128px) !important; font-weight: 900; letter-spacing: .02em; line-height: 1; }
+body .home-events > .home-section-heading p { margin-top: clamp(6px, 1vw, 14px); font-size: clamp(20px, 3.4vw, 30px) !important; font-weight: 800; letter-spacing: .02em; }
+body .home-events > .home-section-heading .home-title-gem { font-size: .45em; }
+
+/* ---------- Race System heading: same bilingual + stars style as News & Event (blue text for the light background) ---------- */
+body .commu-system > .commu-system-heading { display: flex; flex-direction: column; align-items: center; width: 100%; max-width: none; margin: 0 auto clamp(26px, 3.4vw, 44px); padding: 0; text-align: center; }
+body .commu-system > .commu-system-heading h2 { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: clamp(12px, 2.4vw, 36px); width: 100%; margin: 0; color: #2e6527; font-size: clamp(32px, 4vw, 128px) !important; font-weight: 900; letter-spacing: .02em; line-height: 1; text-align: center; text-shadow: none; }
+body .commu-system > .commu-system-heading p { width: 100%; margin: clamp(6px, 1vw, 14px) 0 0; color: #2e6527; font-size: clamp(20px, 3.4vw, 30px) !important; font-weight: 800; letter-spacing: .02em; line-height: 1.3; text-align: center; }
+body .commu-system > .commu-system-heading .home-title-gem { font-size: .45em; color: #f59a2e; text-shadow: none; }
+
+/* Hero logo: larger than the text column and offset to the left so it overhangs the ribbon/greeting (desktop) */
+@media (min-width: 761px) {
+  body .home-hero h1.home-hero-logo img { width: min(620px, 45vw); max-width: none; margin-left: clamp(-90px, -5vw, -30px); }
+}
+
+/* Section dot-nav: pinned to the right edge; active pill expands leftward */
+body .home-dotnav { left: auto; right: 12px; justify-items: end; }
+body .home-dotnav button { flex-direction: row-reverse; }
+body .home-dotnav button.is-active { padding-right: 0; padding-left: 8px; }
