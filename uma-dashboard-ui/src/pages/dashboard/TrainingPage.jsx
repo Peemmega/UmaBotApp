@@ -7,7 +7,7 @@ import rules from "../../data/systemGuideRules.json";
 import { DISTANCE_LABELS, PATH_INFO, TRACK_LABELS, buildCourse, getRace, phaseOf } from "../../data/trainingCourse";
 import { RACE_PATH_ICONS } from "../../data/racePathIcons";
 import { raceImageMap } from "../../utils/raceSchedule";
-import { AptitudeLab, DiceFrontPace, DiceLateEnd, DiceTableLab, LaneLab, ManaLab, PackLab, PathGuide, PrepBoard, RerollLab, RouteLab, ScenarioView, StatLab, ZoneLab } from "../../components/training/TrainingLabs";
+import { AptitudeLab, DiceFrontPace, DiceLateEnd, DiceTableLab, LaneTrackLab, ManaLab, PackLab, PathCostLab, PrepBoard, RerollLab, RouteLab, ScenarioView, StatLab, ZoneLab } from "../../components/training/TrainingLabs";
 import { TypedLines } from "../../components/training/Typewriter";
 import { SkillsSandbox, ZoneSandbox } from "../../components/training/WebSandbox";
 import { PracticeRace, RACE_READY_EVENT } from "../../components/training/PracticeRace";
@@ -35,9 +35,9 @@ const LABS = {
   "dice-front-pace": DiceFrontPace,
   "dice-late-end": DiceLateEnd,
   "apt-lab": AptitudeLab,
-  "path-guide": PathGuide,
+  "path-guide": PathCostLab,
+  "lane-track": LaneTrackLab,
   "route-lab": RouteLab,
-  "lane-lab": LaneLab,
   "mana-lab": ManaLab,
   "zone-lab": ZoneLab,
   "prep-board": PrepBoard,

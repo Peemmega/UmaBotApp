@@ -97,23 +97,6 @@ export function AptitudeLab() {
   </div>;
 }
 
-/* ---- Lesson 3: the four path types ---- */
-export function PathGuide() {
-  return <div className="training-lab">
-    <div className="training-path-grid">
-      {Object.values(PATH_INFO).map((path) => <div className={`training-path-card is-path-${path.id}`} key={path.id}>
-        <span className="training-path-icon"><img src={RACE_PATH_ICONS[path.id]} alt="" /></span>
-        <h4>{path.label} <small>{path.name}</small></h4>
-        <p>{path.detail}</p>
-        <strong>ต้นทุนเลน ×{path.multiplier}</strong>
-      </div>)}
-    </div>
-    <div className="training-phase-strip" aria-label="4 Phase ของการแข่ง">
-      {["Start", "Mid", "Late", "Last Spurt"].map((name, index) => <div key={name}><span>Phase {index + 1}</span><strong>{name}</strong></div>)}
-    </div>
-  </div>;
-}
-
 /* ---- Lesson 3: total lane stamina for a whole race ---- */
 export function RouteLab({ maxStat }) {
   const [raceId, setRaceId] = useState("YasudaKinen");
@@ -160,18 +143,60 @@ export function RouteLab({ maxStat }) {
 }
 
 /* ---- Lesson 3: lane x path cost table ---- */
-export function LaneLab() {
+function LaneCosts() {
   const [lane, setLane] = useState(2);
-  return <div className="training-lab">
-    <div className="training-lane-map" role="radiogroup" aria-label="เลือกเลน">
+  return <>
+    <div className="training-lane-map is-wide" role="radiogroup" aria-label="เลือกเลน">
       <span>วงใน</span>
-      {LANES.map((number) => <button type="button" role="radio" aria-checked={number === lane} className={number === lane ? "is-selected" : ""} key={number} onClick={() => setLane(number)}><b>{number}</b><em>{rules.laneCosts[number]} STA</em></button>)}
+      {LANES.map((number) => <button type="button" role="radio" aria-checked={number === lane} className={number === lane ? "is-selected" : ""} key={number} onClick={() => setLane(number)}><b>เลน {number}</b><em>{rules.laneCosts[number]} STA</em></button>)}
       <span>วงนอก</span>
     </div>
     <div className="training-lane-costs" aria-live="polite">
       {Object.values(PATH_INFO).map((path) => <div key={path.id}><img src={RACE_PATH_ICONS[path.id]} alt="" /><span>{path.label}</span><strong>{turnCost(lane, path.id, 2)} STA</strong></div>)}
     </div>
-    <p className="training-muted-line">ต้นทุนของเลน {lane} ตั้งแต่เทิร์น 2 เป็นต้นไป · เทิร์น 1 ใช้ฐาน 100 ทุกเลน · Draft ลดต้นทุนอีก {Math.round((1 - rules.draftFactor) * 100)}%</p>
+    <p className="training-muted-line">ต้นทุนของเลน {lane} ตั้งแต่เทิร์น 2 เป็นต้นไป · Draft ลดต้นทุนอีก {Math.round((1 - rules.draftFactor) * 100)}%</p>
+  </>;
+}
+
+/* ---- Lesson 4: the six lanes drawn like the Race Replay page, each with its Stamina cost ---- */
+export function LaneTrackLab() {
+  const myAvatar = useTrainingAvatar();
+  const [lane, setLane] = useState(3);
+  const players = useMemo(() => [{
+    id: "you", name: "คุณ", lane, current_lane: lane, running_style: "pace", display_number: 1,
+    progress_ratio: 0.3, pack_state: "out", track_avatar: myAvatar || mobImage("pace"),
+  }], [lane, myAvatar]);
+  return <div className="training-lab tf-pack-lab tf-lane-track">
+    <div className="race-replay-page">
+      <div className="race-replay-stage">
+        <div className="replay-lane-bands" aria-hidden="true">{LANES.map((number) => <span key={number} style={{ "--lane-y": `${packLaneY(number)}%` }} />)}</div>
+        <div className="replay-lane-labels" aria-hidden="true">{LANES.map((number) => <span key={number} style={{ "--lane-y": `${packLaneY(number)}%` }}><small>เลน</small>{number}</span>)}</div>
+        <RacePositionTrack players={players} currentUserId="you" label="เลนทั้ง 6 ของสนาม" />
+        <div className="tf-lane-chips" role="radiogroup" aria-label="เลือกเลน">
+          {LANES.map((number) => <button type="button" role="radio" aria-checked={number === lane} key={number}
+            className={number === lane ? "is-selected" : ""} style={{ "--lane-y": `${packLaneY(number)}%` }} onClick={() => setLane(number)}>
+            {number === 1 ? "เลนในสุด · " : number === 6 ? "เลยนอกสุด · " : ""}<b>{rules.laneCosts[number]} STA</b>
+          </button>)}
+        </div>
+      </div>
+      <div className="replay-field-key"><span>กดเลือกเลนเพื่อย้ายตัวละคร · ตัวเลขคือ Stamina ที่ต้องใช้ในเลนนั้นต่อเทิร์น</span></div>
+    </div>
+    <p className="training-muted-line">เลน {lane} ใช้ {rules.laneCosts[lane]} STA ต่อเทิร์น วงในถูกกว่าวงนอกเลนละ 10 STA · (เทิร์น 1 ทุกเลนใช้ฐาน 100 เท่ากัน)</p>
+  </div>;
+}
+
+/* ---- Lesson 4: path types and how each one changes the lane cost, in one panel ---- */
+export function PathCostLab() {
+  return <div className="training-lab">
+    <div className="training-path-grid">
+      {Object.values(PATH_INFO).map((path) => <div className={`training-path-card is-path-${path.id}`} key={path.id}>
+        <span className="training-path-icon"><img src={RACE_PATH_ICONS[path.id]} alt="" /></span>
+        <h4>{path.label} <small>{path.name}</small></h4>
+        <p>{path.detail}</p>
+        <strong>ต้นทุนเลน ×{path.multiplier}</strong>
+      </div>)}
+    </div>
+    <LaneCosts />
   </div>;
 }
 

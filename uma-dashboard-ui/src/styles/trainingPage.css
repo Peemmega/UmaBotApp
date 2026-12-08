@@ -882,3 +882,26 @@ body .tf-over-lesson { z-index: 6000; }
   .tf-rs-coach img { width: 44px; height: 44px; }
   .tf-rs-coach button { right: 56px; top: 4px; }
 }
+
+/* Lane stamina track (lesson 4): clickable cost chips drawn on each lane of the replay-style stage */
+.tf-lane-chips { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
+.tf-lane-chips button { position: absolute; top: var(--lane-y); right: 10px; transform: translateY(-50%); pointer-events: auto; padding: 4px 14px; border: 2px solid #c1d4b5; border-radius: 999px; background: #fff; color: #4c6544; font-size: 15px; font-weight: 700; cursor: pointer; }
+.tf-lane-chips button b { color: #d9772b; font-weight: 900; }
+.tf-lane-chips button.is-selected { border-color: #e8741a; background: #fdecd5; }
+.tf-lane-track .race-replay-page .race-replay-stage { height: 380px; }
+@media (max-width: 640px) {
+  .tf-lane-chips button { right: 4px; padding: 3px 8px; font-size: 13px; }
+}
+
+/* Lane picker spans the same width as the path cost cards below it */
+.training-lane-map.is-wide { display: grid; grid-template-columns: auto repeat(6, minmax(0, 1fr)) auto; gap: 10px; }
+.training-lane-map.is-wide button { min-width: 0; }
+.training-lane-map.is-wide > span:first-child { text-align: right; }
+@media (max-width: 640px) {
+  .training-lane-map.is-wide { gap: 4px; }
+  .training-lane-map.is-wide button { padding: 6px 2px; }
+  .training-lane-map.is-wide button em { font-size: 12px; }
+  .training-lane-map.is-wide > span { font-size: 12px; }
+}
+.training-lane-map.is-wide button b { font-size: 18px; white-space: nowrap; }
+@media (max-width: 640px) { .training-lane-map.is-wide button b { font-size: 14px; } }

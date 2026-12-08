@@ -18,9 +18,9 @@ export const PRACTICE_STAT_POOL = 20;
 
 export const PATH_INFO = {
   1: { id: 1, label: "ทางตรง", name: "Straight", multiplier: 1, detail: "ใช้ Stamina ตามฐานของเลน ไม่มีการปรับค่าเต๋าจากเส้นทางเพิ่มเติม" },
-  2: { id: 2, label: "ทางโค้ง", name: "Curve", multiplier: 1, detail: "แคปเต๋าลดลง 5 แล้วต่อ 1 ค่า Wit จะเพิ่มค่าทั้งค่าสูงสุดและค่าต่ำสุดของเต๋าในเทิร์นนั้น" },
-  3: { id: 3, label: "เนินขึ้น", name: "Uphill", multiplier: 2, detail: "โบนัส Power ×3 และลดความเร็วปัจจุบัน 5% หนึ่งครั้ง ใช้ Stamina เพิ่มเป็น 2 เท่า" },
-  4: { id: 4, label: "เนินลง", name: "Downhill", multiplier: 0, detail: "เพิ่มแคปและค่าต่ำสุดของเต๋าตาม Wit x1.5 และไม่เสียพลังจากเลน" },
+  2: { id: 2, label: "ทางโค้ง", name: "Curve", multiplier: 1, detail: "ลดหน้าลูกเต๋าลง 5, ทุก ๆ 1 ค่า Wit จะเพิ่มค่าทั้งค่าสูงสุดและค่าต่ำสุดของหน้าลูกเต๋าในเทิร์นนั้น" },
+  3: { id: 3, label: "เนินขึ้น", name: "Uphill", multiplier: 2, detail: "โบนัสคะแนนจาก Power ×3 และลดความเร็วปัจจุบัน 5% หนึ่งครั้ง และใช้ Stamina เพิ่มเป็น 2 เท่า" },
+  4: { id: 4, label: "เนินลง", name: "Downhill", multiplier: 0, detail: "เพิ่มค่าทั้งค่าสูงสุดและค่าต่ำสุดของหน้าลูกเต๋าในเทิร์นนั้นตามค่า Wit x1.5 และไม่เสีย Stamina จากเลน" },
 };
 
 export const ZONE_FIELDS = [
@@ -125,8 +125,8 @@ export function buildCourse({ maxStat = rules.maxCoreStats.main } = {}) {
             "ระบบใช้เฉพาะความถนัดที่ตรงกับพื้นสนาม ระยะ และสายวิ่งที่เลือกในการแข่งนั้น สนามนี้คือ Turf ระยะ Long และเลือกสายวิ่ง Late ตัวอื่นไม่มีผลในรอบนี้"),
             visual: { raceId: "TennoShoSpring", style: "Late" } } },
         { id: "apt-5", title: "Quiz: Distance B", lines: ["ข้อนี้ลองดูตัวเลขจริง"],
-          quiz: numeric("apt-q2", "ความถนัด Distance ระดับ B เพิ่มคะแนนรวมในเทิร์น ประมาณกี่เปอร์เซ็นต์", aptitudePercent("B"), [5, 15, 30], 1,
-            `ระดับ B คูณ ${rules.aptitudeModifier.B} ซึ่งเท่ากับ +${aptitudePercent("B")}% ของผลรวม Run (ก่อนโทษเลนและพลัง) และคูณ Speed สำหรับเพดานด้วย`,
+          quiz: numeric("apt-q2", "ความถนัด Distance ระดับ B เพิ่มคะแนนรวมในเทิร์นกี่เปอร์เซ็นต์", aptitudePercent("B"), [5, 15, 30], 1,
+            `ระดับ B คูณ ${rules.aptitudeModifier.B} ซึ่งเท่ากับ +${aptitudePercent("B")}% ของผลรวมคะแนนในเทิร์น และคูณ Speed สำหรับเพดานความเร็วสูงสุดด้วย`,
             (value) => `+${value}%`) },
         { id: "apt-6", title: "Quiz: Track ส่งผลกับอะไร", lines: ["ข้อสุดท้ายของบทนี้"],
           quiz: choice("apt-q3", "ความถนัด Track (Turf / Dirt) เปลี่ยนค่าใดโดยตรง", [
@@ -146,16 +146,16 @@ export function buildCourse({ maxStat = rules.maxCoreStats.main } = {}) {
           "ระบบแบ่งสนามเป็น {blue|4 Phase} เท่า ๆ กัน สนาม 8 เทิร์นได้ Phase ละ 2 เทิร์น สนาม 12 เทิร์นได้ Phase ละ 3 และสนาม 16 เทิร์นได้ Phase ละ 4",
         ] },
         { id: "route-2", title: "เส้นทางทั้ง 4 แบบ", lines: [
-          "แต่ละเทิร์นมีเส้นทางหนึ่งแบบ ทางตรง ทางโค้ง เนินขึ้น หรือเนินลง โดยจะส่งผลกับการ Run ในเทิร์นนั้น",
-          "สิ่งที่ควรจำก่อนคือ Stamina ที่ต้องใช้ {red|เนินขึ้นใช้งาน 2 เท่า} {green|เนินลงฟรี} ส่วนทางตรงกับทางโค้งใช้ตามฐานของเลน",
+          "ในแต่ละเทิร์นมีเส้นทางหนึ่งแบบคือ ทางตรง ทางโค้ง เนินขึ้น หรือเนินลง โดยจะส่งผลกับการ Run ในเทิร์นนั้น",
+          "สิ่งที่ควรจำก่อนคือ Stamina ที่ต้องใช้ในเส้นทางนั้น ๆ เช่น {red|เนินขึ้นใช้งาน 2 เท่า} {green|เนินลงฟรี} ส่วนทางตรงกับทางโค้งใช้ตาม base ของเลน",
         ], widget: "path-guide" },
         { id: "route-3", title: "ลองคำนวณพลังทั้งสนาม", lines: [
           "เลือกสนาม เลน และค่า Stamina แล้วดูว่าพลังพอถึงเส้นชัยไหม ตัวอย่างนี้ยังไม่รวม Draft แดดจัด และโบนัส Guts เพื่อให้เห็นภาพพื้นฐานก่อน",
         ], widget: "route-lab" },
         { id: "route-4", title: "Stamina ที่ต้องใช้ในแต่ล่ะเลน", lines: [
-          "สนามมี 6 เลน วงในสุดคือเลน 1 ใช้ Stamina น้อยกว่า **เทิร์น 1** ทุกเลนใช้ Stamina พื้นฐาน {orange|100} เท่ากันก่อนคูณเส้นทาง",
-          "เลนที่เลือกไว้จะมีผลเมื่อเริ่มเทิร์นถัดไป จึงต้องวางแผน{red|ล่วงหน้าหนึ่งเทิร์น}เสมอ",
-        ], widget: "lane-lab" },
+          "สนามแข่งมีทั้งหมด 6 เลนที่สาวม้าสามารถเลือกวิ่งได้ เพื่อที่จะให้สาวม้าวิ่งได้จนจบการแข่งขันโดยไม่หมดแรงก่อน การเลือกใช้เลนให้เหมาะสมกับ Stamina จึงสำคัญมาก โดยการวิ่งในเลนที่ 1 จะใช้ Stamina น้อยที่สุดคือ 90 และเพิ่มขึ้น 10 ต่อเลนไปจนถึงเลนที่ 6 ที่ใช้ Stamina มากที่สุดคือ 140",
+          "การเปลี่ยนเลนที่เลือกไว้จะมีผลเมื่อเริ่มเทิร์นถัดไป จึงต้องวางแผนเปลี่ยนเลน{red|ล่วงหน้าหนึ่งเทิร์น}เสมอ",
+        ], widget: "lane-track" },
         { id: "route-5", title: "Quiz: Phase", lines: ["เริ่มจากการอ่าน Phase ของสนามจริง"],
           quiz: { ...numeric("route-q1", `สนาม ${takarazuka.name} มี ${takarazuka.turns} เทิร์น เทิร์นที่ 7 อยู่ใน Phase ที่เท่าไร`, phaseOf(7, takarazuka.turns), [1, 2, 4], 2,
             `Phase = ceil(เทิร์นปัจจุบัน ÷ (เทิร์นทั้งหมด ÷ 4)) = ceil(7 ÷ 3) = ${phaseOf(7, takarazuka.turns)} (เทิร์น 7–9 คือ Phase 3)`,
@@ -250,7 +250,7 @@ export function buildCourse({ maxStat = rules.maxCoreStats.main } = {}) {
   const aptitudes = moveStep(insertSteps(byId.aptitudes, "apt-1", [extra.aptRanks]), "apt-3", "apt-rank");
   const skills = insertSteps(insertSteps(insertSteps(byId["skills-zone"], "skill-2", [extra.skillWeb]), "skill-5", [extra.zoneWeb]), "zone-web", [extra.comboLab, extra.comboQ1, extra.comboQ2]);
   const prep = insertSteps(byId.preparation, "prep-2", [extra.prepStrategy]);
-  return applyExtras([extra.firstRace, stats, aptitudes, swapSteps(byId["paths-lanes"], "route-3", "route-4"), { ...extra.readTurn, steps: [...extra.speedSteps, ...extra.readTurn.steps] }, extra.blockedRush, extra.reroll, skills, prep, extra.practiceRace]);
+  return applyExtras([extra.firstRace, stats, aptitudes, swapSteps(swapSteps(byId["paths-lanes"], "route-3", "route-4"), "route-2", "route-4"), { ...extra.readTurn, steps: [...extra.speedSteps, ...extra.readTurn.steps] }, extra.blockedRush, extra.reroll, skills, prep, extra.practiceRace]);
 }
 
 function swapSteps(chapter, firstId, secondId) {
@@ -314,8 +314,8 @@ const STEP_EXTRAS = {
   "apt-1": { image: { src: stylesImage, alt: "สาวม้าหลายคนกำลังแข่งขัน", caption: "สนาม พื้น ระยะ และสายวิ่ง เลือกความถนัดที่ตรงกับสนาม" } },
   "route-1": { image: { src: raceImageMap.TakarazukaKinen, alt: "สนาม Takarazuka Kinen", caption: "ตัวอย่างสนาม Takarazuka Kinen" } },
   "route-4": { facts: [
-    { title: "เลนด้านในสุดถูกกว่า", text: "เลน 1 ใช้ Stamina น้อยที่สุด เลน 6 ใช้ Stamina มากที่สุด" },
-    { title: "เทิร์น 1 ใช้ Stamina เท่ากัน", text: "ในเทิร์นแรกของการแข่งขัน ทุกเลนใช้จะใช้ Stamina พื้นฐานเป็น 100 ก่อนคูณผลของเส้นทาง" },
+    { title: "ความสำคัญของเลนและการใช้ Stamina", text: "ในการวิ่งแต่ละเทิร์นจะมีการหัก Stamina ตามเลนปัจจุบันที่สาวม้าวิ่งอยู่ การเลือกเลนโดยคำนึงถึงแผนการวิ่งและ Stamina ที่มีจึงเป็นเรื่องสำคัญ" },
+    { title: "ในเทิร์น 1 ใช้ Stamina เท่ากัน", text: "ในเทิร์นแรกของการแข่งขัน ทุกเลนใช้จะใช้ Stamina พื้นฐานเป็น 100 ก่อนคูณผลของเส้นทาง" },
   ] },
 };
 
