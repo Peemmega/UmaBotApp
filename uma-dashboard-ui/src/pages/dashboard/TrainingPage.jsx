@@ -7,7 +7,7 @@ import rules from "../../data/systemGuideRules.json";
 import { DISTANCE_LABELS, PATH_INFO, TRACK_LABELS, buildCourse, getRace, phaseOf } from "../../data/trainingCourse";
 import { RACE_PATH_ICONS } from "../../data/racePathIcons";
 import { raceImageMap } from "../../utils/raceSchedule";
-import { AptitudeLab, DiceFrontPace, DiceLateEnd, DiceTableLab, LaneTrackLab, ManaLab, PackLab, PathCostLab, PrepBoard, RerollLab, RouteLab, ScenarioView, StatLab, ZoneLab } from "../../components/training/TrainingLabs";
+import { AptitudeLab, BlockedLab, DraftLab, DiceFrontPace, DiceLateEnd, DiceTableLab, LaneTrackLab, ManaLab, PackLab, PathCostLab, PrepBoard, RerollLab, RouteLab, ScenarioView, StatLab, ZoneLab } from "../../components/training/TrainingLabs";
 import { TypedLines } from "../../components/training/Typewriter";
 import { SkillsSandbox, ZoneSandbox } from "../../components/training/WebSandbox";
 import { PracticeRace, RACE_READY_EVENT } from "../../components/training/PracticeRace";
@@ -37,6 +37,8 @@ const LABS = {
   "apt-lab": AptitudeLab,
   "path-guide": PathCostLab,
   "lane-track": LaneTrackLab,
+  "draft-lab": DraftLab,
+  "blocked-lab": BlockedLab,
   "route-lab": RouteLab,
   "mana-lab": ManaLab,
   "zone-lab": ZoneLab,
@@ -272,9 +274,10 @@ function LessonStep({ collapsed, onCollapse, step, steps, stepIndex, stepCount, 
         <h3 id="training-step-title" className="tf-step-title">{step.title}</h3>
         {step.image && <StepIllustration image={step.image} />}
         {step.infographic && <StepInfographic info={step.infographic} />}
-        {hasReveal && finished && <motion.div ref={revealRef} className="tf-reveal" variants={REVEAL_CONTAINER} initial={reduceMotion ? false : "hidden"} animate="show">
-          {step.facts?.length > 0 && <FactCards facts={step.facts} />}
+        {hasReveal && (finished || step.instantReveal) && <motion.div ref={revealRef} className="tf-reveal" variants={REVEAL_CONTAINER} initial={reduceMotion ? false : "hidden"} animate="show">
+          {step.facts?.length > 0 && !step.factsAfterLab && <FactCards facts={step.facts} />}
           {Lab && <motion.div variants={REVEAL_ITEM}><Lab config={config} maxStat={maxStat} onFinish={onFinish} /></motion.div>}
+          {step.facts?.length > 0 && step.factsAfterLab && <FactCards facts={step.facts} />}
           {step.quiz && <motion.div variants={REVEAL_ITEM}><Quiz quiz={step.quiz} passed={quizPassed} onPass={onPass} /></motion.div>}
         </motion.div>}
       </div>
@@ -393,7 +396,7 @@ function LessonPlayer({ lesson, lessonIndex, stepIndex, passed, config, maxStat,
   return createPortal(
     <section className="training-page tf-root" role="dialog" aria-modal="true" aria-labelledby="training-step-title">
       <header className="tf-head">
-        <button type="button" className="training-ghost-btn" onClick={onExit}><ArrowLeft size={16} aria-hidden="true" /> ออกจากบทเรียน</button>
+        <button type="button" className="training-ghost-btn" onClick={onExit} aria-label="ออกจากบทเรียน" title="ออกจากบทเรียน"><ArrowLeft size={16} aria-hidden="true" /> <span className="tf-btn-label">ออกจากบทเรียน</span></button>
         <div className="tf-head-title"><small>บทที่ {lessonIndex + 1} · {quizCount} Quiz</small><h2>{lesson.title}</h2></div>
         <div className="training-step-count" aria-label={`ขั้นที่ ${stepIndex + 1} จาก ${lesson.steps.length}`}>{stepIndex + 1} / {lesson.steps.length}</div>
       </header>

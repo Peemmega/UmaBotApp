@@ -905,3 +905,8 @@ body .tf-over-lesson { z-index: 6000; }
 }
 .training-lane-map.is-wide button b { font-size: 18px; white-space: nowrap; }
 @media (max-width: 640px) { .training-lane-map.is-wide button b { font-size: 14px; } }
+.tf-draft-controls { display: flex; gap: 10px; flex-wrap: wrap; }
+@media (max-width: 640px) {
+  .tf-head .training-ghost-btn .tf-btn-label { display: none; }
+  .tf-head .training-ghost-btn { padding: 0; width: 44px; height: 44px; min-width: 44px; justify-content: center; }
+}

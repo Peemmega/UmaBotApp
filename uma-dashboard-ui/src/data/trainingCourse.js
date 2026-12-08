@@ -124,9 +124,9 @@ export function buildCourse({ maxStat = rules.maxCoreStats.main } = {}) {
             "Dirt, Long และ Late", "Turf, Long และ Late", "Turf, Medium และ Late", "ใช้ความถนัดสูงสุดสามตัวของสาวม้า"], 1,
             "ระบบใช้เฉพาะความถนัดที่ตรงกับพื้นสนาม ระยะ และสายวิ่งที่เลือกในการแข่งนั้น สนามนี้คือ Turf ระยะ Long และเลือกสายวิ่ง Late ตัวอื่นไม่มีผลในรอบนี้"),
             visual: { raceId: "TennoShoSpring", style: "Late" } } },
-        { id: "apt-5", title: "Quiz: Distance B", lines: ["ข้อนี้ลองดูตัวเลขจริง"],
+        { id: "apt-5", title: "Quiz: Distance B", lines: ["ลองกลับไปดูหน้าที่ 2"],
           quiz: numeric("apt-q2", "ความถนัด Distance ระดับ B เพิ่มคะแนนรวมในเทิร์นกี่เปอร์เซ็นต์", aptitudePercent("B"), [5, 15, 30], 1,
-            `ระดับ B คูณ ${rules.aptitudeModifier.B} ซึ่งเท่ากับ +${aptitudePercent("B")}% ของผลรวมคะแนนในเทิร์น และคูณ Speed สำหรับเพดานความเร็วสูงสุดด้วย`,
+            `ระดับ B +${aptitudePercent("B")}% โดยส่งผลต่อผลรวมคะแนนในเทิร์น และ ค่าเพดานความเร็วสูงสุดด้วย`,
             (value) => `+${value}%`) },
         { id: "apt-6", title: "Quiz: Track ส่งผลกับอะไร", lines: ["ข้อสุดท้ายของบทนี้"],
           quiz: choice("apt-q3", "ความถนัด Track (Turf / Dirt) เปลี่ยนค่าใดโดยตรง", [
@@ -250,7 +250,15 @@ export function buildCourse({ maxStat = rules.maxCoreStats.main } = {}) {
   const aptitudes = moveStep(insertSteps(byId.aptitudes, "apt-1", [extra.aptRanks]), "apt-3", "apt-rank");
   const skills = insertSteps(insertSteps(insertSteps(byId["skills-zone"], "skill-2", [extra.skillWeb]), "skill-5", [extra.zoneWeb]), "zone-web", [extra.comboLab, extra.comboQ1, extra.comboQ2]);
   const prep = insertSteps(byId.preparation, "prep-2", [extra.prepStrategy]);
-  return applyExtras([extra.firstRace, stats, aptitudes, swapSteps(swapSteps(byId["paths-lanes"], "route-3", "route-4"), "route-2", "route-4"), { ...extra.readTurn, steps: [...extra.speedSteps, ...extra.readTurn.steps] }, extra.blockedRush, extra.reroll, skills, prep, extra.practiceRace]);
+  const styleDice = {
+    id: "style-dice",
+    title: "ความเร็วและความเร่ง",
+    summary: "รู้จักความเร็วปัจจุบัน ค่าเร่งความเร่ง และช่วงค่าของเต๋าที่เปลี่ยนตามความเร็ว",
+    icon: "dice",
+    guide: "running-styles",
+    steps: extra.speedSteps,
+  };
+  return applyExtras([extra.firstRace, stats, aptitudes, styleDice, swapSteps(swapSteps(byId["paths-lanes"], "route-3", "route-4"), "route-2", "route-4"), extra.readTurn, extra.blockedRush, extra.reroll, skills, prep, extra.practiceRace]);
 }
 
 function swapSteps(chapter, firstId, secondId) {
@@ -312,6 +320,7 @@ const STEP_EXTRAS = {
     { icon: "run", accent: "orange", tag: "ขั้น 4", title: "ลงสนาม", text: "แล้วค่อย Run" },
   ] } },
   "apt-1": { image: { src: stylesImage, alt: "สาวม้าหลายคนกำลังแข่งขัน", caption: "สนาม พื้น ระยะ และสายวิ่ง เลือกความถนัดที่ตรงกับสนาม" } },
+  "speed-card": { image: { src: dicePreviewImage, alt: "การ์ดผลทอยจากบอทที่แสดงความเร็วปัจจุบัน 16", caption: "ตัวอย่างผลทอยจริงจากบอท: ความเร็วปัจจุบัน 16 เต๋าออก 8 และ 6" } },
   "route-1": { image: { src: raceImageMap.TakarazukaKinen, alt: "สนาม Takarazuka Kinen", caption: "ตัวอย่างสนาม Takarazuka Kinen" } },
   "route-4": { facts: [
     { title: "ความสำคัญของเลนและการใช้ Stamina", text: "ในการวิ่งแต่ละเทิร์นจะมีการหัก Stamina ตามเลนปัจจุบันที่สาวม้าวิ่งอยู่ การเลือกเลนโดยคำนึงถึงแผนการวิ่งและ Stamina ที่มีจึงเป็นเรื่องสำคัญ" },
@@ -469,18 +478,15 @@ function extraChapters() {
         { id: "br-1", title: "Draft: วิ่งตามเพื่อประหยัดแรง", lines: [
           "ถ้ามีคู่แข่งนำหน้าคุณในเลนเดียวกันและอยู่ในระยะ In Pack การวิ่งตามหลังจะช่วยให้ใช้ Stamina ลดลง {green|10%} ในรอบนั้น",
           "จึงเป็นวิธีเก็บแรงโดยไม่ต้องเปลี่ยนเลนไปเลนที่ถูกกว่า",
-        ], facts: [
-          { title: "เงื่อนไข", text: "คู่แข่งนำหน้าในเลนเดียวกัน และอยู่ในระยะ In Pack" },
-          { title: "ผล", text: "ลด Stamina ที่ต้องใช้ของเทิร์นนั้นลดลง 10%" },
-        ] },
+        ], instantReveal: true, widget: "draft-lab" },
         { id: "br-2", title: "Blocked: ถูกบังตอนแซง", lines: [
           "ถ้าคะแนนรวมในเทิร์น จะพาคุณวิ่งผ่านคู่แข่งที่อยู่ข้างหน้าในเลนเดียวกัน คุณจะถูกคิด{red|โทษ Blocked}ต่อคนที่วิ่งผ่าน",
           "Power ช่วยลดโทษนี้ได้ แต่โทษสูงสุดถูกจำกัดไว้ไม่เกิน {red|20%}",
         ], facts: [
-          { title: "โทษ", text: "10% ต่อคู่แข่งหนึ่งคนที่วิ่งผ่านในเลนเดียวกัน" },
-          { title: "Power ช่วยลด", text: "ลดโทษ 1 จุดเปอร์เซ็นต์ต่อ Power 1 แต้ม" },
-          { title: "ขอบเขต", text: "โทษสุดท้ายอยู่ระหว่าง 0% ถึง 20%" },
-        ] },
+          { title: "โทษเมื่อถูก Blocked", text: "ต่อคู่แข่งหนึ่งคนที่วิ่งผ่านในเลนเดียวกันจะลดผลรวมคะแนนในเทิร์นนั้นลง 10%" },
+          { title: "Power ช่วยลดผล Blocked", text: "ลดโทษ 1 จุดเปอร์เซ็นต์ต่อ Power 1 แต้มโดยการลดวิธีนี้จะไม่ต่ำกว่า 5%" },
+          { title: "ขอบเขต", text: "โทษมากสุดจะไม่เกิน 20% และต่ำสุด 0%" },
+        ], factsAfterLab: true, instantReveal: true, widget: "blocked-lab" },
         { id: "br-3", title: "Quiz: โทษ Blocked", lines: ["ลองคำนวณโทษจริง"],
           quiz: numeric("br-q1", "วิ่งผ่านคู่แข่ง 2 คนในเลนเดียวกัน และมี Power 5 โทษ Blocked กี่เปอร์เซ็นต์", blockedPenalty(2, 5), [5, 10, 20], 1,
             `10% × 2 = 20% แล้วหัก Power 5 ได้ ${blockedPenalty(2, 5)}%`, (value) => `${value}%`) },
@@ -488,7 +494,7 @@ function extraChapters() {
           quiz: numeric("br-q2", "วิ่งผ่านคู่แข่ง 3 คนในเลนเดียวกัน และมี Power 6 โทษ Blocked สุดท้ายกี่เปอร์เซ็นต์", blockedPenalty(3, 6), [6, 24, 30], 1,
             "10% × 3 = 30% หัก Power 6 ได้ 24% แต่โทษสูงสุดถูกจำกัดไว้ที่ 20% จึงเหลือ 20%", (value) => `${value}%`) },
         { id: "br-5", title: "Rush: เพิ่มคะแนนทันที", lines: [
-          "Rush ใช้ตอนสรุปเทิร์น **เพิ่ม Score ทันที**เท่ากับความเร็วปัจจุบัน แลกกับ Stamina 5% ของค่าสูงสุด",
+          "Rush เป็น Action ที่ใช้ได้ในช่วงสรุปเทิร์น **เพิ่ม Score ทันที**เท่ากับความเร็วปัจจุบัน แลกกับ Stamina 5% ของค่าสูงสุด",
           "ใช้ได้เพียง {red|1 ครั้งต่อการแข่ง} ควรเก็บไว้ใช้ตอนที่คุ้มที่สุด",
         ], facts: [
           { title: "ผล", text: "Score เพิ่มเท่ากับความเร็วปัจจุบัน (ปัดเป็นจำนวนเต็ม อย่างน้อย 1)" },
@@ -636,18 +642,22 @@ function extraChapters() {
         { icon: "limit", accent: "red", tag: "2 · เพดาน", title: "เร็วขึ้นได้แค่ระดับหนึ่ง", value: "ท้ายเกมสูงกว่า", text: "ใกล้ท้ายเกมเพดานยิ่งสูง และ Speed ของคุณช่วยยกเพดานให้" },
         { icon: "run", accent: "orange", tag: "3 · เต๋า", title: "ความเร็ว = ค่าสูงสุดของเต๋า", value: "เช่น 22 → 5–22", text: "ค่าต่ำสุดของเต๋าคือ ¼ ของค่าสูงสุด" },
       ] } },
+      { id: "speed-card", title: "ดูความเร็วปัจจุบันจากการ์ดผลทอย", lines: [
+        "ความเร็วปัจจุบันแสดงอยู่บนการ์ดผลทอยทุกครั้ง ดูที่หัวข้อตัวใหญ่สีเขียวด้านบน ในตัวอย่างคือ {blue|ความเร็วปัจจุบัน 16}",
+        "เต๋าแต่ละลูกจึงออกได้ตั้งแต่ {orange|4 ถึง 16} (ต่ำสุดคือ 1 ใน 4 ของ 16) ในการ์ดทอยได้ 8 กับ 6 ซึ่งอยู่ในช่วงนี้พอดี ส่วนโบนัสด้านล่างถูกบวกเพิ่มทีหลัง",
+      ] },
       { id: "speed-2", title: "ค่าเร่งความเร่ง", lines: [
-        "ความเร็วไม่ได้เท่าเดิมทั้งเกม ทุกเทิร์นจะ{blue|เร่ง}ขึ้นตาม{orange|ค่าเร่งความเร่ง} ซึ่งมาจาก Power ของคุณ (Power ยิ่งสูงยิ่งเร่งไว) และแต่ละสายเร่งแรงไม่เท่ากันในแต่ละ Phase",
-        "ลองปรับสายวิ่ง Speed และ Power ในกราฟด้านล่าง ดูว่าความเร็วและช่วงของเต๋าเปลี่ยนอย่างไร สังเกตเนินขึ้นที่ลดความเร็ว 5% และลองเทียบ Power ต่ำกับสูง",
+        "ความเร็วของสาวม้าไม่ได้เท่าเดิมทั้งเกม ทุกเทิร์นจะ{blue|เร่ง}ความเร็วขึ้นตาม{orange|ค่าเร่งความเร่ง} ซึ่งมาจากค่า Power ของคุณ (ยิ่ง Power สูงยิ่งเร่งไว) และแต่ละสายจะอัตราเร่งแตกต่างกันในแต่ละ Phase",
+        "ลองปรับค่า Speed และ Power ในกราฟด่านบน ดูว่าความเร็วและช่วงของเต๋าเปลี่ยนอย่างไร สังเกตเนินขึ้นที่ลดความเร็ว 5% และลองเทียบ Power ต่ำกับสูง",
       ], facts: [
         { title: "สกิลและ Zone ที่เพิ่มความเร่ง", text: "เหมือนเร่งเพิ่มอีก 1 ระดับทันที ตามจำนวนระดับของสกิลหรือ Zone" },
         { title: "Rush", text: "เพิ่ม Score เท่ากับความเร็วปัจจุบัน จึงยิ่งเร็วยิ่งได้มาก" },
         { title: "ความถนัดสนาม (Track)", text: "คูณค่าเร่งเป็นขั้นสุดท้าย ส่วน Speed เป็นตัวยกเพดานและความเร็วเริ่มต้น" },
-      ], widget: "speed-lab" },
-      { id: "speed-3", title: "Quiz: อะไรทำให้เร่งเร็วขึ้น", lines: ["ลองทบทวนจากกราฟเมื่อครู่"],
-        quiz: choice("speed-q1", "ค่าสถานะไหนมีผลต่อความเร็วที่เพิ่มขึ้นในแต่ละเทิร์นโดยตรง", ["Speed", "Stamina", "Power", "Wit"], 2,
+      ], factsAfterLab: true, widget: "speed-lab" },
+      { id: "speed-3", title: "Quiz: อะไรทำให้เร่งเร็วขึ้น", lines: ["ลองทบทวนจากกราฟเมื่อครู่ในหน้าที่ 3"],
+        quiz: choice("speed-q1", "ค่าสถานะไหนมีผลต่อความเร็วปัจจุบันที่จะเพิ่มขึ้นในแต่ละเทิร์น", ["Speed", "Stamina", "Power", "Wit"], 2,
           "Power เป็นตัวกำหนดค่าเร่งต่อเทิร์น (ค่าเร่ง = 0.6 + ค่าสายวิ่งตาม Phase × Power × 2) ส่วน Speed ยกความเร็วเริ่มต้นและเพดาน ไม่ได้เร่งเอง") },
-      { id: "speed-4", title: "Quiz: ช่วงของเต๋า", lines: ["ข้อสุดท้ายของเรื่องความเร็ว"],
+      { id: "speed-4", title: "Quiz: ช่วงของเต๋า", lines: ["ข้อสุดท้ายของเรื่องความเร็ว สามารถกลับไปดูในหน้าที่ 1 ได้"],
         quiz: choice("speed-q2", "ความเร็วปัจจุบัน 22 เต๋าแต่ละลูกมีค่าตั้งแต่เท่าไรถึงเท่าไร (ยังไม่รวมโบนัสอื่น)", ["1–22", "5–22", "11–22", "5–25"], 1,
           "ค่าสูงสุดเท่ากับความเร็วปัจจุบัน 22 และค่าต่ำสุดคือ 1 ใน 4 ของค่าสูงสุด ปัดลง = 5") },
     ],

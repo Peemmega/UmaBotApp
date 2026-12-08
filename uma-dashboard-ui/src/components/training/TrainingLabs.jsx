@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { RotateCcw } from "lucide-react";
+import { ArrowLeft, ArrowRight, RotateCcw } from "lucide-react";
 import rules from "../../data/systemGuideRules.json";
 import { statMeta } from "../../data/statMeta";
 import { RACE_PATH_ICONS } from "../../data/racePathIcons";
@@ -156,6 +156,98 @@ function LaneCosts() {
     </div>
     <p className="training-muted-line">ต้นทุนของเลน {lane} ตั้งแต่เทิร์น 2 เป็นต้นไป · Draft ลดต้นทุนอีก {Math.round((1 - rules.draftFactor) * 100)}%</p>
   </>;
+}
+
+/* ---- Draft: a step-by-step replay of the moments that create (and break) a Draft ---- */
+const DRAFT_STEPS = [
+  { gap: 70, lane: 3, title: "คู่แข่งนำอยู่ไกล", text: "คู่แข่งอยู่เลนเดียวกันแต่นำห่างเกินระยะ In Pack Draft ยังไม่ทำงาน" },
+  { gap: 45, lane: 3, title: "กำลังไล่ตาม", text: "คุณวิ่งไล่ตามในเลนเดียวกัน ระยะห่างค่อย ๆ แคบลง แต่ยังไม่เข้าระยะ In Pack" },
+  { gap: 20, lane: 3, title: "เข้าระยะ In Pack", text: "คู่แข่งนำหน้าในเลนเดียวกันและอยู่ในระยะ In Pack Draft ทำงาน ลด Stamina 10%" },
+  { gap: 20, lane: 5, title: "คู่แข่งย้ายเลน", text: "คู่แข่งเปลี่ยนไปเลน 5 คุณไม่ได้ตามหลังในเลนเดียวกันแล้ว Draft หายไป" },
+];
+
+/* Manual step index for the replay labs: the learner moves through the scenes with Back / Next. */
+function useStepper(count) {
+  const [index, setIndex] = useState(0);
+  return {
+    index, count, atStart: index === 0, atEnd: index >= count - 1,
+    next: () => setIndex((value) => Math.min(count - 1, value + 1)),
+    prev: () => setIndex((value) => Math.max(0, value - 1)),
+    replay: () => setIndex(0),
+  };
+}
+
+function StepperControls({ stepper }) {
+  return <div className="tf-draft-controls">
+    <button type="button" className="training-secondary-btn" onClick={stepper.prev} disabled={stepper.atStart}><ArrowLeft size={16} aria-hidden="true" /> ก่อนหน้า</button>
+    <button type="button" className="training-primary-btn" onClick={stepper.next} disabled={stepper.atEnd}>ขั้นถัดไป <ArrowRight size={16} aria-hidden="true" /></button>
+    <button type="button" className="training-ghost-btn" onClick={stepper.replay} disabled={stepper.atStart}><RotateCcw size={16} aria-hidden="true" /> เริ่มใหม่</button>
+  </div>;
+}
+
+export function DraftLab() {
+  const myAvatar = useTrainingAvatar();
+  const range = rules.packRange;
+  const youScore = 100;
+  const youLane = 3;
+  const stepper = useStepper(DRAFT_STEPS.length);
+  const { index } = stepper;
+  const step = DRAFT_STEPS[index];
+  const drafting = step.lane === youLane && step.gap > 0 && step.gap <= range;
+  const base = rules.laneCosts[youLane];
+  const cost = drafting ? Math.round(base * rules.draftFactor) : base;
+  const players = useMemo(() => [
+    { id: "you", name: "คุณ", current_lane: youLane, running_style: "pace", display_number: 1, progress_ratio: Math.min(0.96, Math.max(0.04, packProgress(youScore))), pack_state: "out", track_avatar: myAvatar || mobImage("pace") },
+    { id: "rival", name: "คู่แข่ง", current_lane: step.lane, running_style: "front", display_number: 2, progress_ratio: Math.min(0.96, Math.max(0.04, packProgress(youScore + step.gap))), pack_state: "out", track_avatar: mobImage("front") },
+  ], [step, myAvatar]);
+  return <div className="training-lab tf-pack-lab tf-draft-lab">
+    <div className="race-replay-page">
+      <div className="race-replay-stage">
+        <div className="replay-lane-bands" aria-hidden="true">{LANES.map((number) => <span key={number} style={{ "--lane-y": `${packLaneY(number)}%` }} />)}</div>
+        <div className="replay-lane-labels" aria-hidden="true">{LANES.map((number) => <span key={number} style={{ "--lane-y": `${packLaneY(number)}%` }}><small>เลน</small>{number}</span>)}</div>
+        <RacePositionTrack players={players} currentUserId="you" label="จำลองเหตุการณ์ที่ทำให้เกิด Draft" />
+      </div>
+    </div>
+    <div className={`tf-pack-result ${drafting ? "is-in" : "is-out"}`} aria-live="polite">
+      <strong>{index + 1}/{DRAFT_STEPS.length} · {step.title} · {drafting ? `Draft ใช้ ${cost} STA (ปกติ ${base})` : `ไม่มี Draft ใช้ ${cost} STA`}</strong>
+      <span>{step.text}</span>
+    </div>
+    <StepperControls stepper={stepper} />
+  </div>;
+}
+
+/* ---- Blocked: a step-by-step replay of running past rivals in your own lane ---- */
+const BLOCK_RUN = 36;
+const BLOCKED_STEPS = [
+  { lane: 3, you: 100, title: "คู่แข่งอยู่ข้างหน้าในเลนเดียวกัน", text: "มีคู่แข่ง 2 คนอยู่ข้างหน้าคุณในเลน 3 เทิร์นนี้คุณจะ Run ได้ +36" },
+  { lane: 3, you: 100 + BLOCK_RUN, title: "คะแนนพาวิ่งผ่านทั้งสองคน", text: "คะแนนรวมในเทิร์น +36 จะพาคุณวิ่งผ่านคู่แข่งทั้ง 2 คนที่อยู่เลนเดียวกัน" },
+  { lane: 3, you: 129, blocked: true, title: "ถูกบัง: โทษ Blocked 20%", text: "10% ต่อคนที่วิ่งผ่าน 2 คน = 20% (ยังไม่หัก Power) คะแนนเหลือ +29 คุณถูกหน่วงไว้หลังคู่แข่งคนหน้า" },
+  { lane: 5, you: 100 + BLOCK_RUN, title: "ทางหลีก: ย้ายไปเลนอื่นก่อน", text: "ถ้าย้ายไปเลน 5 ล่วงหน้า คุณวิ่งผ่านโดยไม่ได้อยู่เลนเดียวกับใคร จึงไม่มีโทษ ได้ครบ +36 (แต่เลนนอกใช้ Stamina มากขึ้น)" },
+];
+const BLOCK_RIVALS = [{ id: "a", gap: 15, style: "front", number: 2 }, { id: "b", gap: 30, style: "late", number: 3 }];
+
+export function BlockedLab() {
+  const myAvatar = useTrainingAvatar();
+  const stepper = useStepper(BLOCKED_STEPS.length);
+  const step = BLOCKED_STEPS[stepper.index];
+  const players = useMemo(() => [
+    { id: "you", name: "คุณ", current_lane: step.lane, running_style: "pace", display_number: 1, progress_ratio: Math.min(0.96, Math.max(0.04, packProgress(step.you))), pack_state: "out", track_avatar: myAvatar || mobImage("pace") },
+    ...BLOCK_RIVALS.map((rival) => ({ id: rival.id, name: "คู่แข่ง", current_lane: 3, running_style: rival.style, display_number: rival.number, progress_ratio: Math.min(0.96, Math.max(0.04, packProgress(100 + rival.gap))), pack_state: "out", track_avatar: mobImage(rival.style) })),
+  ], [step, myAvatar]);
+  return <div className="training-lab tf-pack-lab tf-draft-lab">
+    <div className="race-replay-page">
+      <div className="race-replay-stage">
+        <div className="replay-lane-bands" aria-hidden="true">{LANES.map((number) => <span key={number} style={{ "--lane-y": `${packLaneY(number)}%` }} />)}</div>
+        <div className="replay-lane-labels" aria-hidden="true">{LANES.map((number) => <span key={number} style={{ "--lane-y": `${packLaneY(number)}%` }}><small>เลน</small>{number}</span>)}</div>
+        <RacePositionTrack players={players} currentUserId="you" label="จำลองเหตุการณ์ที่ทำให้เกิด Blocked" />
+      </div>
+    </div>
+    <div className={`tf-pack-result ${step.blocked ? "is-in" : "is-out"}`} aria-live="polite">
+      <strong>{stepper.index + 1}/{BLOCKED_STEPS.length} · {step.title}</strong>
+      <span>{step.text}</span>
+    </div>
+    <StepperControls stepper={stepper} />
+  </div>;
 }
 
 /* ---- Lesson 4: the six lanes drawn like the Race Replay page, each with its Stamina cost ---- */
