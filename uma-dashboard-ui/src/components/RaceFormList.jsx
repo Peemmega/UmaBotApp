@@ -32,7 +32,6 @@ export default function RaceFormList({ records, onOpen, getKey, label = "ปร�
         const sub = [
           Number.isFinite(score) ? `${score.toLocaleString()} คะแนน` : null,
           record?.trainer_name || null,
-          record?.running_style || null,
         ].filter(Boolean).join(" · ");
         return (
           <li key={getKey ? getKey(record, index) : record.race_id || record.id || `${title}-${index}`}>

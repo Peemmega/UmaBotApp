@@ -23,7 +23,7 @@ body .character-profile-fans span { color: var(--uma-muted); font-size: 11px; fo
 body .character-profile-fans strong { margin-top: 2px; color: var(--uma-primary-dark); font-size: 24px; font-weight: 700; }
 
 /* two-column body */
-body .cp-layout { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+body .cp-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
 body .cp-primary, body .cp-secondary { display: grid; gap: 16px; min-width: 0; }
 body .cp-secondary:empty, body .cp-primary:empty { display: none; }
 
