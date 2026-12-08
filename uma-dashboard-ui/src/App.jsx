@@ -12,6 +12,7 @@ import { Reveal } from "./components/ui";
 import { StaggerContainer, StaggerItem } from "./components/AnimatedStagger";
 import { ArrowRight, GraduationCap, ShieldAlert, Sparkles, Trophy, UsersRound } from "lucide-react";
 import { Capacitor } from "@capacitor/core";
+import { DEV_LOGIN_ROLE, DEV_USER, buildDevPlayer, clearDevLogin, installDevWriteGuard } from "./services/devSession";
 
 const APP_BASE = APP_BASE_URL;
 const DashboardPage = lazy(() => import("./pages/DashboardPage"));
@@ -193,17 +194,17 @@ export default function App() {
 
   const [showIntro, setShowIntro] = useState(true);
   const finishIntro = useCallback(() => setShowIntro(false), []);
-  const [authLoading, setAuthLoading] = useState(!Capacitor.isNativePlatform());
+  const [authLoading, setAuthLoading] = useState(!Capacitor.isNativePlatform() && !DEV_LOGIN_ROLE);
   const [loginError, setLoginError] = useState("");
 
-  const [username, setUsername] = useState("");
-  const [userId, setUserId] = useState("");
+  const [username, setUsername] = useState(DEV_LOGIN_ROLE ? DEV_USER.username : "");
+  const [userId, setUserId] = useState(DEV_LOGIN_ROLE ? DEV_USER.id : "");
   const [avatarHash, setAvatarHash] = useState("");
   const [discordRole, setDiscordRole] = useState(undefined);
   const [isDiscordRoleChecked, setIsDiscordRoleChecked] = useState(false);
 
-  const [player, setPlayer] = useState(null);
-  const [accountRole, setAccountRole] = useState(null);
+  const [player, setPlayer] = useState(DEV_LOGIN_ROLE ? buildDevPlayer() : null);
+  const [accountRole, setAccountRole] = useState(DEV_LOGIN_ROLE);
   const [isRoleLoading, setIsRoleLoading] = useState(false);
   const [isRoleSaving, setIsRoleSaving] = useState(false);
   const [roleError, setRoleError] = useState("");
@@ -213,6 +214,10 @@ export default function App() {
   const [error, setError] = useState("");
 
   useEffect(() => {
+    if (DEV_LOGIN_ROLE) {
+      installDevWriteGuard();
+      return undefined;
+    }
     const query = new URLSearchParams(window.location.search);
     setLoginError(query.get("login_error") || "");
 
@@ -268,7 +273,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!username || !userId) return;
+    if (DEV_LOGIN_ROLE || !username || !userId) return;
 
     let cancelled = false;
     setIsRoleLoading(true);
@@ -313,7 +318,7 @@ export default function App() {
   }, [discordRole, isDiscordRoleChecked, userId, username]);
 
   useEffect(() => {
-    if (!username || !userId || !["trainee", "trainer"].includes(accountRole)) return;
+    if (DEV_LOGIN_ROLE || !username || !userId || !["trainee", "trainer"].includes(accountRole)) return;
 
     const cacheKey = `player:${userId}`;
     const cached = sessionStorage.getItem(cacheKey);
@@ -395,6 +400,7 @@ export default function App() {
   }, [avatarUrl, discordAvatarUrl, player?.profile_image_url, userId]);
 
   const handleLogout = async () => {
+    clearDevLogin();
     sessionStorage.removeItem(`player:${userId}`);
 
     setUsername("");

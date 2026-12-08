@@ -1,0 +1,65 @@
+// Local-only fake login so the dashboard can be tested without Discord OAuth.
+//
+// Enable on the Vite dev server only:   http://localhost:5173/?dev_login=trainee
+// (also: trainer | npc;  disable with ?dev_login=off).  The choice is kept in sessionStorage.
+//
+// Safety: `import.meta.env.DEV` is false in production builds, so everything here is dead code
+// there. The session never calls the account/player endpoints (a GET /player would CREATE a
+// player row on a real backend), and every non-GET request is blocked so a fake user can never
+// write to a real database.
+
+const STORAGE_KEY = "uma:dev-login";
+const ROLES = ["trainee", "trainer", "npc"];
+
+function readRole() {
+  if (!import.meta.env.DEV || typeof window === "undefined") return null;
+  const param = new URLSearchParams(window.location.search).get("dev_login");
+  if (param === "off") {
+    sessionStorage.removeItem(STORAGE_KEY);
+    return null;
+  }
+  if (param && ROLES.includes(param)) sessionStorage.setItem(STORAGE_KEY, param);
+  const stored = sessionStorage.getItem(STORAGE_KEY);
+  return ROLES.includes(stored) ? stored : null;
+}
+
+export const DEV_LOGIN_ROLE = readRole();
+
+export const DEV_USER = { id: "dev-local-user", username: "Dev Tester" };
+
+export function clearDevLogin() {
+  if (import.meta.env.DEV) sessionStorage.removeItem(STORAGE_KEY);
+}
+
+export function buildDevPlayer() {
+  return {
+    user_id: DEV_USER.id, username: DEV_USER.username,
+    speed: 5, stamina: 5, power: 5, gut: 5, wit: 5,
+    turf: "A", dirt: "C", sprint: "B", mile: "A", medium: "A", long: "C",
+    front: "B", pace: "A", late: "C", end_style: "D",
+    stats_point: 12, fans: 1, skill_point: 0,
+    profile_image_url: "", profile_image_updated_at: null,
+    zone_name: "", zone_image_url: "", zone_points: 0, zone_build: {},
+    skill_slot_1: null, skill_slot_2: null, skill_slot_3: null, skill_slot_4: null,
+  };
+}
+
+export function installDevWriteGuard() {
+  if (!DEV_LOGIN_ROLE || window.__umaDevGuard) return;
+  window.__umaDevGuard = true;
+  const realFetch = window.fetch.bind(window);
+  window.fetch = (input, init) => {
+    const method = String(init?.method || (input instanceof Request ? input.method : "GET")).toUpperCase();
+    if (method !== "GET" && method !== "HEAD") {
+      console.warn(`[dev-login] blocked ${method} ${input instanceof Request ? input.url : input}`);
+      return Promise.resolve(new Response(JSON.stringify({ detail: "Blocked: dev login is read-only" }), {
+        status: 403, headers: { "Content-Type": "application/json" },
+      }));
+    }
+    return realFetch(input, init);
+  };
+  const badge = document.createElement("div");
+  badge.textContent = `DEV LOGIN · ${DEV_LOGIN_ROLE} · read-only`;
+  badge.style.cssText = "position:fixed;z-index:99999;right:8px;bottom:8px;padding:4px 10px;border-radius:999px;background:#e5484d;color:#fff;font:700 11px sans-serif;opacity:.9;pointer-events:none";
+  document.body.appendChild(badge);
+}
