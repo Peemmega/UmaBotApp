@@ -256,3 +256,13 @@ body .home-hero-actions { margin-top: clamp(120px, 20vw, 260px); }
 @media (max-width: 760px) {
   body .home-hero h1.home-hero-logo img, .home-hero-logo img { width: min(78vw, 420px); }
 }
+
+/* ---------- Placement fix: anchor copy + CTAs directly to the hero box (desktop) ---------- */
+@media (min-width: 761px) {
+  .home-hero-inner { position: static; width: auto; margin: 0; padding: 0; display: block; }
+  body .home-hero .home-hero-copy { position: absolute; z-index: 2; top: 34px; left: max(24px, calc((100% - var(--ui-page-width, 1200px)) / 2)); width: min(460px, 34vw); max-width: none; margin: 0; justify-items: start; text-align: left; }
+}
+@media (max-width: 760px) {
+  .home-hero-inner { flex-direction: column; align-items: center; }
+  body .home-hero .home-hero-copy { justify-items: center; text-align: center; }
+}

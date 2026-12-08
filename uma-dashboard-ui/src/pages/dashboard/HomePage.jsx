@@ -219,17 +219,6 @@ export default function HomePage({ username, onNavigate, onOpenNews }) {
               <span className="home-hero-ribbon">ยินดีต้อนรับสู่ Twinkle Series</span>
             </h1>
             <p className="home-hero-greeting">{username ? `สวัสดี ${username} พร้อมออกวิ่งไปกับเพื่อน ๆ แล้วหรือยัง?` : "พร้อมออกวิ่งไปกับเพื่อน ๆ แล้วหรือยัง?"}<br />ติดตามกิจกรรมและเตรียมตัวลงสนามได้ที่นี่</p>
-            <div className="home-hero-actions">
-              <a className="home-cta is-orange" href="https://discord.gg/bntJhC9EPk" target="_blank" rel="noreferrer">
-                <img src={discordIcon} width="22" height="22" alt="" /><span><small>เข้าร่วมชุมชน</small><b>START</b></span>
-              </a>
-              <button type="button" className="home-cta is-purple" onClick={() => onNavigate("profile")}>
-                <Trophy size={22} /><span><small>ดูข้อมูลของคุณ</small><b>PROFILE</b></span>
-              </button>
-              <button type="button" className="home-cta is-pink" onClick={() => onNavigate("news")}>
-                <Newspaper size={22} /><span><small>ติดตามข่าวสาร</small><b>NEWS</b></span>
-              </button>
-            </div>
             {nextUp && <motion.button
               type="button"
               className="home-nextup"
@@ -245,6 +234,17 @@ export default function HomePage({ username, onNavigate, onOpenNews }) {
               <ChevronRight size={15} />
             </motion.button>}
           </div>
+            <div className="home-hero-actions">
+              <a className="home-cta is-orange" href="https://discord.gg/bntJhC9EPk" target="_blank" rel="noreferrer">
+                <img src={discordIcon} width="22" height="22" alt="" /><span><small>เข้าร่วมชุมชน</small><b>START</b></span>
+              </a>
+              <button type="button" className="home-cta is-purple" onClick={() => onNavigate("profile")}>
+                <Trophy size={22} /><span><small>ดูข้อมูลของคุณ</small><b>PROFILE</b></span>
+              </button>
+              <button type="button" className="home-cta is-pink" onClick={() => onNavigate("news")}>
+                <Newspaper size={22} /><span><small>ติดตามข่าวสาร</small><b>NEWS</b></span>
+              </button>
+            </div>
         </div>
       </section>
 
