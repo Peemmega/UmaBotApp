@@ -3,6 +3,9 @@ import statsImage from "../assets/bg/Gameplay_Stats_Skill_Zone.webp";
 import stylesImage from "../assets/bg/gameplay_running_style.webp";
 import dicePreviewImage from "../assets/image/race_dice_preview.webp";
 import { raceImageMap } from "../utils/raceSchedule";
+import { PRACTICE_SKILLS } from "./practiceSkills";
+import { checkSkillUse } from "../utils/skillText";
+import * as E from "../utils/practiceRace";
 
 /* ------------------------------------------------------------------
    Training course data.
@@ -55,6 +58,66 @@ function numeric(id, prompt, correct, wrongs, at, explain, format = formatNumber
   const labels = [...wrongs.map(format)];
   labels.splice(at, 0, format(correct));
   return { id, prompt, options: labels, answer: at, explain };
+}
+
+/* Pick the best skill to use in a situation. Every option is a real skill card; the cards say whether the skill can be
+   used (Cooldown, condition, Mana - the order the bot checks) and, for usable ones that are not the best, why. */
+function skillPickQuiz(id, situation, skillIds, answerId, whyNot = {}) {
+  const skills = skillIds.map((skillId) => PRACTICE_SKILLS.find((skill) => skill.id === skillId));
+  const checks = skills.map((skill) => {
+    const check = checkSkillUse(skill, situation);
+    if (check.ok && skill.id !== answerId) return { ...check, best: false, reason: `ใช้ได้ แต่ไม่ใช่ตัวเลือกที่ดีที่สุด ${whyNot[skill.id] ?? ""}`.trim() };
+    return { ...check, best: check.ok };
+  });
+  const answer = skillIds.indexOf(answerId);
+  const explain = skills.map((skill, index) => `${skill.name}: ${checks[index].reason}`).join(" · ");
+  return { id, prompt: "ตอนนี้ควรกดใช้สกิลไหน", options: skills.map((skill) => skill.name), answer, explain, skillPick: { situation, skillIds, checks, answer } };
+}
+
+/* Same situation panel and skill cards, but the cards are only for reference: the learner answers which PAIR of skills
+   (cast together within the Mana budget) scores the most. pairs: [[idA, idB], ...], answer is the index of the best pair. */
+function skillPairQuiz(id, situation, skillIds, pairs, answer, notes = {}, explain = "") {
+  const skills = skillIds.map((skillId) => PRACTICE_SKILLS.find((skill) => skill.id === skillId));
+  const best = pairs[answer];
+  const checks = skills.map((skill) => {
+    const check = checkSkillUse(skill, situation);
+    const inBest = best.includes(skill.id);
+    return { ...check, best: check.ok && inBest, reason: check.ok ? (inBest ? `ใช้ได้ (จ่าย Mana ${skill.cost}) และอยู่ในคู่ที่ได้คะแนนมากสุด` : `ใช้ได้ (จ่าย Mana ${skill.cost}) แต่ ${notes[skill.id] ?? "ไม่อยู่ในคู่ที่ดีที่สุด"}`) : check.reason };
+  });
+  const nameOf = (skillId) => skills.find((skill) => skill.id === skillId).name;
+  const options = pairs.map((pair) => `${pair.map(nameOf).join(" + ")} (Mana รวม ${pair.reduce((sum, skillId) => sum + skills.find((skill) => skill.id === skillId).cost, 0)})`);
+  return { id, prompt: "จับคู่ 2 สกิลไหนในเทิร์นนี้ได้คะแนนมากที่สุด", options, answer, explain: explain || `คู่ที่ดีที่สุดคือ ${options[answer]}`, skillPick: { situation, skillIds, checks, answer: best, cardsOnly: true } };
+}
+
+/* Which Zone build adds the most score in a frozen last turn? The averages come from the same engine as the practice race
+   (4,000 rolls each), with the skills already used this turn applied and the current speed fixed to the given value. */
+const ZONE_BASE = { flat: 0, add_dkh: 0, cap_floor: 0, self_heal_stamina: 0, modify_current_speed: 0, race_speed: 0, reduce_block_penalty: 0 };
+const ZONE_LEVEL_NAMES = { flat: "เพิ่มคะแนนรวมในเทิร์น", add_dkh: "เพิ่ม d / kh", cap_floor: "เพิ่ม Floor / Cap", self_heal_stamina: "ฟื้น Stamina", modify_current_speed: "เร่งความเร็วปัจจุบัน" };
+function zoneAverage({ style, stats, usedSkillIds, speed, zone }) {
+  const state = E.createScenario({ rules, rng: E.createRng(1), style, turn: E.PRACTICE_TRACK.path.length, stats, skills: usedSkillIds, zone: { ...ZONE_BASE, ...zone }, mana: 300 });
+  usedSkillIds.forEach((skillId) => E.activateSkill(state, skillId));
+  E.youOf(state).speed = speed;
+  E.activateZone(state);
+  return E.averageRoll(state, E.createRng(7), 4000);
+}
+
+function zoneBuildQuiz(id, scenario, builds) {
+  const averages = builds.map((zone) => zoneAverage({ ...scenario, zone }));
+  const label = (zone) => Object.entries(zone).map(([key, level]) => `${ZONE_LEVEL_NAMES[key]} ${level} ระดับ`).join(" + ");
+  const options = builds.map(label);
+  const best = averages.indexOf(Math.max(...averages));
+  const rule = rules.dicePreset[scenario.style].Gold[4];
+  const diceText = `${rule.kh === undefined ? `${rule.d}d` : `${rule.d}d kh${rule.kh}`} (In Pack)`;
+  const path = E.PRACTICE_TRACK.path;
+  const kept = rule.kh ?? rule.d;
+  const baseState = E.createScenario({ rules, rng: E.createRng(1), style: scenario.style, turn: path.length, stats: scenario.stats, skills: scenario.usedSkillIds, zone: ZONE_BASE, mana: 300 });
+  scenario.usedSkillIds.forEach((skillId) => E.activateSkill(baseState, skillId));
+  const skillCap = E.youOf(baseState).buff.cap;
+  const dkhLevels = builds[best].add_dkh ?? 0;
+  const explain = `จำลองเทิร์นนี้ 4,000 ครั้ง ได้คะแนนรวมเฉลี่ย ${options.map((option, index) => `${String.fromCharCode(65 + index)} = ${Math.round(averages[index])}`).join(" · ")} (ผลสูงสุดคือข้อ ${String.fromCharCode(65 + best)}) เทียบต่อแต้ม Zone 1 แต้ม: เพิ่มคะแนนรวมให้ +${zoneEffect("flat", 1)} ตรง ๆ ส่วน Floor / Cap ให้ +${zoneEffect("cap_floor", 1)} ต่อลูกที่เก็บ ถ้าเก็บแค่ ${kept} ลูกจะได้ +${zoneEffect("cap_floor", 1) * kept} น้อยกว่า แต่เมื่อใส่ d / kh ${dkhLevels} ระดับ จะเก็บ ${kept + dkhLevels} ลูก Floor / Cap แต่ละระดับจึงให้ +${zoneEffect("cap_floor", 1) * (kept + dkhLevels)} มากกว่า +${zoneEffect("flat", 1)} และสกิลที่ใช้ไปแล้วยกค่าเต๋าทุกลูกอีก +${skillCap} อยู่แล้ว d / kh จึงเพิ่มเต๋าค่าสูงเข้ามาอีก ทั้งสองอย่างเสริมกันจึงดีที่สุด ส่วนการเร่งความเร็วปัจจุบันเพิ่มคะแนนได้น้อยกว่ามาก`;
+  return { id, prompt: "เทิร์นสุดท้ายนี้ควรประกอบ Zone แบบไหน คะแนนรวมในเทิร์นจึงเพิ่มมากที่สุด (ทุกแบบใช้แต้มครบ 5)", options, answer: best, explain,
+    skillPick: { situation: { style: scenario.style, phase: 4, turn: path.length, totalTurns: path.length, path: path[path.length - 1], speed: scenario.speed, dice: diceText, hideResources: true, usedLabel: "สกิลที่ใช้ไปแล้วในเทิร์นนี้", goal: "ต้องการให้คะแนนรวมในเทิร์นสุดท้ายนี้สูงที่สุด Zone ที่ยังไม่เคยใช้จะเสียเปล่าถ้าไม่ใช้เทิร์นนี้" },
+      skillIds: scenario.usedSkillIds, checks: scenario.usedSkillIds.map(() => ({ ok: true, best: false, reason: "" })), answer: [], cardsOnly: true, noReasons: true } };
 }
 
 function choice(id, prompt, options, answer, explain) {
@@ -189,7 +252,7 @@ export function buildCourse({ maxStat = rules.maxCoreStats.main } = {}) {
       icon: "skill",
       guide: "stats-skills-zone",
       steps: [
-        { id: "skill-2", title: "Mana: งบประมาณของสกิล", lines: [
+        { id: "skill-2", title: "Mana: ค่าใช้งานสกิล", lines: [
           "จากหน้าที่แล้ว สกิลทุกอันต้องจ่าย {orange|Mana} เมื่อใช้ Mana จึงเป็นเหมือน{orange|งบประมาณ}ของสกิล ถ้าไม่มี Mana ก็ใช้สกิลไม่ได้ แม้เข้าเงื่อนไขครบแล้ว",
           "Mana มาจากค่า {green|Wit} เริ่มแข่งด้วย 100 + 10 × Wit แล้วฟื้นทุกเทิร์นตามความถนัดสายวิ่ง ยิ่ง Wit สูง ยิ่งมีงบมาก ใช้สกิลได้บ่อยขึ้น",
         ], widget: "mana-lab" },
@@ -197,13 +260,9 @@ export function buildCourse({ maxStat = rules.maxCoreStats.main } = {}) {
           `Zone เป็นความสามารถพิเศษแยกจากสกิล 4 ช่อง คุณมี ${rules.zonePoints} แต้มให้ประกอบเอง ทุกทางใช้ 1 แต้มต่อ 1 ระดับ และเลือกแต่ละทางได้ไม่เกิน ${rules.zoneMaxPerField} ระดับ`,
           "Zone ใช้ได้เพียง {red|1 ครั้งต่อการแข่ง} และใช้ก่อน Run เลือกจังหวะที่ผลคุ้มที่สุด",
         ] },
-        { id: "skill-6", title: "Quiz: คะแนนรวมในเทิร์น จาก Zone", lines: ["ข้อนี้ใช้ตัวเลขจริงของ Zone"],
-          quiz: numeric("skill-q2", "ใส่ 3 ระดับในทาง “เพิ่มคะแนนรวมในเทิร์น” จะได้คะแนนรวมในเทิร์น เพิ่มเท่าไรใน Run ถัดไป", zoneEffect("flat", 3), [30, 40, 90], 1,
-            `เพิ่มคะแนนรวมในเทิร์น ได้ +${rules.zoneValue.flat} ต่อระดับ ดังนั้น 3 ระดับ = +${zoneEffect("flat", 3)}`, (value) => `+${value}`) },
-        { id: "skill-7", title: "Quiz: ข้อจำกัดของ Zone", lines: ["ข้อสุดท้ายของบทนี้"],
-          quiz: choice("skill-q3", `Zone มี ${rules.zonePoints} แต้ม ข้อใดเป็นการประกอบที่ทำไม่ได้`, [
-            "เพิ่มคะแนนรวมในเทิร์น 3 ระดับ + เพิ่ม d / kh 2 ระดับ", "ฟื้น Stamina 3 ระดับ + เร่งความเร็วปัจจุบัน 2 ครั้ง", "เพิ่มคะแนนรวมในเทิร์น 4 ระดับ + เพิ่ม d / kh 1 ระดับ", "เพิ่มคะแนนรวมในเทิร์น 2 ระดับ + ฟื้น Stamina 2 ระดับ + ลดโทษ Blocked 1 ระดับ"], 2,
-            `แต่ละทางเลือกได้ไม่เกิน ${rules.zoneMaxPerField} ระดับ การใส่ 4 ระดับในทางเดียวจึงทำไม่ได้ แม้แต้มรวมจะไม่เกิน ${rules.zonePoints}`) },
+        { id: "skill-7", title: "Quiz: Zone ฟื้น Stamina", lines: ["ข้อสุดท้ายของบทนี้ ลองคำนวณผลของ Zone จากตัวเลขจริง"],
+          quiz: numeric("skill-q3", `สาวม้ามี Stamina สูงสุด 1,400 ตอนนี้เหลือ 280 ใช้ Zone ฟื้น Stamina 3 ระดับ หลังใช้ Zone จะมี Stamina เท่าไร`, 280 + 1400 * zoneEffect("self_heal_stamina", 3) / 100, [420, 980, 1400], 1,
+            `Zone ฟื้น Stamina ${rules.zoneValue.self_heal_stamina}% ต่อระดับ คิดจาก Stamina สูงสุด ไม่ใช่ที่เหลืออยู่ 3 ระดับ = ${zoneEffect("self_heal_stamina", 3)}% ของ 1,400 = 420 บวกกับที่เหลือเดิม 280 ได้ 700 (ไม่เกินค่าสูงสุด)`) },
       ],
     },
     {
@@ -245,7 +304,7 @@ export function buildCourse({ maxStat = rules.maxCoreStats.main } = {}) {
   const extra = extraChapters();
   const stats = insertSteps(byId.stats, "stats-3", [extra.statsSnapshot]);
   const aptitudes = moveStep(insertSteps(byId.aptitudes, "apt-1", [extra.aptRanks]), "apt-3", "apt-rank");
-  const skillsBase = insertSteps(insertSteps(insertSteps(byId["skills-zone"], "skill-2", [extra.skillWeb]), "skill-4", [extra.zoneWeb]), "zone-web", [extra.comboLab, extra.comboQ1, extra.comboQ2]);
+  const skillsBase = insertSteps(insertSteps(insertSteps(byId["skills-zone"], "skill-2", [extra.skillWeb]), "skill-4", [extra.zoneWeb]), "zone-web", [extra.comboLab, extra.comboQ1, ...extra.skillScenarios]);
   const skills = { ...skillsBase, steps: [extra.skillIntro, ...skillsBase.steps] };
   const prep = insertSteps(byId.preparation, "prep-2", [extra.prepStrategy]);
   const styleDice = {
@@ -621,11 +680,35 @@ function extraChapters() {
       quiz: numeric("combo-q1", "สาวม้ามี Mana 130 สกิลแต่ละอันใช้ 60 Mana และเข้าเงื่อนไขทั้งหมด ในเทิร์นนี้เราจะใช้สกิลได้มากที่สุดกี่อัน", 2, [1, 3, 4], 1,
         "สกิลอันล่ะ 60 ใช้ 2 สกิลจะใช้ 120 Mana ทำให้เหลือ 10 ซึ่งไม่พอใช้สกิลเพิ่มอีกจึงใช้ได้แค่ 2 สกิล"),
     },
-    comboQ2: {
-      id: "combo-2", title: "Quiz: ผลรวมสกิล", lines: ["ข้อสุดท้ายของเรื่องการใช้าสกิลและ Zone รวมกัน"],
-      quiz: numeric("combo-q2", `ใช้ Zone “เพิ่มคะแนนรวมในเทิร์น” 2 ระดับ (+${zoneEffect("flat", 2)}) พร้อมสกิลที่ให้เพิ่มผลรวมการวิ่ง +20 ในเทิร์นเดียวกัน จะได้คะแนนเพิ่มรวมเท่าไร`, zoneEffect("flat", 2) + 20, [20, 40, 80], 2,
-        `ผลรวมคะแนนที่เพิ่มจากสกิลทั้งหมดในเทิร์นนี้รวมกันได้ ${zoneEffect("flat", 2)} + 20 = ${zoneEffect("flat", 2) + 20}`, (value) => `+${value}`),
-    },
+    skillScenarios: [
+      { id: "sit-1", title: "สถานการณ์ 1: Stamina เหลือน้อย", lines: ["ดูสถานการณ์และสกิลที่ติดตั้งอยู่ ทุกสกิลในข้อนี้ใช้ได้ ลองเลือกว่าสกิลไหนช่วยแก้ปัญหาของสถานการณ์ได้ดีที่สุด"],
+        quiz: skillPickQuiz("sit-q1", { style: "Pace", phase: 4, turn: 10, totalTurns: 12, path: 2, mana: 70, stamina: 15, group: "middle", cooldowns: {}, goal: "Stamina เหลือน้อยมาก ต้องรักษาให้พอวิ่งจนจบสนาม" },
+          ["vel_023", "vel_047", "vel_016", "rec_010"], "rec_010", {
+            vel_023: "ตรงกับทางโค้งของเทิร์นนี้พอดีจึงน่าใช้ แต่เป็นสกิลเพิ่มคะแนน ไม่ช่วยเรื่อง Stamina ที่เหลือ 15% เสี่ยงเกิด Fatigue",
+            vel_016: "เพิ่มแต้มลูกเต๋าได้ แต่ไม่ช่วยเรื่อง Stamina ที่เหลือ 15% เสี่ยงเกิด Fatigue",
+            vel_047: "เพิ่มจำนวนลูกเต๋าและแต้มสูงสุดได้ แต่ไม่ช่วยเรื่อง Stamina ที่เหลือ 15% เสี่ยงเกิด Fatigue",
+          }) },
+      { id: "sit-2", title: "สถานการณ์ 2: เพิ่มคะแนนในเทิร์นโค้ง", lines: ["คราวนี้ Stamina ดีแล้ว และ Mana มากพอจะกดได้ 2 สกิลในเทิร์นเดียว ดูผลของสกิลแต่ละใบ แล้วตอบว่าจับคู่สกิลไหนได้คะแนนมากที่สุด"],
+        quiz: skillPairQuiz("sit-q2", { style: "Late", phase: 3, turn: 8, totalTurns: 12, path: 2, mana: 120, stamina: 80, group: "middle", cooldowns: {}, goal: "ต้องการให้ Run เทิร์นนี้ได้คะแนนมากที่สุด (กดได้ 2 สกิลถ้า Mana พอ)" },
+          ["acc_018", "vel_023", "vel_036", "rec_010"],
+          [["vel_023", "vel_036"], ["acc_018", "rec_010"], ["vel_023", "rec_010"], ["acc_018", "vel_036"]], 0, {
+            acc_018: "เร่งความเร็วปัจจุบัน 2 ระดับ ผลต่อคะแนนเทิร์นนี้น้อยกว่า Corner Adept และ Fearless",
+            rec_010: "Stamina ยังเหลือ 80% ฟื้นเพิ่มแทบไม่ช่วยคะแนน และเสีย Mana ที่ควรเก็บไว้ใช้สกิลเพิ่มคะแนน",
+          }, "Corner Adept เพิ่มผลรวม +20 และโบนัส +3 ส่วน Fearless เพิ่มแต้มสูงสุดและขั้นต่ำของลูกเต๋า 5 รวมกันได้คะแนนเพิ่มมากที่สุดและจ่าย Mana 120 พอดี ส่วนคู่ที่มี Corner Recovery เสีย Mana ไปกับการฟื้น Stamina ที่ยังไม่จำเป็น และคู่ที่มี Slick Surge ได้แค่เร่งความเร็ว 2 ระดับ") },
+      { id: "sit-4", title: "สถานการณ์ 3: สกิลดีที่สุดติด Cooldown", lines: ["ข้อนี้สกิลที่เหมาะกับเส้นทางที่สุดเพิ่งถูกใช้ไป ดูว่าตอนนี้เหลือสกิลไหนที่ใช้ได้และดีที่สุด"],
+        quiz: skillPickQuiz("sit-q4", { style: "Pace", phase: 3, turn: 9, totalTurns: 12, path: 2, mana: 130, stamina: 70, group: "middle", cooldowns: { vel_023: 7 }, goal: "ต้องการให้ Run เทิร์นนี้ได้คะแนนมากที่สุด" },
+          ["vel_023", "vel_033", "rec_010", "rec_013"], "vel_033", {
+            rec_010: "ฟื้น Stamina ได้ แต่ Stamina ยังเหลือ 70% ไม่ช่วยคะแนนเทิร์นนี้",
+            rec_013: "Stamina ยังเหลือ 70% ฟื้นเพิ่มไม่ช่วยคะแนน",
+          }) },
+      { id: "sit-3", title: "สถานการณ์ 4: เลือก Zone ในเทิร์นสุดท้าย", lines: ["นี่คือเทิร์นสุดท้ายของการแข่ง ระบบให้ดูสาย ความเร็วปัจจุบัน ลูกเต๋า และสกิลที่ใช้ไปแล้วในเทิร์นนี้ ลองตัดสินว่าจะประกอบ Zone แบบไหนให้คะแนนรวมในเทิร์นเพิ่มมากที่สุด คำตอบมาจากการจำลองด้วยระบบเดียวกับสนามฝึก"],
+        quiz: zoneBuildQuiz("sit-q3", { style: "End", stats: { speed: 8, stamina: 4, power: 6, gut: 3, wit: 4 }, usedSkillIds: ["vel_024", "vel_016"], speed: 28 }, [
+          { flat: 3, add_dkh: 2 },
+          { add_dkh: 3, cap_floor: 2 },
+          { cap_floor: 3, flat: 2 },
+          { modify_current_speed: 3, flat: 2 },
+        ]) },
+    ],
     speedSteps: [
       { id: "speed-1", title: "ความเร็วปัจจุบันของสาวม้า", lines: [
         "ก่อนไปอ่านผลทอย ต้องรู้จัก {blue|ความเร็วปัจจุบัน} ก่อน เพราะมันกำหนดว่า{orange|เต๋าแต่ละลูกมีค่าสูงสุดเท่าไร} ยิ่งเร็วเต๋ายิ่งสูง",

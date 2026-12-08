@@ -1,5 +1,6 @@
 import { getSkillIcon } from "../../utils/getSkillIcon";
 import witIcon from "../../assets/icons/Wit.webp";
+import SkillText from "./SkillText";
 import "../../styles/skillsPage.css";
 
 /* Same card as the website's Skills page (ui-game-card skill-card): icon with rarity band, name, CD, cost, target,
@@ -34,7 +35,7 @@ export default function RealSkillCard({ skill, triggerText, effects, target = "�
         <div className="skill-trigger"><strong>เงื่อนไข:</strong> {triggerText}</div>
         <div className="skill-effects">
           <strong>ผลของสกิล</strong>
-          <ul>{effects.map((effect, index) => <li key={index}>{effect}</li>)}</ul>
+          <ul>{effects.map((effect, index) => <li key={index}><SkillText text={effect} /></li>)}</ul>
         </div>
       </div>
     </div>

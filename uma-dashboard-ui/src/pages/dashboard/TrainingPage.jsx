@@ -10,6 +10,11 @@ import { raceImageMap } from "../../utils/raceSchedule";
 import { AptitudeLab, BlockedLab, CourseRouteLab, DelayLab, DraftLab, DiceFrontPace, DiceLateEnd, DiceTableLab, LaneTrackLab, ManaLab, PackLab, PathCostLab, PrepBoard, RerollLab, RouteLab, RushLab, ScenarioView, SkillOverview, StatLab, WitRerollTable, ZoneLab } from "../../components/training/TrainingLabs";
 import { TypedLines } from "../../components/training/Typewriter";
 import { QUEST_DONE_EVENT, SkillsSandbox, ZoneSandbox } from "../../components/training/WebSandbox";
+import RealSkillCard from "../../components/training/RealSkillCard";
+import SkillText from "../../components/training/SkillText";
+import { zoneSummaryLines } from "../../utils/zoneEffects";
+import { PRACTICE_SKILLS } from "../../data/practiceSkills";
+import { effectText, triggerText } from "../../utils/skillText";
 import { PracticeRace, RACE_READY_EVENT } from "../../components/training/PracticeRace";
 import { ComboLab } from "../../components/training/ComboLab";
 import { SpeedLab } from "../../components/training/SpeedLab";
@@ -110,6 +115,58 @@ function QuizVisual({ visual, action }) {
   </div>;
 }
 
+const GROUP_LABELS = { front: "กลุ่มหน้า", middle: "กลุ่มกลาง", back: "กลุ่มท้าย" };
+
+/* Quiz where the options are the real skill cards equipped in a situation. After checking, every card says why it can
+   or cannot be used (Cooldown, condition, Mana). */
+function SkillPick({ pick, picked, onPick, reveal, locked, solved }) {
+  const { situation, skillIds, checks, answer, cardsOnly } = pick;
+  const isPicked = (index) => !cardsOnly && picked === index;
+  const bestIndexes = cardsOnly ? skillIds.map((skillId, index) => (answer.includes(skillId) ? index : -1)).filter((index) => index >= 0) : [answer];
+  const solvedSkills = (cardsOnly ? solved : picked === answer) ? bestIndexes.map((index) => PRACTICE_SKILLS.find((item) => item.id === skillIds[index])) : [];
+  const zoneHeal = pick.usesZone && solved !== false && solvedSkills.length ? (situation.zone?.self_heal_stamina ?? 0) * 10 : 0;
+  const healed = Math.min(100 - situation.stamina, zoneHeal + Math.round(solvedSkills.flatMap((skill) => skill.effects).filter((effect) => effect.type === "recover_stamina").reduce((sum, effect) => sum + effect.value * 10, 0)));
+  const cooldownNotes = Object.entries(situation.cooldowns || {}).map(([skillId, left]) => `${PRACTICE_SKILLS.find((skill) => skill.id === skillId)?.name} ติด Cooldown อีก ${left} เทิร์น`);
+  return <div className="tf-pick">
+    <div className="tf-pick-situation" aria-label="สถานการณ์">
+      <div><small>สาย</small><b>{situation.style}</b></div>
+      <div><small>ช่วงแข่ง</small><b>Phase {situation.phase} · เทิร์น {situation.turn}/{situation.totalTurns}</b></div>
+      <div><small>เส้นทางเทิร์นนี้</small><b><img src={RACE_PATH_ICONS[situation.path]} alt="" /> {PATH_INFO[situation.path].label}</b></div>
+      {situation.speed !== undefined && <div className="is-key"><small>ความเร็วปัจจุบัน</small><b>{situation.speed}</b></div>}
+      {situation.dice && <div><small>ลูกเต๋าที่ทอย</small><b>{situation.dice}</b></div>}
+      {!situation.hideResources && <>
+        <div className="is-key"><small>Mana ที่มี</small><b>{situation.mana}</b></div>
+        <div className={situation.stamina <= 40 ? "is-warn" : ""}><small>Stamina ที่เหลือ</small><b>{situation.maxStamina ? `${Math.round(situation.stamina * situation.maxStamina / 100)} / ${situation.maxStamina.toLocaleString("en-US")}` : `${situation.stamina}%`}{situation.stamina <= 40 ? " · ต่ำ" : ""}</b>{situation.drain && <em>Run เทิร์นนี้ต้องจ่าย {situation.drain}</em>}</div>
+        <div><small>ตำแหน่ง</small><b>{GROUP_LABELS[situation.group]}</b></div>
+      </>}
+      {situation.zone && <div className="tf-pick-zone"><b>Zone ที่ประกอบไว้ (ยังไม่ได้ใช้)</b><ul>{zoneSummaryLines(situation.zone).map((line) => <li key={line}>{line}</li>)}</ul></div>}
+      {situation.goal && <p className="tf-pick-goal"><b>เป้าหมาย:</b> {situation.goal}</p>}
+      {cooldownNotes.length > 0 && <p className="tf-pick-note">{cooldownNotes.join(" · ")}</p>}
+    </div>
+    {situation.usedLabel && <p className="tf-pick-heading">{situation.usedLabel}</p>}
+    <div className={`tf-pick-cards${cardsOnly ? " is-reference" : ""}`} role={cardsOnly ? "list" : "radiogroup"} aria-label="สกิลที่ติดตั้งอยู่">
+      {skillIds.map((skillId, index) => {
+        const skill = PRACTICE_SKILLS.find((item) => item.id === skillId);
+        const check = checks[index];
+        return <div className={`tf-pick-card${isPicked(index) ? " is-picked" : ""}${reveal ? (check.best ? " is-ok" : check.ok ? " is-maybe" : " is-no") : ""}`} key={skillId}>
+          <RealSkillCard skill={skill} triggerText={triggerText(skill.trigger)} effects={effectText(skill)} selected={isPicked(index)} disabled={locked}
+            onClick={cardsOnly ? undefined : () => onPick(index)} />
+          {reveal && !pick.noReasons && <p className="tf-pick-reason"><b>{check.best ? "ดีที่สุด" : check.ok ? "ใช้ได้" : "ใช้ไม่ได้"}</b> {check.best ? "ผ่านทั้ง Cooldown เงื่อนไข และ Mana และเหมาะกับสถานการณ์ที่สุด" : check.reason.replace(/^ใช้ได้ แต่/, "แต่")}</p>}
+        </div>;
+      })}
+    </div>
+    {reveal && solvedSkills.length > 0 && <div className="tf-pick-result" aria-live="polite">
+      <strong>ผลที่ได้จากการใช้ {pick.usesZone ? "Zone + " : ""}{solvedSkills.map((skill) => skill.name).join(" + ")}</strong>
+      {healed > 0 && <div className="tf-pick-stamina" role="img" aria-label={`Stamina ${situation.stamina}% เป็น ${situation.stamina + healed}%`}>
+        <span>Stamina</span>
+        <i><b className="is-before" style={{ width: `${situation.stamina}%` }} /><b className="is-gain" style={{ width: `${healed}%` }} /></i>
+        <em>{situation.maxStamina ? `${Math.round(situation.stamina * situation.maxStamina / 100)} → ${Math.round((situation.stamina + healed) * situation.maxStamina / 100)}` : `${situation.stamina}% → ${situation.stamina + healed}%`}{situation.drain ? (situation.stamina + healed) * situation.maxStamina / 100 >= situation.drain ? ` · พอจ่าย Run ${situation.drain}` : ` · ไม่พอจ่าย Run ${situation.drain}` : ""}</em>
+      </div>}
+      <ul>{[...(pick.usesZone ? zoneSummaryLines(situation.zone).map((line) => ({ skill: "Zone", line })) : []), ...solvedSkills.flatMap((skill) => effectText(skill).map((line) => ({ skill: skill.name, line })))].map((item, index) => <li key={index}>{cardsOnly && <b>{item.skill}: </b>}<SkillText text={item.line} /></li>)}</ul>
+    </div>}
+  </div>;
+}
+
 function Quiz({ quiz, passed, onPass }) {
   const [picked, setPicked] = useState(null);
   const [checked, setChecked] = useState(false);
@@ -131,21 +188,22 @@ function Quiz({ quiz, passed, onPass }) {
     <div className="training-quiz-tag"><BookOpenCheck size={18} aria-hidden="true" /> Quiz</div>
     <h3>{quiz.prompt}</h3>
     {quiz.visual && <QuizVisual visual={quiz.visual} action={outcomeAction} />}
-    <div className="training-quiz-options" role="radiogroup" aria-label={quiz.prompt}>
+    {quiz.skillPick && <SkillPick pick={quiz.skillPick} picked={shownPick} onPick={setPicked} reveal={solved || isWrong} locked={solved || isWrong} solved={solved} />}
+    {(!quiz.skillPick || quiz.skillPick.cardsOnly) && <div className="training-quiz-options" role="radiogroup" aria-label={quiz.prompt}>
       {quiz.options.map((option, index) => {
         const state = solved && index === quiz.answer ? "is-correct" : isWrong && index === picked ? "is-incorrect" : shownPick === index ? "is-picked" : "";
         return <button type="button" role="radio" aria-checked={shownPick === index} key={option} className={state} disabled={solved || isWrong} onClick={() => setPicked(index)}>
           <b>{String.fromCharCode(65 + index)}</b><span>{option}</span>
         </button>;
       })}
-    </div>
+    </div>}
     <div className="training-quiz-feedback" aria-live="polite">
       {!solved && !isWrong && <button type="button" className="training-primary-btn" disabled={picked === null} onClick={check}>ตรวจคำตอบ</button>}
       {isWrong && <>
-        <p className="training-feedback-wrong"><strong>ยังไม่ถูก ลองอีกครั้ง</strong> {quiz.explain}</p>
+        <p className="training-feedback-wrong"><strong>ยังไม่ถูก ลองอีกครั้ง</strong> {quiz.skillPick && !quiz.skillPick.cardsOnly ? "ดูเหตุผลใต้สกิลแต่ละใบ" : quiz.explain}</p>
         <button type="button" className="training-primary-btn" onClick={retry}><RotateCcw size={16} aria-hidden="true" /> ลองอีกครั้ง</button>
       </>}
-      {solved && <p className="training-feedback-right"><CheckCircle2 size={18} aria-hidden="true" /> <span><strong>ถูกต้อง</strong> {quiz.explain}</span></p>}
+      {solved && <p className="training-feedback-right"><CheckCircle2 size={18} aria-hidden="true" /> <span><strong>ถูกต้อง</strong> {quiz.skillPick && !quiz.skillPick.cardsOnly ? "ดูเหตุผลใต้สกิลแต่ละใบว่าทำไมใบอื่นใช้ไม่ได้" : quiz.explain}</span></p>}
     </div>
   </div>;
 }

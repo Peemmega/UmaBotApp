@@ -10,7 +10,7 @@ import { getSkillIcon } from "../../utils/getSkillIcon";
 import { PRACTICE_SKILLS } from "../../data/practiceSkills";
 import RealSkillCard from "./RealSkillCard";
 import { effectText, triggerText } from "../../utils/skillText";
-import { getWitValue } from "../../utils/witMana";
+import { roundLikePython } from "../../utils/witMana";
 import { useTrainingAvatar } from "./TrainingAvatar";
 import "../../styles/raceReplayPage.css";
 import {
@@ -556,57 +556,79 @@ export function PathCostLab() {
 }
 
 /* ---- Lesson 4: Mana from Wit and style aptitude ---- */
-const MANA_TABLE_ROWS = [1, 2, 3, 4, 5, 6, 7, 8];
 const MANA_DISTANCES = [["sprint", 8], ["mile", 8], ["medium", 12], ["long", 16]];
 const MANA_EXAMPLE_SKILL = PRACTICE_SKILLS.find((skill) => skill.id === "rec_010");
+
+/* Spend the example skill every time it is ready and affordable, to show Mana as a budget over a whole race. */
+function simulateMana({ wit, rank, turns, skill }) {
+  const gain = roundLikePython((10 + wit * 2) * rules.aptitudeModifier[rank]);
+  let mana = startingMana(wit);
+  let cooldown = 0;
+  return Array.from({ length: turns }, (_, index) => {
+    const before = mana;
+    const used = cooldown === 0 && mana >= skill.cost;
+    if (used) { mana -= skill.cost; cooldown = skill.cooldown; }
+    const row = { turn: index + 1, before, used };
+    mana += gain;
+    cooldown = Math.max(0, cooldown - 1);
+    return row;
+  });
+}
 
 export function ManaLab({ maxStat }) {
   const [wit, setWit] = useState(Math.min(5, maxStat));
   const [rank, setRank] = useState("C");
   const [manaDistance, setManaDistance] = useState("medium");
-  const manaTurns = Array.from({ length: MANA_DISTANCES.find(([key]) => key === manaDistance)[1] }, (_, index) => index + 1);
-  return <div className="training-lab">
-    <div className="training-controls">
-      <label>Wit <b>{wit}</b>
-        <input type="range" min={1} max={maxStat} step={1} value={wit} aria-label={`Wit ${wit}`} onChange={(event) => setWit(Number(event.target.value))} />
-      </label>
-      <div><span>ความถนัด Style</span><RankPills label="ระดับความถนัด Style" value={rank} onChange={setRank} /></div>
-    </div>
-    <div className="training-summary" aria-live="polite">
-      <div><span>Mana เริ่มต้น</span><strong>{startingMana(wit)}</strong></div>
-      <div><span>ฟื้นต่อเทิร์น</span><strong>{manaRegen(wit, rank)}</strong></div>
-      <div><span>Wit Reroll เมื่อผลเต๋าต่ำกว่า</span><strong>{rerollThreshold(wit, rank)}</strong></div>
-      <p>Mana เริ่มต้น = 100 + 10 × Wit · ฟื้น = round((10 + 2 × Wit) × Style) · Wit Reroll มี 2 สิทธิ์ต่อการแข่ง</p>
-    </div>
-    <div className="tf-mana-example">
-      <RealSkillCard skill={MANA_EXAMPLE_SKILL} triggerText={triggerText(MANA_EXAMPLE_SKILL.trigger)} effects={effectText(MANA_EXAMPLE_SKILL)} />
-      <p>ตัวอย่างสกิลจริง <b>{MANA_EXAMPLE_SKILL.name}</b> ใช้ Mana <b>{MANA_EXAMPLE_SKILL.cost}</b> ต่อครั้ง ถ้า Wit {wit} มี Mana เริ่มต้น {startingMana(wit)} จะกดใช้ได้ <b>{Math.floor(startingMana(wit) / MANA_EXAMPLE_SKILL.cost)} ครั้ง</b> ตอนเริ่มแข่ง (ยังไม่นับ Mana ที่ฟื้นเทิร์นละ {manaRegen(wit, rank)} และต้องรอ Cooldown {MANA_EXAMPLE_SKILL.cooldown} เทิร์นก่อนใช้ซ้ำ)</p>
-    </div>
-    <div className="tf-wit-table tf-mana-table">
+  const witMeta = statMeta.find((item) => item.key === "wit");
+  const skill = MANA_EXAMPLE_SKILL;
+  const turnCount = MANA_DISTANCES.find(([key]) => key === manaDistance)[1];
+  const plan = simulateMana({ wit, rank, turns: turnCount, skill });
+  const peak = Math.max(...plan.map((row) => row.before), 1);
+  const uses = plan.filter((row) => row.used).length;
+
+  return <div className="training-lab tf-mana-lab">
+    <section className="tf-mana-step">
+      <h4><span>1</span> ปรับ Wit และความถนัด Style</h4>
       <div className="training-controls">
-        <div role="group" aria-label="เลือกประเภทสนาม"><span>สนาม</span>
-          <div className="training-lane-pills tf-mana-distance">
-            {MANA_DISTANCES.map(([key, turns]) => <button type="button" key={key} aria-pressed={key === manaDistance} className={key === manaDistance ? "is-selected" : ""} onClick={() => setManaDistance(key)}>{DISTANCE_LABELS[key]} · {turns} เทิร์น</button>)}
-          </div>
-        </div>
+        <label><span className="tf-mana-label"><img src={witMeta.icon} alt="" /> Wit <b>{wit}</b></span>
+          <input type="range" className="stat-slider" min={1} max={maxStat} step={1} value={wit} aria-label={`Wit ${wit}`}
+            style={{ "--pct": `${maxStat > 1 ? ((wit - 1) / (maxStat - 1)) * 100 : 0}%`, "--stat-color": witMeta.color }} onChange={(event) => setWit(Number(event.target.value))} />
+        </label>
+        <div><span>ความถนัด Style (มีผลกับค่าฟื้น)</span><RankPills label="ระดับความถนัด Style" value={rank} onChange={setRank} /></div>
       </div>
-      <div className="tf-wit-table-scroll" tabIndex={0} aria-label="ตาราง Mana ตาม Wit และเทิร์น เลื่อนแนวนอนเพื่อดูทุกเทิร์น">
-        <table>
-          <caption>ตารางเดียวกับเครื่องคิดเลข Wit ในหน้าเครื่องมือ: Mana ที่มีเมื่อถึงแต่ละเทิร์น (ความถนัด Style {rank} · ยังไม่หักค่าสกิล)</caption>
-          <thead>
-            <tr><th scope="col" rowSpan={2}>Wit</th><th scope="colgroup" colSpan={manaTurns.length}>เทิร์น · {DISTANCE_LABELS[manaDistance]}</th></tr>
-            <tr>{manaTurns.map((turn) => <th scope="col" key={turn}>{turn}</th>)}</tr>
-          </thead>
-          <tbody>
-            {MANA_TABLE_ROWS.map((row) => <tr key={row} className={row === wit ? "is-picked" : ""}>
-              <th scope="row"><button type="button" aria-pressed={row === wit} onClick={() => setWit(row)}>{row}</button></th>
-              {manaTurns.map((turn) => <td key={turn}>{getWitValue({ wisdom: row, turn, styleModifier: rules.aptitudeModifier[rank] })}</td>)}
-            </tr>)}
-          </tbody>
-        </table>
+    </section>
+
+    <section className="tf-mana-step">
+      <h4><span>2</span> ได้ Mana เท่าไร</h4>
+      <div className="tf-mana-figures" aria-live="polite">
+        <div className="is-key"><small>Mana เริ่มต้น</small><strong>{startingMana(wit)}</strong><em>100 + 10 × Wit</em></div>
+        <div><small>ฟื้นทุกเทิร์น</small><strong>+{manaRegen(wit, rank)}</strong><em>(10 + 2 × Wit) × Style</em></div>
       </div>
-      <p className="tf-wit-table-note">Mana คืองบของสกิล ใช้สกิลหนึ่งครั้งจ่าย 30–60 Mana ถ้า Mana ไม่พอจะใช้สกิลไม่ได้แม้เข้าเงื่อนไขครบ Wit สูงจึงใช้สกิลได้บ่อยขึ้น และ Mana ฟื้นเพิ่มทุกเทิร์น ตารางนี้ยังไม่หักค่าสกิลที่ใช้ไปแล้ว</p>
-    </div>
+    </section>
+
+    <section className="tf-mana-step">
+      <h4><span>3</span> สกิลหนึ่งครั้งจ่ายเท่าไร</h4>
+      <div className="tf-mana-example">
+        <RealSkillCard skill={skill} triggerText={triggerText(skill.trigger)} effects={effectText(skill)} />
+        <p>สกิลจริง <b>{skill.name}</b> จ่าย Mana <b>{skill.cost}</b> ต่อครั้ง Wit {wit} มี Mana เริ่มต้น {startingMana(wit)} พอจ่ายได้ <b className="is-key">{Math.floor(startingMana(wit) / skill.cost)} ครั้ง</b> แต่สกิลเดิมต้องรอ Cooldown {skill.cooldown} เทิร์นก่อนใช้ซ้ำ Mana ที่เหลือจึงเอาไปใช้กับสกิลอื่นได้ ถ้า Mana ไม่พอจะใช้ไม่ได้ แม้เข้าเงื่อนไขครบ</p>
+      </div>
+    </section>
+
+    <section className="tf-mana-step">
+      <h4><span>4</span> Cooldown Skill</h4>
+      <div className="training-lane-pills tf-mana-distance" role="group" aria-label="เลือกประเภทสนาม">
+        {MANA_DISTANCES.map(([key, turns]) => <button type="button" key={key} aria-pressed={key === manaDistance} className={key === manaDistance ? "is-selected" : ""} onClick={() => setManaDistance(key)}>{DISTANCE_LABELS[key]} · {turns} เทิร์น</button>)}
+      </div>
+      <div className="tf-mana-chart" role="img" aria-label={`Mana ต้นแต่ละเทิร์น และเทิร์นที่ใช้ ${skill.name}`}>
+        {plan.map((row) => <div key={row.turn} className={row.used ? "is-used" : ""}>
+          <em>{row.before}</em>
+          <i style={{ height: `${Math.max(6, (row.before / peak) * 100)}%` }} />
+          <small>{row.turn}</small>
+          <b>{row.used ? "ใช้" : ""}</b>
+        </div>)}
+      </div>
+      <p className="tf-mana-chart-note">ถ้ากด <b>{skill.name}</b> ทุกครั้งที่พร้อม (Cooldown {skill.cooldown} เทิร์น และสมมติว่าเข้าเงื่อนไขทุกเทิร์น) จะใช้ได้ <b className="is-key">{uses} ครั้ง</b> ตลอดสนามนี้ แท่งคือ Mana ที่มีตอนเริ่มเทิร์น แท่งสีส้มคือเทิร์นที่กดสกิล</p>
+    </section>
   </div>;
 }
 
@@ -649,26 +671,23 @@ export function ZoneLab() {
 export function PrepBoard({ maxStat }) {
   const [raceId, setRaceId] = useState("TennoShoSpring");
   const [styleId, setStyleId] = useState("Late");
-  const [lane, setLane] = useState(2);
   const race = getRace(raceId);
   const style = RUNNING_STYLES.find((item) => item.id === styleId);
   const counts = race.path.reduce((acc, pathId) => ({ ...acc, [pathId]: (acc[pathId] || 0) + 1 }), {});
   const uphillTurns = race.path.map((pathId, index) => (pathId === 3 ? index + 1 : null)).filter(Boolean);
-  const total = routeCost(race, lane);
+  // Stamina cost with the 100 base per turn (lane 2): turn 1 is always 100, then 100 x the path multiplier.
+  const total = race.path.reduce((sum, pathId, index) => sum + (index === 0 ? ROUTE_BASE_COST : ROUTE_BASE_COST * PATH_INFO[pathId].multiplier), 0);
   const staminaNeeded = Math.max(1, Math.ceil((total - 800) / 100));
   return <div className="training-lab">
     <RacePicker raceId={raceId} onChange={setRaceId} />
     <div className="training-style-picker" role="group" aria-label="เลือกสายวิ่ง">
       {RUNNING_STYLES.map((item) => <button type="button" key={item.id} className={item.id === styleId ? "is-selected" : ""} style={{ "--style-color": item.color }} aria-pressed={item.id === styleId} onClick={() => setStyleId(item.id)}><strong>{item.id}</strong><span>{item.thai}</span></button>)}
     </div>
-    <div className="training-controls"><div><span>เลนที่คิดไว้</span>
-      <div className="training-lane-pills" role="radiogroup" aria-label="เลือกเลน">{LANES.map((number) => <button type="button" role="radio" aria-checked={number === lane} className={number === lane ? "is-selected" : ""} key={number} onClick={() => setLane(number)}>{number}</button>)}</div>
-    </div></div>
     <ol className="training-plan">
       <li><b>จัดความถนัด</b><span>สนามนี้ใช้ {TRACK_LABELS[race.track]} · {DISTANCE_LABELS[race.distanceType]} · {style.id} เท่านั้น ถ้าถนัดตัวไหนต่ำ ลองเปลี่ยนสายวิ่งหรือเลือกสนามอื่น</span></li>
       <li><b>อ่านเส้นทาง</b><span>{race.turns} เทิร์น Phase ละ {race.turns / 4} เทิร์น · {Object.entries(counts).map(([id, count]) => `${PATH_INFO[id].label} ${count}`).join(" · ")}</span></li>
-      <li><b>จุดต้องระวัง</b><span>{uphillTurns.length ? `เนินขึ้นที่เทิร์น ${uphillTurns.join(", ")} ต้นทุนพลังเป็น 2 เท่า และโบนัส Power ×3 เตรียมสกิลหรือ Zone ให้พร้อมก่อนถึงช่วงนี้` : "สนามนี้ไม่มีเนินขึ้น"}</span></li>
-      <li><b>เตรียมพลัง</b><span>วิ่งเลน {lane} ตลอดใช้ต้นทุนเลน {formatNumber(total)} STA (ยังไม่รวม Draft แดด Guts) {staminaNeeded > maxStat ? `ต้อง Stamina stat มากกว่า ${maxStat} จึงพอจ่ายครบ ลองเลือกเลนวงในที่ถูกกว่า` : `ต้อง Stamina stat อย่างน้อย ${staminaNeeded} จึงพอจ่ายครบ`}</span></li>
+      <li><b>จุดต้องระวัง</b><span>{uphillTurns.length ? `เนินขึ้นที่เทิร์น ${uphillTurns.join(", ")} Stamina ที่ใช้เป็น 2 เท่า และโบนัส Power ×3 เตรียมสกิลหรือ Zone ให้พร้อมก่อนถึงช่วงนี้` : "สนามนี้ไม่มีเนินขึ้น"}</span></li>
+      <li><b>เตรียม Stamina</b><span>คิดต้นทุนฐาน {ROUTE_BASE_COST} ต่อเทิร์น (เลน 2) ทั้งสนามใช้ Stamina {formatNumber(total)} (ยังไม่รวม Draft แดด Guts) {staminaNeeded > maxStat ? `ต้องมีค่า Stamina มากกว่า ${maxStat} จึงพอจ่ายครบ` : `ต้องมีค่า Stamina อย่างน้อย ${staminaNeeded} จึงพอจ่ายครบ`}</span></li>
       <li><b>เลือกกลยุทธ์</b><span>{style.strategy}</span></li>
     </ol>
   </div>;
