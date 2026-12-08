@@ -292,6 +292,64 @@ export function BlockedLab() {
   </div>;
 }
 
+/* ---- Rush: a step-by-step replay of when Rush helps and when it does not ---- */
+const RUSH_GAIN = 18;
+const RUSH_STEPS = [
+  { title: "สถานการณ์ 1: อยู่ Off Pack และมีกลุ่มอยู่ข้างหน้า", you: 100, lane: 3, stamina: 70, rivals: [{ score: 135, lane: 3, style: "front" }, { score: 140, lane: 4, style: "late" }],
+    text: "คุณห่างกลุ่มข้างหน้า 35 Score เกินระยะ In Pack (20) จึงเป็น Off Pack" },
+  { title: "ใช้ Rush: พุ่งเข้ากลุ่ม", you: 100 + RUSH_GAIN, lane: 3, stamina: 65, rush: true, rivals: [{ score: 135, lane: 3, style: "front" }, { score: 140, lane: 4, style: "late" }],
+    text: `Rush เพิ่ม Score ทันที +${RUSH_GAIN} เท่าความเร็วปัจจุบัน เหลือห่างแค่ 17 Score คุณกลับเข้า In Pack โดยเสีย Stamina 5%` },
+  { title: "สถานการณ์ 2: อยู่ In Pack อยู่แล้ว", you: 100, lane: 3, stamina: 70, rivals: [{ score: 90, lane: 3, style: "front" }, { score: 95, lane: 4, style: "late" }],
+    text: "มีคู่แข่งตามหลังใกล้ ๆ ในระยะ In Pack คุณเป็น In Pack อยู่แล้ว" },
+  { title: "ใช้ Rush: ทิ้งกลุ่มจนหลุด", you: 100 + RUSH_GAIN, lane: 3, stamina: 65, rush: true, bad: true, rivals: [{ score: 90, lane: 3, style: "front" }, { score: 95, lane: 4, style: "late" }],
+    text: `Rush +${RUSH_GAIN} พาคุณนำห่างเกิน 20 Score คุณกลายเป็น Off Pack ทั้งที่ไม่จำเป็น ถ้าสายของคุณเด่นตอน In Pack จะเสียเปรียบ ไม่ควรใช้` },
+  { title: "สถานการณ์ 3: Stamina ตึง", you: 100, lane: 3, stamina: 12, low: true, rivals: [{ score: 135, lane: 3, style: "front" }, { score: 140, lane: 4, style: "late" }],
+    text: "Stamina เหลือน้อยมาก พอจ่าย Run เทิร์นถัดไปพอดี" },
+  { title: "ใช้ Rush: เกิด Fatigue", you: 100 + RUSH_GAIN, lane: 3, stamina: 7, low: true, rush: true, bad: true, rivals: [{ score: 135, lane: 3, style: "front" }, { score: 140, lane: 4, style: "late" }],
+    text: "Rush หัก Stamina 5% ทำให้เหลือไม่พอจ่าย Run ถัดไป เกิด Fatigue คะแนนรวมในเทิร์นหน้าลดลง 70% ไม่คุ้มกับ +18" },
+];
+
+export function RushLab() {
+  const myAvatar = useTrainingAvatar();
+  const range = rules.packRange;
+  const tolerance = rules.packLaneTolerance;
+  const stepper = useStepper(RUSH_STEPS.length);
+  const step = RUSH_STEPS[stepper.index];
+  const players = useMemo(() => {
+    const all = [
+      { id: "you", name: "คุณ", score: step.you, lane: step.lane, running_style: "pace", display_number: 1, track_avatar: myAvatar || mobImage("pace") },
+      ...step.rivals.map((rival, index) => ({ id: `r${index}`, name: `R${index + 1}`, score: rival.score, lane: rival.lane, running_style: rival.style, display_number: index + 2, track_avatar: mobImage(rival.style) })),
+    ];
+    return all.map((runner) => ({
+      ...runner,
+      current_lane: runner.lane,
+      progress_ratio: Math.min(0.96, Math.max(0.04, packProgress(runner.score))),
+      pack_state: all.some((other) => other.id !== runner.id && Math.abs(other.score - runner.score) <= range && Math.abs(other.lane - runner.lane) <= tolerance) ? "in" : "out",
+    }));
+  }, [step, myAvatar, range, tolerance]);
+  const you = players[0];
+  return <div className="training-lab tf-pack-lab tf-draft-lab">
+    <div className="race-replay-page">
+      <div className="race-replay-stage">
+        <div className="replay-lane-bands" aria-hidden="true">{LANES.map((number) => <span key={number} style={{ "--lane-y": `${packLaneY(number)}%` }} />)}</div>
+        <div className="replay-lane-labels" aria-hidden="true">{LANES.map((number) => <span key={number} style={{ "--lane-y": `${packLaneY(number)}%` }}><small>เลน</small>{number}</span>)}</div>
+        <RacePositionTrack players={players} currentUserId="you" label="จำลองการใช้ Rush ในสถานการณ์ต่าง ๆ" />
+      </div>
+      <div className="replay-field-key"><span><i data-pack="in" /> In Pack</span><span><i data-pack="out" /> Off Pack</span><span>ซ้าย → ขวา: Score น้อย → มาก</span></div>
+    </div>
+    <div className="tf-stamina" role="img" aria-label={`Stamina ${step.stamina}%`}>
+      <span>Stamina</span>
+      <i><b style={{ width: `${step.stamina}%` }} className={step.low ? "is-low" : ""} /></i>
+      <em>{step.stamina}%</em>
+    </div>
+    <div className={`tf-pack-result ${step.bad ? "is-out" : step.rush ? "is-in" : "is-out"}`} aria-live="polite">
+      <strong>{stepper.index + 1}/{RUSH_STEPS.length} · {step.title} · คุณเป็น {you.pack_state === "in" ? "In Pack" : "Off Pack"}{step.rush ? ` · Score +${RUSH_GAIN}` : ""}</strong>
+      <span>{step.text}</span>
+    </div>
+    <StepperControls stepper={stepper} />
+  </div>;
+}
+
 /* ---- Lesson 4: the six lanes drawn like the Race Replay page, each with its Stamina cost ---- */
 export function LaneTrackLab() {
   const myAvatar = useTrainingAvatar();
