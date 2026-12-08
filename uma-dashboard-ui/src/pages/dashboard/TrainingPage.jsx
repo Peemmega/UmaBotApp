@@ -10,7 +10,7 @@ import { raceImageMap } from "../../utils/raceSchedule";
 import { AptitudeLab, DiceFrontPace, DiceLateEnd, DiceTableLab, LaneLab, ManaLab, PackLab, PathGuide, PrepBoard, RerollLab, RouteLab, ScenarioView, StatLab, ZoneLab } from "../../components/training/TrainingLabs";
 import { TypedLines } from "../../components/training/Typewriter";
 import { SkillsSandbox, ZoneSandbox } from "../../components/training/WebSandbox";
-import { PracticeRace } from "../../components/training/PracticeRace";
+import { PracticeRace, RACE_READY_EVENT } from "../../components/training/PracticeRace";
 import { ComboLab } from "../../components/training/ComboLab";
 import { SpeedLab } from "../../components/training/SpeedLab";
 import { TrainingAvatarContext } from "../../components/training/TrainingAvatar";
@@ -235,6 +235,14 @@ function LessonStep({ collapsed, onCollapse, step, steps, stepIndex, stepCount, 
   const Lab = step.widget ? LABS[step.widget] : null;
   const quizPassed = step.quiz ? passed.has(step.quiz.id) : true;
   const gated = Boolean(step.gate);
+  const [raceReady, setRaceReady] = useState(false);
+  useEffect(() => {
+    if (!gated) return undefined;
+    const handler = (event) => setRaceReady(Boolean(event.detail));
+    window.addEventListener(RACE_READY_EVENT, handler);
+    return () => window.removeEventListener(RACE_READY_EVENT, handler);
+  }, [gated]);
+  const startLocked = gated && !raceReady;
   const toggleDock = () => onCollapse(!collapsed);
   const isLast = stepIndex === stepCount - 1;
   const { parts, finished, skip } = useTypewriter(step.lines);
@@ -295,7 +303,7 @@ function LessonStep({ collapsed, onCollapse, step, steps, stepIndex, stepCount, 
           </nav>
           {finished && !quizPassed && <p className="training-nav-lock"><Lock size={16} aria-hidden="true" /> ตอบ Quiz ให้ถูกต้องก่อนจึงไปต่อได้</p>}
         </div>
-        <button type="button" className="training-primary-btn" onClick={next} disabled={finished && !quizPassed} aria-label={!finished ? "ข้ามข้อความ" : gated ? "เริ่มแข่ง Pre-Race" : isLast ? "จบบทเรียน" : "ถัดไป"}>
+        <button type="button" className="training-primary-btn" onClick={next} disabled={finished && (!quizPassed || startLocked)} title={finished && startLocked ? "จัด Stats สกิล และ Zone ให้ครบก่อน" : undefined} aria-label={!finished ? "ข้ามข้อความ" : gated ? "เริ่มแข่ง Pre-Race" : isLast ? "จบบทเรียน" : "ถัดไป"}>
           <span className="tf-btn-label">{!finished ? "ข้ามข้อความ" : gated ? "เริ่มแข่ง Pre-Race" : isLast ? "จบบทเรียน" : "ถัดไป"}</span>
           {finished && gated ? <Flag size={18} aria-hidden="true" /> : finished && isLast ? <CheckCircle2 size={18} aria-hidden="true" /> : <ArrowRight size={18} aria-hidden="true" />}
         </button>

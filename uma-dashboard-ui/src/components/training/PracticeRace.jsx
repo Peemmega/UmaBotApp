@@ -328,6 +328,7 @@ function RollCard({ view }) {
 
 /* ------------------------- full-screen race with typed commands ------------------------- */
 export const START_RACE_EVENT = "tf-start-race";
+export const RACE_READY_EVENT = "tf-race-ready";
 const COACH_IMAGE = coachImage;
 const COMMANDS = [
   { cmd: "/game run", fill: "/game run", desc: "ทอยเต๋าเดินในเทิร์นนี้ ใช้หนึ่งครั้งต่อเทิร์น" },
@@ -654,7 +655,18 @@ export function PracticeRace({ onFinish }) {
   const [game, setGame] = useState(null);
   const [round, setRound] = useState(0);
 
+  const ready = sumValues(plan.stats) - STAT_KEYS.length === E.PRACTICE_STAT_POOL
+    && plan.skills.length === 4
+    && sumValues(plan.zone) === rules.zonePoints;
+
+  // Tell the lesson's start button whether the plan is complete.
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent(RACE_READY_EVENT, { detail: ready }));
+    return () => window.dispatchEvent(new CustomEvent(RACE_READY_EVENT, { detail: false }));
+  }, [ready]);
+
   const start = () => {
+    if (!ready) return;
     setGame(E.createRace({ rules, rng: Math.random, you: { style: plan.style, stats: plan.stats, skills: plan.skills, zone: plan.zone } }));
     setRound((value) => value + 1);
   };
