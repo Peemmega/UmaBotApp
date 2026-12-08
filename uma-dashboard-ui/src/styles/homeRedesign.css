@@ -351,3 +351,11 @@ body .commu-system > .commu-system-heading .home-title-gem { font-size: .45em; c
 body .home-dotnav { left: auto; right: 12px; justify-items: end; }
 body .home-dotnav button { flex-direction: row-reverse; }
 body .home-dotnav button.is-active { padding-right: 0; padding-left: 8px; }
+
+/* Month carousel on tablet / phone: arrows sit in the dots row at the bottom so they never cover the event title or text */
+@media (max-width: 1020px) {
+  .home-month-arrow { top: auto; bottom: -2px; width: 40px; height: 40px; box-shadow: 0 4px 12px #1d4fa33d; }
+  .home-month-arrow.is-prev { left: 4px; }
+  .home-month-arrow.is-next { right: 4px; }
+  .home-month-arrow:hover:not(:disabled) { transform: none; }
+}
