@@ -67,6 +67,10 @@ export function buildCourse({ maxStat = rules.maxCoreStats.main } = {}) {
   const takarazuka = getRace("TakarazukaKinen");
   const yasudaTotal = routeCost(yasuda, 3);
   const yasudaFlat = yasuda.turns * rules.laneCosts[3];
+  const yasudaLaneBase = rules.laneCosts[3];
+  const yasudaRest = yasuda.path.slice(1);
+  const countPath = (pathId) => yasudaRest.filter((item) => item === pathId).length;
+  const phaseSize = takarazuka.turns / 4;
 
   const base = [
     {
@@ -150,8 +154,9 @@ export function buildCourse({ maxStat = rules.maxCoreStats.main } = {}) {
           "ต่อจากข้อมูลสนาม มาดูเส้นทางของแต่ละเทิร์น มีอยู่ 4 แบบ คือ ทางตรง ทางโค้ง เนินขึ้น และเนินลง ซึ่งส่งผลกับการ Run และ Stamina ในเทิร์นนั้น",
           "สิ่งที่ควรจำก่อนคือ Stamina ที่ต้องใช้ในเส้นทางนั้น ๆ เช่น {red|เนินขึ้นใช้งาน 2 เท่า} {green|เนินลงฟรี} ส่วนทางตรงกับทางโค้งใช้ตาม base ของเลน",
         ], widget: "path-guide" },
-        { id: "route-3", title: "ลองคำนวณพลังทั้งสนาม", lines: [
-          "รวมทุกอย่างที่เรียนมา เส้นทางของสนาม เลน และประเภทเส้นทาง ลองเลือกสนาม เลน และค่า Stamina แล้วดูว่าพลังพอถึงเส้นชัยไหม ตัวอย่างนี้ยังไม่รวม Draft แดดจัด และโบนัส Guts เพื่อให้เห็นภาพพื้นฐานก่อน",
+        { id: "route-3", title: "ลองคำนวณ Stamina ทั้งสนาม", lines: [
+          "รวมสิ่งที่เรียนมา เส้นทางของสนามและประเภทเส้นทาง มาคำนวณว่า Stamina ที่มีพอวิ่งจนถึงเส้นชัยหรือไม่ โดยคิดต้นทุนฐาน {orange|100 ต่อเทิร์น} แล้วคูณตามประเภทเส้นทาง",
+          "เลือกสนามและค่า Stamina ของสาวม้า แล้วดู Stamina ที่ต้องใช้ในแต่ละเทิร์น ถ้า Stamina หมดก่อนจบสนามจะเกิด {red|Fatigue} ตัวอย่างนี้ยังไม่รวม Draft แดดจัด และโบนัส Guts เพื่อให้เห็นภาพพื้นฐานก่อน",
         ], widget: "route-lab" },
         { id: "route-4", title: "Stamina ที่ต้องใช้ในแต่ล่ะเลน", lines: [
           "นอกจากเส้นทางของสนามแล้ว สาวม้ายังเลือก{orange|เลน}ที่วิ่งได้ด้วย สนามแข่งมีทั้งหมด 6 เลน เพื่อที่จะให้สาวม้าวิ่งได้จนจบการแข่งขันโดยไม่หมดแรงก่อน การเลือกใช้เลนให้เหมาะสมกับ Stamina จึงสำคัญมาก โดยการวิ่งในเลนที่ 1 จะใช้ Stamina น้อยที่สุดคือ 90 และเพิ่มขึ้น 10 ต่อเลนไปจนถึงเลนที่ 6 ที่ใช้ Stamina มากที่สุดคือ 140",
@@ -159,22 +164,22 @@ export function buildCourse({ maxStat = rules.maxCoreStats.main } = {}) {
           "ตัวเลขของเลนคือต้นทุนฐาน ซึ่งจะคูณกับประเภทเส้นทางที่เพิ่งเรียนไป ลองกดเลือกเลนด้านล่างเพื่อดูต้นทุนของทางตรง ทางโค้ง เนินขึ้น และเนินลงในเลนนั้น",
         ], widget: "lane-track" },
         { id: "route-5", title: "Quiz: Phase", lines: ["เริ่มจากการอ่าน Phase ของสนามจริง"],
-          quiz: { ...numeric("route-q1", `สนาม ${takarazuka.name} มี ${takarazuka.turns} เทิร์น เทิร์นที่ 7 อยู่ใน Phase ที่เท่าไร`, phaseOf(7, takarazuka.turns), [1, 2, 4], 2,
-            `Phase = ceil(เทิร์นปัจจุบัน ÷ (เทิร์นทั้งหมด ÷ 4)) = ceil(7 ÷ 3) = ${phaseOf(7, takarazuka.turns)} (เทิร์น 7–9 คือ Phase 3)`,
+          quiz: { ...numeric("route-q1", `สนาม ${takarazuka.name} มี ${takarazuka.turns} เทิร์น เทิร์นที่ 7 อยู่ใน Phase ที่เท่าไร ?`, phaseOf(7, takarazuka.turns), [1, 2, 4], 2,
+            `สนามนี้มี ${takarazuka.turns} เทิร์น แบ่งเป็น 4 Phase เท่า ๆ กัน จึงได้ Phase ละ ${phaseSize} เทิร์น เทิร์น 1–${phaseSize} คือ Phase 1 เทิร์น ${phaseSize + 1}–${phaseSize * 2} คือ Phase 2 และเทิร์น ${phaseSize * 2 + 1}–${phaseSize * 3} คือ Phase 3 เทิร์น 7 จึงอยู่ใน Phase ${phaseOf(7, takarazuka.turns)}`,
             (value) => `Phase ${value}`),
             visual: { raceId: takarazuka.id, path: true, highlight: [7] } } },
         { id: "route-6", title: "Quiz: Stamina ที่ต้องใช้ในเนินขึ้น", lines: ["ข้อนี้เกี่ยวกับ Stamina ที่ต้องใช้ในเลนบนเส้นทางต่าง ๆ"],
-          quiz: numeric("route-q2", "เทิร์น 3 ที่เป็นเนินขึ้น ถ้าอยู่เลน 4 ต้องจ่ายพลังจากเลนเท่าไร (ไม่รวม Draft และแดด)", turnCost(4, 3, 3), [120, 180, 360], 1,
-            `เลน 4 ฐาน ${rules.laneCosts[4]} คูณ 2 สำหรับเนินขึ้น = ${turnCost(4, 3, 3)} STA`) },
+          quiz: numeric("route-q2", "หากในเทิร์นที่ 3 เป็นเนินขึ้น ถ้าสาวม้าอยู่ในเลน 4 จะต้องจ่าย Stamina เท่าไร ?", turnCost(4, 3, 3), [120, 180, 360], 1,
+            `เลน 4 ใช้ ${rules.laneCosts[4]} STA ต่อเทิร์น เนินขึ้นใช้เป็น 2 เท่า จึงเป็น ${rules.laneCosts[4]} × 2 = ${turnCost(4, 3, 3)} STA`) },
         { id: "route-7", title: "Quiz: Stamina ที่ต้องใช้ทั้งสนาม", lines: [
           "ข้อนี้ท้าทายขึ้น ดูสนามและเส้นทางของแต่ละเทิร์นในภาพด้านบน ลองใช้เครื่องมือในห้องทดลองเมื่อครู่ช่วยก็ได้ ย้อนกลับไปดูได้ตลอด",
-        ], quiz: { ...numeric("route-q3", `${yasuda.name} วิ่งเลน 3 ตลอดทั้งสนาม ต้องจ่ายพลังจากเลนรวมเท่าไร (ไม่รวม Draft แดด และโบนัส Guts)`, yasudaTotal, [yasudaFlat, yasudaFlat - rules.laneCosts[3] + 100, yasudaTotal + 110], 2,
-          `เทิร์น 1 ใช้ฐาน 100 × เส้นทาง และเทิร์นอื่นใช้ฐานเลน ${rules.laneCosts[3]} คูณเส้นทาง เนินขึ้นคูณ 2 เนินลงเป็น 0 รวมได้ ${formatNumber(yasudaTotal)} STA`),
+        ], quiz: { ...numeric("route-q3", `${yasuda.name} วิ่งในเลนที่ 3 ตลอดทั้งการแข่ง จะต้องใช้ Stamina รวมอย่างน้อยเท่าไรจึงจะวิ่งได้จนจบพอดี ?`, yasudaTotal, [yasudaFlat, yasudaFlat - rules.laneCosts[3] + 100, yasudaTotal + 110], 2,
+          `เทิร์น 1 ใช้ 100 STA ทุกเลน เทิร์นที่เหลือเลน 3 ใช้ ${yasudaLaneBase} STA ต่อเทิร์น ทางตรงและทางโค้งรวม ${countPath(1) + countPath(2)} เทิร์น = ${formatNumber((countPath(1) + countPath(2)) * yasudaLaneBase)} เนินขึ้น ${countPath(3)} เทิร์น เทิร์นละ ${yasudaLaneBase * 2} = ${formatNumber(countPath(3) * yasudaLaneBase * 2)} เนินลง ${countPath(4)} เทิร์น = 0 รวมกับเทิร์น 1 ได้ ${formatNumber(yasudaTotal)} STA`),
           visual: { raceId: yasuda.id, lane: 3, path: true } } },
         { id: "route-8", title: "Quiz: เมื่อ Stamina หมด", lines: ["ข้อสุดท้ายของบทนี้ เรื่องที่ผู้เล่นใหม่มักกลัวที่สุด"],
           quiz: choice("route-q4", "ถ้า Stamina เหลือไม่พอจ่ายในรอบนั้นจะเกิดอะไรขึ้น", [
             "สาวม้าหยุดวิ่งทันที", "เกิด Fatigue คะแนนรวมในเทิร์น ลดลง แต่ยังวิ่งต่อได้", "ระบบข้ามเทิร์นนั้นให้", "Mana ถูกหักแทน"], 1,
-            "Stamina ลดได้ถึง 0 และสาวม้ายังวิ่งต่อได้ แต่เกิด Fatigue ทำให้คะแนนรวมในเทิร์น ลดลง การวางแผนเลนกับควบคุม Stamina จึงสำคัญ") },
+            "สาวม้าไม่หยุดวิ่ง แต่ถ้า Stamina ไม่พอจ่ายในเทิร์นนั้น จะเกิด Fatigue คะแนนรวมในเทิร์นลดลง 70% เหลือแค่ 30% เช่น ปกติได้ 36 จะเหลือ 11 จึงควรวางแผนเลนและเส้นทางไม่ให้ Stamina หมดก่อนจบสนาม") },
       ],
     },
     {

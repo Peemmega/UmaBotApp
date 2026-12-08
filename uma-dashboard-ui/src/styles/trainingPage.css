@@ -978,3 +978,25 @@ body .tf-over-lesson { z-index: 6000; }
 .tf-path-row-body dt { color: var(--path-color); }
 .tf-path-row-body .is-tip dd { color: var(--uma-ink); }
 .tf-path-row-body .is-tip { padding-top: 6px; border-top: 1px dashed color-mix(in srgb, var(--path-color) 40%, white); }
+.training-turn-strip.is-rows-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tf-speed-sliders.is-single { grid-template-columns: 1fr; }
+.tf-route-top { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 12px; align-items: stretch; }
+.tf-route-top .training-summary { margin: 0; }
+@media (max-width: 860px) { .tf-route-top { grid-template-columns: 1fr; } }
+
+/* Route lab: Stamina slider card plus two matching result cards in one row */
+.tf-route-top { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tf-route-stat { display: grid; gap: 4px; align-content: center; padding: 8px 12px; border: 2px solid var(--tf-stat); border-radius: 14px; background: #fff; }
+.tf-route-stat > span { display: flex; align-items: center; gap: 8px; }
+.tf-route-stat img { width: 28px; height: 28px; object-fit: contain; }
+.tf-route-stat b { font-size: 16px; font-weight: 900; line-height: 1.3; }
+.tf-route-stat em { color: var(--tf-stat); font-size: 26px; font-style: normal; font-weight: 900; }
+.tf-route-stat small { color: var(--uma-muted); font-size: 14px; font-weight: 700; }
+.tf-route-stat.is-ok { border-color: #338451; }
+.tf-route-stat.is-ok em { color: #2c7a48; }
+.tf-route-stat.is-short { border-color: #d94c4c; background: #fde8e8; }
+.tf-route-stat.is-short em { color: #d94c4c; }
+.tf-route-note.is-short { color: #b73838; font-weight: 800; }
+@media (max-width: 860px) { .tf-route-top { grid-template-columns: 1fr; } }
+.training-route-strip.is-flat { justify-content: center; gap: 12px 8px; padding: 16px 12px 12px; }
+@media (max-width: 640px) { .training-route-strip.is-flat { flex-wrap: wrap; justify-content: center; } .training-route-strip.is-flat .training-route-turn { flex: 0 0 calc(25% - 8px); } .training-route-strip.is-flat .training-route-turn em { display: block; font-size: 12px; } }

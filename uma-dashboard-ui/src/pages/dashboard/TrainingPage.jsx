@@ -4,7 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, ArrowRight, BookOpenCheck, CheckCircle2, ChevronDown, ChevronUp, ChevronRight, ClipboardCheck, Dumbbell, Flame, Flag, Gauge, Hourglass, Layers, ListChecks, Lock, Play, Route, Ruler, RotateCcw, Sparkles, Target, Trophy, Zap, Brain, Heart, Footprints } from "lucide-react";
 import { useGameConfig } from "../../api/useGameConfig";
 import rules from "../../data/systemGuideRules.json";
-import { DISTANCE_LABELS, PATH_INFO, TRACK_LABELS, buildCourse, getRace, phaseOf } from "../../data/trainingCourse";
+import { DISTANCE_LABELS, PATH_INFO, TRACK_LABELS, buildCourse, getRace } from "../../data/trainingCourse";
 import { RACE_PATH_ICONS } from "../../data/racePathIcons";
 import { raceImageMap } from "../../utils/raceSchedule";
 import { AptitudeLab, BlockedLab, CourseRouteLab, DraftLab, DiceFrontPace, DiceLateEnd, DiceTableLab, LaneTrackLab, ManaLab, PackLab, PathCostLab, PrepBoard, RerollLab, RouteLab, ScenarioView, StatLab, ZoneLab } from "../../components/training/TrainingLabs";
@@ -75,22 +75,14 @@ function Coach({ lines, name = "ผู้ฝึกสอน" }) {
 
 /* Turn-by-turn path of a race: one icon per turn, grouped by Phase. */
 function RouteStrip({ race, highlight = [] }) {
-  const total = race.path.length;
-  const phases = [1, 2, 3, 4].map((phase) => ({
-    phase,
-    turns: race.path.map((pathId, index) => ({ pathId, turn: index + 1 })).filter((item) => phaseOf(item.turn, total) === phase),
-  }));
-  return <div className="training-route-strip" role="list" aria-label={`เส้นทางแต่ละเทิร์นของ ${race.name}`}>
-    {phases.map(({ phase, turns }) => <div className="training-route-phase" role="listitem" key={phase}>
-      <b>Phase {phase}</b>
-      <div>
-        {turns.map(({ pathId, turn }) => <span key={turn} className={`training-route-turn${highlight.includes(turn) ? " is-highlight" : ""}`} title={`เทิร์น ${turn}: ${PATH_INFO[pathId].label}`}>
-          <img src={RACE_PATH_ICONS[pathId]} alt={PATH_INFO[pathId].label} />
-          <small>{turn}</small>
-          <em>{PATH_INFO[pathId].label}</em>
-        </span>)}
-      </div>
-    </div>)}
+  return <div className="training-route-strip is-flat" role="list" aria-label={`เส้นทางแต่ละเทิร์นของ ${race.name}`}>
+    {race.path.map((pathId, index) => {
+      const turn = index + 1;
+      return <span key={turn} role="listitem" className={`training-route-turn${highlight.includes(turn) ? " is-highlight" : ""}`} title={`เทิร์น ${turn}: ${PATH_INFO[pathId].label}`}>
+        <img src={RACE_PATH_ICONS[pathId]} alt={PATH_INFO[pathId].label} />
+        <em>{PATH_INFO[pathId].label}</em>
+      </span>;
+    })}
   </div>;
 }
 

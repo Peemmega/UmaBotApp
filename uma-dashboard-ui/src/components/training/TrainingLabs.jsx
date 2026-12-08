@@ -131,47 +131,56 @@ export function CourseRouteLab() {
   </div>;
 }
 
-/* ---- Lesson 3: total lane stamina for a whole race ---- */
+/* ---- Lesson 3: total Stamina for a whole race, based on 100 per turn ---- */
+const ROUTE_BASE_COST = 100;
+const staminaMeta = statMeta.find((item) => item.key === "stamina");
 export function RouteLab({ maxStat }) {
   const [raceId, setRaceId] = useState("YasudaKinen");
-  const [lane, setLane] = useState(2);
   const [stamina, setStamina] = useState(Math.min(3, maxStat));
   const race = getRace(raceId);
   const rows = useMemo(() => {
-    const costs = race.path.map((pathId, index) => turnCost(lane, pathId, index + 1));
+    // Every turn is based on 100 Stamina, then multiplied by the path type (turn 1 is always 100).
+    const costs = race.path.map((pathId, index) => (index === 0 ? ROUTE_BASE_COST : ROUTE_BASE_COST * PATH_INFO[pathId].multiplier));
     return race.path.map((pathId, index) => {
       const spent = costs.slice(0, index).reduce((sum, value) => sum + value, 0);
       const before = Math.max(0, startingStamina(stamina) - spent);
       return { turn: index + 1, pathId, cost: costs[index], phase: phaseOf(index + 1, race.turns), remaining: Math.max(0, before - costs[index]), short: before < costs[index] };
     });
-  }, [race, lane, stamina]);
-  const total = routeCost(race, lane);
+  }, [race, stamina]);
+  const total = rows.reduce((sum, row) => sum + row.cost, 0);
   const start = startingStamina(stamina);
   const firstShort = rows.find((row) => row.short);
   return <div className="training-lab">
     <RacePicker raceId={raceId} onChange={setRaceId} />
-    <div className="training-controls">
-      <div><span>เลนที่วิ่งตลอดสนาม</span>
-        <div className="training-lane-pills" role="radiogroup" aria-label="เลือกเลน">{LANES.map((number) => <button type="button" role="radio" aria-checked={number === lane} className={number === lane ? "is-selected" : ""} key={number} onClick={() => setLane(number)}>{number}</button>)}</div>
+    <div className="tf-route-top">
+      <div className="tf-speed-sliders is-single">
+        <label style={{ "--tf-stat": staminaMeta.color }}>
+          <span><img src={staminaMeta.icon} alt="" /><b>ค่า Stamina</b><em>{stamina}</em></span>
+          <input type="range" className="stat-slider" min={1} max={maxStat} step={1} value={stamina} aria-label={`Stamina ${stamina}`}
+            style={{ "--pct": `${maxStat > 1 ? ((stamina - 1) / (maxStat - 1)) * 100 : 0}%`, "--stat-color": staminaMeta.color }} onChange={(event) => setStamina(Number(event.target.value))} />
+          <small>Stamina เริ่มต้นของสาวม้า {formatNumber(start)}</small>
+        </label>
       </div>
-      <label>Stamina stat <b>{stamina}</b>
-        <input type="range" min={1} max={maxStat} step={1} value={stamina} aria-label={`Stamina ${stamina}`} onChange={(event) => setStamina(Number(event.target.value))} />
-      </label>
+      <div className="tf-route-stat" style={{ "--tf-stat": staminaMeta.color }}>
+        <span><img src={staminaMeta.icon} alt="" /><b>Stamina ที่ต้องใช้ทั้งสนาม</b></span>
+        <em>{formatNumber(total)}</em>
+        <small>รวมทุก {race.turns} เทิร์น</small>
+      </div>
+      <div className={`tf-route-stat${firstShort ? " is-short" : " is-ok"}`} style={{ "--tf-stat": staminaMeta.color }}>
+        <span><img src={staminaMeta.icon} alt="" /><b>Stamina ที่เหลือเมื่อถึงเส้นชัย</b></span>
+        <em>{formatNumber(Math.max(0, start - total))}</em>
+        <small>{firstShort ? `หมดตั้งแต่เทิร์น ${firstShort.turn}` : "พอวิ่งจนจบสนาม"}</small>
+      </div>
     </div>
-    <div className="training-turn-strip" aria-label={`เส้นทาง ${race.name}`}>
+    <p className={`training-muted-line tf-route-note${firstShort ? " is-short" : ""}`} aria-live="polite">{firstShort ? `Stamina ไม่พอจ่ายตั้งแต่เทิร์น ${firstShort.turn} จะเกิด Fatigue ลองเพิ่มค่า Stamina` : "Stamina พอตลอดสนามในตัวอย่างนี้ (คิดต้นทุนเทิร์นละ 100 ยังไม่รวม Draft แดดจัด และโบนัส Guts)"}</p>
+    <div className="training-turn-strip is-rows-4" aria-label={`เส้นทาง ${race.name}`}>
       {rows.map((row) => <div key={row.turn} className={`is-path-${row.pathId}${row.short ? " is-short" : ""}`}>
         <small>เทิร์น {row.turn} · P{row.phase}</small>
         <img src={RACE_PATH_ICONS[row.pathId]} alt="" />
         <span>{PATH_INFO[row.pathId].label}</span>
         <strong>{row.cost === 0 ? "0" : `−${row.cost}`}</strong>
-        <em>เหลือ {formatNumber(row.remaining)}</em>
+        <em>Stamina เหลือ {formatNumber(row.remaining)}</em>
       </div>)}
-    </div>
-    <div className={`training-summary${firstShort ? " is-warning" : ""}`} aria-live="polite">
-      <div><span>พลังเริ่มต้น</span><strong>{formatNumber(start)}</strong></div>
-      <div><span>ต้นทุนเลนรวม</span><strong>{formatNumber(total)}</strong></div>
-      <div><span>เหลือที่เส้นชัย</span><strong>{formatNumber(Math.max(0, start - total))}</strong></div>
-      <p>{firstShort ? `พลังไม่พอจ่ายตั้งแต่เทิร์น ${firstShort.turn} จะเกิด Fatigue ลองลดเลนหรือเพิ่ม Stamina` : "พลังพอตลอดสนามในตัวอย่างนี้ (ยังไม่รวม Draft แดดจัด และโบนัส Guts)"}</p>
     </div>
   </div>;
 }
@@ -346,7 +355,7 @@ export function PathCostLab() {
         <div className="tf-path-row-head">
           <span className="training-path-icon"><img src={RACE_PATH_ICONS[path.id]} alt="" /></span>
           <h4>{path.label} <small>{path.name}</small></h4>
-          <strong>ต้นทุนเลน ×{path.multiplier}</strong>
+          <strong>Stamina ที่ต้องใช้ในเลน ×{path.multiplier}</strong>
         </div>
         <dl className="tf-path-row-body">
           <div><dt>ลูกเต๋า</dt><dd>{detail.dice}</dd></div>
