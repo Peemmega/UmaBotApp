@@ -1,6 +1,7 @@
 import { getAudioSettings } from "./audioSettings";
+import textSound from "../assets/training/text_sound.mp3";
 
-const TEXT_SOUND = `${import.meta.env.BASE_URL}misc/text_sound.mp3`;
+const TEXT_SOUND = textSound;
 
 /* One shared element: once a click has unlocked it, later steps can play without another gesture. */
 let typingAudio = null;

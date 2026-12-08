@@ -21,6 +21,7 @@ import horseshoeIcon from "../../assets/icons/horseshoe.webp";
 import botIcon from "../../assets/icons/uma-icon.webp";
 import "../../styles/raceReplayPage.css";
 import "../../styles/profilePage.css";
+import coachImage from "../../assets/training/trainer_advice.webp";
 
 /* Final lesson: a full practice race on the bot's Pre-Race track against the four rookie mobs.
    Everything runs locally with the engine in utils/practiceRace.js. Nothing is sent to or read from the server. */
@@ -327,7 +328,7 @@ function RollCard({ view }) {
 
 /* ------------------------- full-screen race with typed commands ------------------------- */
 export const START_RACE_EVENT = "tf-start-race";
-const COACH_IMAGE = `${import.meta.env.BASE_URL}misc/utx_btn_advice_00.png`;
+const COACH_IMAGE = coachImage;
 const COMMANDS = [
   { cmd: "/game run", fill: "/game run", desc: "ทอยเต๋าเดินในเทิร์นนี้ ใช้หนึ่งครั้งต่อเทิร์น" },
   { cmd: "/game skill", fill: "/game skill", desc: "เปิดเมนูใช้สกิล (และ Zone) ก่อน Run" },

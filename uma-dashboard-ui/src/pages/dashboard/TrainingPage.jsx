@@ -20,6 +20,7 @@ import { getGradeImage } from "../../utils/grade";
 import { statMeta } from "../../data/statMeta";
 import { GLOSSARY } from "../../data/trainingGlossary";
 import "../../styles/trainingPage.css";
+import coachImage from "../../assets/training/trainer_advice.webp";
 
 const LABS = {
   "stat-lab": StatLab,
@@ -41,7 +42,7 @@ const LABS = {
   "zone-lab": ZoneLab,
   "prep-board": PrepBoard,
 };
-const COACH_IMAGE = `${import.meta.env.BASE_URL}misc/utx_btn_advice_00.png`;
+const COACH_IMAGE = coachImage;
 const EMPTY_PROGRESS = { completed: [], passed: [], resume: null };
 
 function storageKey(userId) {
