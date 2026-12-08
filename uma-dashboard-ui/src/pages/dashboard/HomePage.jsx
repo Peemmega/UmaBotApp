@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { CalendarDays, ChevronRight, ChevronsLeft, ChevronsRight, Home, Newspaper, Sparkles, Trophy, Flag } from "lucide-react";
+import { CalendarDays, ChevronRight, ChevronsLeft, ChevronsRight, Home, Newspaper, Trophy, Flag } from "lucide-react";
 import { Reveal } from "../../components/ui";
 import { StaggerContainer, StaggerItem } from "../../components/AnimatedStagger";
 import { BOT_API_BASE } from "../../api/playerApi";
 import NewsListingCard from "../../components/NewsListingCard";
 import CommuSystemSection from "../../components/CommuSystemSection";
 import { getNewsKind } from "../../utils/newsItems";
+import homeLogo from "../../assets/bg/UMANF_Logo.webp";
 import homeHeroImage from "../../assets/bg/Home_Image.webp";
 import discordIcon from "../../assets/icons/discord_icon.webp";
 import "../../styles/homePage.css";
@@ -213,9 +214,11 @@ export default function HomePage({ username, onNavigate, onOpenNews }) {
         <div className="home-hero-orbs" aria-hidden="true"><i /><i /><i /><i /><i /></div>
         <div className="home-hero-inner">
           <div className="home-hero-copy">
-            <span className="home-eyebrow"><Sparkles size={15} /> ศูนย์รวมชุมชน TRACEN ACADEMY</span>
-            <h1 id="home-title"><small>ยินดีต้อนรับสู่</small><span>Twinkle Series</span></h1>
-            <p>{username ? `สวัสดี ${username} พร้อมออกวิ่งไปกับเพื่อน ๆ แล้วหรือยัง?` : "พร้อมออกวิ่งไปกับเพื่อน ๆ แล้วหรือยัง?"}<br />ติดตามกิจกรรมและเตรียมตัวลงสนามได้ที่นี่</p>
+            <h1 id="home-title" className="home-hero-logo">
+              <img src={homeLogo} alt="Umamusume New Frontier" width="1100" height="324" />
+              <span className="home-hero-ribbon">ยินดีต้อนรับสู่ Twinkle Series</span>
+            </h1>
+            <p className="home-hero-greeting">{username ? `สวัสดี ${username} พร้อมออกวิ่งไปกับเพื่อน ๆ แล้วหรือยัง?` : "พร้อมออกวิ่งไปกับเพื่อน ๆ แล้วหรือยัง?"}<br />ติดตามกิจกรรมและเตรียมตัวลงสนามได้ที่นี่</p>
             <div className="home-hero-actions">
               <a className="home-cta is-orange" href="https://discord.gg/bntJhC9EPk" target="_blank" rel="noreferrer">
                 <img src={discordIcon} width="22" height="22" alt="" /><span><small>เข้าร่วมชุมชน</small><b>START</b></span>
