@@ -7,6 +7,7 @@ import { mainStats, aptitudeRows } from "../data/dashboardConfig";
 import StatCell from "./StatCell";
 import AptitudeItem from "./AptitudeItem";
 import { getSkillIcon } from "../utils/getSkillIcon";
+import { getRaceImage } from "../utils/raceSchedule.js";
 import "../styles/skillsPage.css";
 
 function formatHistoryDate(value) {
@@ -169,13 +170,17 @@ export default function RaceHistoryDetailModal({ raceId, fallback, onClose, onOp
       <div className="zone-edit-modal race-history-detail-modal" role="dialog" aria-modal="true" aria-label="รายละเอียดการแข่งขัน" onClick={(event) => event.stopPropagation()}>
         <div className="title-banner"><h2>รายละเอียดการแข่งขัน</h2></div>
         <div className="zone-edit-body race-history-detail-body">
-          <div className="race-history-detail-heading">
-            <div><span>{formatHistoryDate(race.finished_at)}</span><h2>{race.stage_name || race.race_name || "การแข่งขัน"} <small className="race-history-id">Race ID: {race.race_id || raceId}</small></h2></div>
-            <Badge>{race.record_type === "practice" ? "Practice" : "Official"}</Badge>
-          </div>
-          <div className="race-history-detail-meta">
-            <span>{race.track || "-"}</span><span>{race.distance || "-"}</span><span>{race.total_turns || 0} Turns</span>
-          </div>
+          <header className="rhd-hero">
+            <div className="rhd-hero-art"><img src={getRaceImage({ id: race.stage_key, name: race.stage_name || race.race_name })} alt="" /></div>
+            <div className="rhd-hero-info">
+              <div className="rhd-hero-top"><Badge>{race.record_type === "practice" ? "Practice" : "Official"}</Badge><span>{formatHistoryDate(race.finished_at)}</span></div>
+              <h2>{race.stage_name || race.race_name || "การแข่งขัน"}</h2>
+              <div className="rhd-hero-chips">
+                <span>{race.track || "-"}</span><span>{race.distance || "-"}</span><span>{race.total_turns || 0} Turns</span>
+              </div>
+              <small className="race-history-id">Race ID: {race.race_id || raceId}</small>
+            </div>
+          </header>
 
           {loading ? <p className="race-history-status">กำลังโหลดผู้เข้าแข่ง...</p> : error ? <p className="race-history-status is-error">{error}</p> : (
             <section className="race-history-participants">
@@ -188,9 +193,9 @@ export default function RaceHistoryDetailModal({ raceId, fallback, onClose, onOp
                 const baseStats = snapshot.base_stats || {};
                 const aptitudes = snapshot.aptitudes || {};
                 const notRecorded = "ยังไม่มีบันทึกในระบบ";
-                return <details className="race-history-participant" key={participant.participant_id}>
+                return <details className={`race-history-participant${Number(participant.final_rank) > 0 && Number(participant.final_rank) <= 3 ? ` place-${Number(participant.final_rank)}` : ""}`} key={participant.participant_id}>
                   <summary>
-                    <strong>#{participant.final_rank || "-"}</strong>
+                    <strong className="rhd-rank">{participant.final_rank || "-"}</strong>
                     <span><b>{participant.uma_name}</b><small>{participant.trainer_name || "ไม่มีเทรนเนอร์"} · {participant.running_style || "-"}</small></span>
                     <em>{Number(participant.final_score || 0).toLocaleString()} คะแนน</em>
                   </summary>

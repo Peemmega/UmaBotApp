@@ -97,3 +97,11 @@
 @media (max-width: 700px) {
   .basic-profile-editor-overview { grid-template-columns: 1fr; }
 }
+
+/* two-column details grid, matching the character page */
+.basic-profile-editor-details { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
+.basic-profile-editor-details > div:nth-last-child(-n+2) { border-bottom: 0; }
+@media (max-width: 640px) {
+  .basic-profile-editor-details { grid-template-columns: 1fr; }
+  .basic-profile-editor-details > div:nth-last-child(2) { border-bottom: 1px solid #edf0ee; }
+}

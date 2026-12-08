@@ -122,7 +122,7 @@ export default function MailboxModal({ userId, profileType = "trainee", onClose,
               setActiveTab("list");
             }}
           >
-            รายการ
+            รายการ{mails.some((mail) => !mail.is_read) && <span className="mailbox-tab-count">{mails.filter((mail) => !mail.is_read).length}</span>}
           </button>
 
           <button
@@ -169,7 +169,7 @@ export default function MailboxModal({ userId, profileType = "trainee", onClose,
                     } else markRead(mail.id);
                   }}
                 >
-                  <img src={icon} alt="รางวัล" className="mail-item-icon" />
+                  <span className="mail-item-icon-wrap"><img src={icon} alt="รางวัล" className="mail-item-icon" /></span>
 
                   <div className="mail-item-body">
                     <div className="mail-item-title-row">
