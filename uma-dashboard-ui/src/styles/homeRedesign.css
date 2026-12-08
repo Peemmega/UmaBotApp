@@ -176,3 +176,50 @@ body .home-view-all:active { transform: translateY(4px); box-shadow: 0 2px 0 #c8
   .home-hero-orbs { display: none; }
   .home-cta, .home-dotnav button, .home-dotnav-gem, body .home-event-item .news-listing-card, body .home-event-item .news-listing-banner { transition: none; }
 }
+
+/* ---------- Layout pass 2: wider stage, uncropped art, smaller featured card, date beside tag ---------- */
+body .home-events { padding-inline: max(var(--ui-gutter, 16px), calc((100% - 1840px) / 2)); }
+body .home-events-layout { grid-template-columns: minmax(300px, .72fr) minmax(0, 1.6fr); gap: 28px; }
+
+/* Show full artwork: natural aspect ratio, no cover-crop, no fixed row heights */
+body .home-event-grid, body .home-event-grid.is-filling { grid-auto-rows: auto; grid-template-rows: none; align-content: start; }
+body .home-event-item { height: auto; }
+body .home-event-item .news-listing-card { height: 100%; }
+body .home-event-item .news-listing-card.is-compact .news-listing-banner,
+body .home-page .home-event-item .news-listing-card.is-compact .news-listing-banner,
+body .home-month-panel .news-listing-card.is-event .news-listing-banner { width: calc(100% - 20px); height: auto; max-height: none; object-fit: contain; background: #f1f5fb; }
+body .home-month-panel .news-listing-card.is-event .news-listing-banner { width: 100%; margin: 0; }
+body .home-month-panel .home-month-carousel { min-height: 0; }
+body .home-month-panel { padding: 16px 16px 14px; }
+body .home-month-panel .news-listing-card.is-event .news-listing-content { padding: 12px 6px 4px; }
+body .home-month-panel .news-listing-card.is-event h3,
+body .home-page .home-month-panel .news-listing-card.is-event h3 { font-size: clamp(16px, 1.3vw, 20px); line-height: 1.4; }
+body .home-page .home-month-panel .news-listing-card.is-event p { font-size: 13px; line-height: 1.6; }
+
+/* Tag + date on one row */
+body .home-event-item .news-listing-meta, body .home-month-panel .news-listing-meta { flex-wrap: nowrap; gap: 8px; min-width: 0; }
+body .home-event-item .news-listing-kind, body .home-month-panel .news-listing-kind { flex: none; min-width: 0; }
+body .home-event-item .news-listing-meta time, body .home-month-panel .news-listing-meta time { flex: none; overflow: visible; color: #6b7785; font-size: 13px; font-weight: 700; white-space: nowrap; }
+body .home-month-panel .news-listing-card.is-event .news-listing-meta time { color: #5b8f3e; }
+
+@media (max-width: 1020px) { body .home-events-layout { grid-template-columns: 1fr; } }
+
+/* ---------- Readability pass: vivid art, frosted text panel, high-contrast nav ---------- */
+body .home-hero-shade { background-image: linear-gradient(180deg, #ffffff00 70%, #ffffffb3 100%), var(--home-hero-image); background-size: 100% 100%, cover; background-position: center, center 18%; }
+body .home-hero { min-height: clamp(520px, 46vw, 640px); }
+.home-hero-inner { padding-block: 48px 100px; }
+body .home-hero .home-hero-copy { max-width: min(820px, 100%); padding: 26px clamp(20px, 4vw, 48px) 28px; border: 2px solid #ffffffd9; border-radius: 32px; background: linear-gradient(160deg, #ffffffeb, #eaf4ffe0); backdrop-filter: blur(14px) saturate(1.2); box-shadow: 0 22px 50px #1d4fa340, 0 1px 0 #fff inset; }
+body .home-eyebrow { background: #e8f2ff; border-color: #bcd7fb; box-shadow: none; }
+.home-hero h1 small { color: #2a5aa8; text-shadow: none; font-size: clamp(18px, 2.2vw, 28px); }
+body .home-hero h1 span { white-space: nowrap; font-size: clamp(38px, 6vw, 84px); filter: drop-shadow(0 3px 0 #fff) drop-shadow(0 6px 8px #c850a033); }
+body .home-hero-copy p { color: #27436e; text-shadow: none; font-weight: 700; }
+.home-nextup { background: #fff; border-color: #d4e6ff; box-shadow: 0 6px 16px #3f87e82b; }
+
+/* Floating nav: dark glass rail so it is visible on any background */
+.home-dotnav { left: 14px; padding: 12px 8px; border-radius: 999px; background: #17233bd1; backdrop-filter: blur(10px); box-shadow: 0 10px 28px #0000004d, inset 0 0 0 1px #ffffff26; width: fit-content; }
+body .home-dotnav button { background: transparent !important; color: #fff !important; border: 0 !important; box-shadow: none; }
+body .home-dotnav button.is-active { background: linear-gradient(180deg, #ffbd5c, #e8741a) !important; box-shadow: 0 4px 12px #0000004d, inset 0 0 0 2px #ffffffd9; }
+.home-dotnav-gem { background: linear-gradient(135deg, #d9a043, #9a6a1c); }
+body .home-dotnav button.is-active .home-dotnav-gem { background: transparent; }
+.home-dotnav-label { color: #fff; }
+body .home-dotnav button.is-active { padding-right: 8px; }

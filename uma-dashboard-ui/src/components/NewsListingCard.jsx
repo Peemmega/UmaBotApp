@@ -2,7 +2,7 @@ import { ChevronsRight } from "lucide-react";
 import { getNewsDescription, getNewsImage, getNewsKind, getNewsTimestamp } from "../utils/newsItems";
 import "../styles/newsListingCard.css";
 
-export default function NewsListingCard({ item, onDetails, compact = false }) {
+export default function NewsListingCard({ item, onDetails, compact = false, dateOnly = false }) {
   const kind = getNewsKind(item);
   const kindLabel = {
     event: "Event",
@@ -11,6 +11,9 @@ export default function NewsListingCard({ item, onDetails, compact = false }) {
     patch: "Patch Note",
   }[kind];
   const image = getNewsImage(item);
+  // dateOnly: show DD/MM/YYYY without the time of day.
+  const dateMatch = dateOnly ? String(item.date || "").match(/^(\d{4})-(\d{2})-(\d{2})/) : null;
+  const timestamp = dateMatch ? `${dateMatch[3]}/${dateMatch[2]}/${dateMatch[1]}` : getNewsTimestamp(item);
   const isClickable = typeof onDetails === "function";
   const openDetails = () => onDetails?.(item);
 
@@ -32,7 +35,7 @@ export default function NewsListingCard({ item, onDetails, compact = false }) {
     <div className="news-listing-content">
       <div className="news-listing-meta">
         <span className="news-listing-kind">{kindLabel}</span>
-        <time>{getNewsTimestamp(item)}</time>
+        <time>{timestamp}</time>
       </div>
       <h3>{item.name || item.title || item.id}</h3>
       <p>{getNewsDescription(item)}</p>

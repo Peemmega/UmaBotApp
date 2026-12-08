@@ -272,7 +272,7 @@ export default function HomePage({ username, onNavigate, onOpenNews }) {
                   transition={{ duration: prefersReducedMotion ? 0 : 0.2, ease: "easeOut" }}
                   aria-live="polite"
                 >
-                  <NewsListingCard item={activeMonthEventItem.item} onDetails={onOpenNews} />
+                  <NewsListingCard item={activeMonthEventItem.item} onDetails={onOpenNews} dateOnly />
                 </motion.div>
               </AnimatePresence>
               {thisMonthEvents.length > 1 && !prefersReducedMotion && <div className="home-month-progress" aria-hidden="true"><span key={`${activeMonthEventIndex}-${carouselPaused}`} className={carouselPaused ? "is-paused" : ""} /></div>}
@@ -299,7 +299,7 @@ export default function HomePage({ username, onNavigate, onOpenNews }) {
               </button>)}
             </nav>
             {filteredHomeItems.length ? <StaggerContainer className={`home-event-grid${filteredHomeItems.length > 3 ? " is-filling" : ""}`}>
-              {filteredHomeItems.map(({ item }) => <StaggerItem className="home-event-item" key={`${item.id}-${item.date}-${item.time}`}><NewsListingCard item={item} compact onDetails={onOpenNews} /></StaggerItem>)}
+              {filteredHomeItems.map(({ item }) => <StaggerItem className="home-event-item" key={`${item.id}-${item.date}-${item.time}`}><NewsListingCard item={item} compact onDetails={onOpenNews} dateOnly /></StaggerItem>)}
             </StaggerContainer> : <Reveal className="home-empty-events"><Trophy size={22} /><span>ยังไม่มีรายการในหมวดนี้</span></Reveal>}
             <button type="button" className="home-view-all" onClick={() => onNavigate("news")}>ดูข่าวทั้งหมด</button>
           </section>
