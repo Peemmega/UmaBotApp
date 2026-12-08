@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useReducedMotion } from "framer-motion";
 import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { SYSTEM_TOPICS, followSystemLink } from "../data/systemGuide";
 import { raceImageMap } from "../utils/raceSchedule";
@@ -21,6 +22,8 @@ export function RaceGallery() {
 export default function CommuSystemSection({ onNavigate }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [slideDirection, setSlideDirection] = useState("forward");
+  const [paused, setPaused] = useState(false);
+  const reducedMotion = useReducedMotion();
   const topic = SYSTEM_TOPICS[activeIndex];
   const select = (index) => {
     const nextIndex = (index + SYSTEM_TOPICS.length) % SYSTEM_TOPICS.length;
@@ -29,9 +32,18 @@ export default function CommuSystemSection({ onNavigate }) {
     setSlideDirection(forwardDistance <= SYSTEM_TOPICS.length / 2 ? "forward" : "backward");
     setActiveIndex(nextIndex);
   };
+  // Auto-advance; pauses while hovered/focused and for reduced-motion users.
+  useEffect(() => {
+    if (paused || reducedMotion) return undefined;
+    const timer = setTimeout(() => {
+      setSlideDirection("forward");
+      setActiveIndex((index) => (index + 1) % SYSTEM_TOPICS.length);
+    }, 7000);
+    return () => clearTimeout(timer);
+  }, [activeIndex, paused, reducedMotion]);
   return <section className="commu-system" id="race-system" aria-labelledby="commu-system-title">
     <header className="commu-system-heading"><h2 id="commu-system-title">ระบบการแข่ง</h2></header>
-    <div className="commu-system-stage">
+    <div className="commu-system-stage" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
       {[-1, 1].map((offset) => {
         const preview = SYSTEM_TOPICS[(activeIndex + offset + SYSTEM_TOPICS.length) % SYSTEM_TOPICS.length];
         return <button type="button" className={`commu-system-preview is-${offset < 0 ? "previous" : "next"}`} key={offset} onClick={() => select(activeIndex + offset)} aria-label={`ดูหัวข้อ ${preview.label}`}>
@@ -54,7 +66,7 @@ export default function CommuSystemSection({ onNavigate }) {
       <button type="button" className="commu-system-arrow is-next" onClick={() => select(activeIndex + 1)} aria-label="หัวข้อถัดไป"><ChevronRight size={28} /></button>
     </div>
     <div className="commu-system-dots" aria-label="เลือกหัวข้อระบบ">
-      {SYSTEM_TOPICS.map((item, index) => <button type="button" key={item.id} className={index === activeIndex ? "is-active" : ""} aria-label={item.label} aria-pressed={index === activeIndex} onClick={() => select(index)}><span /></button>)}
+      {SYSTEM_TOPICS.map((item, index) => <button type="button" key={item.id} className={index === activeIndex ? "is-active" : ""} aria-label={item.label} aria-pressed={index === activeIndex} onClick={() => select(index)}><span />{index === activeIndex && !reducedMotion && <i className={`commu-system-timer${paused ? " is-paused" : ""}`} />}</button>)}
     </div>
   </section>;
 }

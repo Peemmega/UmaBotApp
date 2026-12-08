@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { AnimatePresence, animate, motion, useReducedMotion } from "framer-motion";
-import { ArrowDownRight, CalendarDays, ChevronRight, Flag, Megaphone, Sparkles, Trophy } from "lucide-react";
+import { createPortal } from "react-dom";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { CalendarDays, ChevronRight, ChevronsLeft, ChevronsRight, Home, Newspaper, Sparkles, Trophy, Flag } from "lucide-react";
 import { Reveal } from "../../components/ui";
 import { StaggerContainer, StaggerItem } from "../../components/AnimatedStagger";
 import { BOT_API_BASE } from "../../api/playerApi";
@@ -66,18 +67,38 @@ function getEventEnd(item, start) {
   return end || parseBangkokDate(bangkokDateKey(start), "23:59:59");
 }
 
-function CountUp({ value }) {
-  const reduced = useReducedMotion();
-  const [shown, setShown] = useState(0);
-  useEffect(() => {
-    const controls = animate(0, value, { duration: reduced ? 0 : 0.9, ease: "easeOut", onUpdate: (latest) => setShown(Math.round(latest)) });
-    return () => controls.stop();
-  }, [value, reduced]);
-  return <>{shown}</>;
-}
-
 function formatNextUp(date) {
   return new Intl.DateTimeFormat("th-TH", { timeZone: "Asia/Bangkok", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(date);
+}
+
+const NAV_SECTIONS = [
+  { id: "home-top", label: "หน้าแรก", Icon: Home },
+  { id: "home-events", label: "ข่าวสาร", Icon: Newspaper },
+  { id: "race-system", label: "ระบบการแข่ง", Icon: Flag },
+];
+
+function SectionDots() {
+  const [active, setActive] = useState(NAV_SECTIONS[0].id);
+  useEffect(() => {
+    const visible = new Map();
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => visible.set(entry.target.id, entry.isIntersecting ? entry.intersectionRatio : 0));
+      const best = [...visible.entries()].sort((a, b) => b[1] - a[1])[0];
+      if (best && best[1] > 0) setActive(best[0]);
+    }, { rootMargin: "-30% 0px -30% 0px", threshold: [0, 0.1, 0.3, 0.6, 1] });
+    NAV_SECTIONS.forEach(({ id }) => { const node = document.getElementById(id); if (node) observer.observe(node); });
+    return () => observer.disconnect();
+  }, []);
+  const go = (id) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  return createPortal(
+    <nav className="home-dotnav" aria-label="นำทางในหน้าแรก">
+      {NAV_SECTIONS.map(({ id, label, Icon }) => <button type="button" key={id} className={active === id ? "is-active" : ""} aria-label={label} aria-current={active === id ? "true" : undefined} onClick={() => go(id)}>
+        <span className="home-dotnav-gem"><Icon size={15} /></span>
+        <span className="home-dotnav-label">{label}</span>
+      </button>)}
+    </nav>,
+    document.body
+  );
 }
 
 const NEWS_FILTERS = [["all", "ข่าวทั้งหมด"], ["event", "กิจกรรม"], ["race", "การแข่ง"], ["patch", "แพตช์โน้ต"]];
@@ -161,7 +182,6 @@ export default function HomePage({ username, onNavigate, onOpenNews }) {
       .sort((a, b) => a.start - b.start);
   }, [items]);
   const nextUp = upcomingSchedule[0];
-  const upcomingRaceCount = upcomingSchedule.filter(({ kind }) => kind === "race").length;
 
   const activeMonthEventIndex = thisMonthEvents.length
     ? activeMonthEvent % thisMonthEvents.length
@@ -187,50 +207,48 @@ export default function HomePage({ username, onNavigate, onOpenNews }) {
 
   return (
     <main className="home-page">
-      <section className="home-hero" aria-labelledby="home-title">
+      <SectionDots />
+      <section className="home-hero" id="home-top" aria-labelledby="home-title">
         <div className="home-hero-shade" role="img" aria-label="กลุ่มนักเรียนสาวหูม้าวิ่งในสนามโรงเรียน" style={{ "--home-hero-image": `url("${homeHeroImage}")` }} />
         <div className="home-hero-orbs" aria-hidden="true"><i /><i /><i /><i /><i /></div>
         <div className="home-hero-inner">
           <div className="home-hero-copy">
             <span className="home-eyebrow"><Sparkles size={15} /> ศูนย์รวมชุมชน TRACEN ACADEMY</span>
-            <h1 id="home-title">ยินดีต้อนรับ<br /><span>สู่ Twinkle Series</span></h1>
+            <h1 id="home-title"><small>ยินดีต้อนรับสู่</small><span>Twinkle Series</span></h1>
             <p>{username ? `สวัสดี ${username} พร้อมออกวิ่งไปกับเพื่อน ๆ แล้วหรือยัง?` : "พร้อมออกวิ่งไปกับเพื่อน ๆ แล้วหรือยัง?"}<br />ติดตามกิจกรรมและเตรียมตัวลงสนามได้ที่นี่</p>
             <div className="home-hero-actions">
-              <a className="home-primary-action" href="https://discord.gg/bntJhC9EPk" target="_blank" rel="noreferrer">
-                <img src={discordIcon} width="17" height="17" alt="" /> เริ่มต้น <ChevronRight size={17} />
+              <a className="home-cta is-orange" href="https://discord.gg/bntJhC9EPk" target="_blank" rel="noreferrer">
+                <img src={discordIcon} width="22" height="22" alt="" /><span><small>เข้าร่วมชุมชน</small><b>START</b></span>
               </a>
-              <button type="button" className="home-secondary-action" onClick={() => onNavigate("profile")}>ดูโปรไฟล์ <ArrowDownRight size={16} /></button>
+              <button type="button" className="home-cta is-purple" onClick={() => onNavigate("profile")}>
+                <Trophy size={22} /><span><small>ดูข้อมูลของคุณ</small><b>PROFILE</b></span>
+              </button>
+              <button type="button" className="home-cta is-pink" onClick={() => onNavigate("news")}>
+                <Newspaper size={22} /><span><small>ติดตามข่าวสาร</small><b>NEWS</b></span>
+              </button>
             </div>
+            {nextUp && <motion.button
+              type="button"
+              className="home-nextup"
+              onClick={() => onOpenNews(nextUp.item)}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.7, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <span className="home-nextup-pulse" />
+              <span className="home-nextup-label">ถัดไป · {nextUp.kind === "race" ? "การแข่ง" : "กิจกรรม"}</span>
+              <strong>{nextUp.item.name || nextUp.item.title || nextUp.item.id}</strong>
+              <span className="home-nextup-time"><CalendarDays size={13} /> {formatNextUp(nextUp.start)}</span>
+              <ChevronRight size={15} />
+            </motion.button>}
           </div>
-          {nextUp && <motion.button
-            type="button"
-            className="home-nextup"
-            onClick={() => onOpenNews(nextUp.item)}
-            initial={prefersReducedMotion ? false : { opacity: 0, x: 36 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.7, delay: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            whileHover={prefersReducedMotion ? undefined : { y: -4 }}
-          >
-            <span className="home-nextup-label"><span className="home-nextup-pulse" /> ถัดไป · {nextUp.kind === "race" ? "การแข่ง" : "กิจกรรม"}</span>
-            <strong>{nextUp.item.name || nextUp.item.title || nextUp.item.id}</strong>
-            <span className="home-nextup-time"><CalendarDays size={14} /> {formatNextUp(nextUp.start)}</span>
-            <span className="home-nextup-go">ดูรายละเอียด <ChevronRight size={15} /></span>
-          </motion.button>}
         </div>
       </section>
 
-      <Reveal className="home-stats" aria-label="สรุปกิจกรรม">
-        <div className="home-stat"><span className="home-stat-icon"><CalendarDays size={20} /></span><div><strong><CountUp value={thisMonthEvents.length} /></strong><span>Event เดือนนี้</span></div></div>
-        <div className="home-stat"><span className="home-stat-icon"><Flag size={20} /></span><div><strong><CountUp value={upcomingRaceCount} /></strong><span>การแข่งที่กำลังมาถึง</span></div></div>
-        <div className="home-stat"><span className="home-stat-icon"><Megaphone size={20} /></span><div><strong><CountUp value={upcomingSchedule.length} /></strong><span>รายการที่กำลังมาถึง</span></div></div>
-      </Reveal>
-
-      <section className="home-events" aria-labelledby="home-events-title">
+      <section className="home-events" id="home-events" aria-labelledby="home-events-title">
         <Reveal as="header" className="home-section-heading">
-          <div>
-            <h2 id="home-events-title">ข่าวสาร &amp; กิจกรรม</h2>
-          </div>
-          <button type="button" className="home-view-all" onClick={() => onNavigate("news")}>ดูตารางทั้งหมด <ChevronRight size={17} /></button>
+          <h2 id="home-events-title"><span className="home-title-gem">✦</span> NEWS &amp; EVENT <span className="home-title-gem">✦</span></h2>
+          <p>ข่าวสาร &amp; กิจกรรม</p>
         </Reveal>
 
         <div className="home-events-layout">
@@ -258,12 +276,10 @@ export default function HomePage({ username, onNavigate, onOpenNews }) {
                 </motion.div>
               </AnimatePresence>
               {thisMonthEvents.length > 1 && !prefersReducedMotion && <div className="home-month-progress" aria-hidden="true"><span key={`${activeMonthEventIndex}-${carouselPaused}`} className={carouselPaused ? "is-paused" : ""} /></div>}
-              <div className="home-month-controls" aria-label="เปลี่ยนกิจกรรม">
-                <span className="home-month-position">{String(activeMonthEventIndex + 1).padStart(2, "0")} / {String(thisMonthEvents.length).padStart(2, "0")}</span>
-                <div className="home-month-arrows">
-                  <button type="button" aria-label="กิจกรรมก่อนหน้า" onClick={() => changeMonthEvent(-1)} disabled={thisMonthEvents.length < 2}><ChevronRight size={16} aria-hidden="true" /></button>
-                  <button type="button" aria-label="กิจกรรมถัดไป" onClick={() => changeMonthEvent(1)} disabled={thisMonthEvents.length < 2}><ChevronRight size={16} aria-hidden="true" /></button>
-                </div>
+              <button type="button" className="home-month-arrow is-prev" aria-label="กิจกรรมก่อนหน้า" onClick={() => changeMonthEvent(-1)} disabled={thisMonthEvents.length < 2}><ChevronsLeft size={26} aria-hidden="true" /></button>
+              <button type="button" className="home-month-arrow is-next" aria-label="กิจกรรมถัดไป" onClick={() => changeMonthEvent(1)} disabled={thisMonthEvents.length < 2}><ChevronsRight size={26} aria-hidden="true" /></button>
+              <div className="home-month-dots" aria-label="เลือกกิจกรรม">
+                {thisMonthEvents.map(({ item }, index) => <button type="button" key={`${item.id}-${index}`} className={index === activeMonthEventIndex ? "is-active" : ""} aria-label={`กิจกรรมที่ ${index + 1}`} aria-pressed={index === activeMonthEventIndex} onClick={() => { setCarouselDirection(index > activeMonthEventIndex ? 1 : -1); setActiveMonthEvent(index); }}><span /></button>)}
               </div>
             </div> : <p className="home-month-empty">เดือนนี้ยังไม่มี Event</p>}
             {/* <button type="button" className="home-month-more" onClick={() => onNavigate("news")}>ดู Event ทั้งเดือน <ChevronRight size={15} /></button> */}
@@ -285,6 +301,7 @@ export default function HomePage({ username, onNavigate, onOpenNews }) {
             {filteredHomeItems.length ? <StaggerContainer className={`home-event-grid${filteredHomeItems.length > 3 ? " is-filling" : ""}`}>
               {filteredHomeItems.map(({ item }) => <StaggerItem className="home-event-item" key={`${item.id}-${item.date}-${item.time}`}><NewsListingCard item={item} compact onDetails={onOpenNews} /></StaggerItem>)}
             </StaggerContainer> : <Reveal className="home-empty-events"><Trophy size={22} /><span>ยังไม่มีรายการในหมวดนี้</span></Reveal>}
+            <button type="button" className="home-view-all" onClick={() => onNavigate("news")}>ดูข่าวทั้งหมด</button>
           </section>
         </div>
       </section>

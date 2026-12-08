@@ -71,3 +71,8 @@
   .commu-system-feature, .commu-system-preview-content { animation: none; }
   .commu-system-dots span, .commu-system-preview { transition: none; }
 }
+.commu-system-dots button { position: relative; }
+.commu-system-timer { position: absolute; inset: 3px; border-radius: 50%; border: 2px solid var(--uma-primary); border-right-color: transparent; border-bottom-color: transparent; animation: commu-system-timer 7s linear forwards; pointer-events: none; }
+.commu-system-timer.is-paused { animation-play-state: paused; }
+@keyframes commu-system-timer { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .commu-system-timer { animation: none; } }
