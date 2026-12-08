@@ -310,17 +310,52 @@ export function LaneTrackLab() {
   </div>;
 }
 
-/* ---- Lesson 4: the four path types and their lane cost multiplier ---- */
+/* ---- Lesson 4: the four path types, one detailed row each ---- */
+const PATH_DETAILS = {
+  1: {
+    dice: "ไม่ปรับค่าเต๋า ใช้ตารางเต๋าตามสายวิ่งและสถานะ In Pack / Off Pack ตรง ๆ",
+    stamina: "ใช้ Stamina ตามต้นทุนของเลน (×1)",
+    other: "ไม่มีโบนัสหรือโทษพิเศษ",
+    tip: "เทิร์นที่ผลลัพธ์คาดเดาง่ายที่สุด เหมาะกับการใช้สกิลหรือ Zone ที่เพิ่มคะแนนรวมในเทิร์นตรง ๆ",
+  },
+  2: {
+    dice: "ลดค่าสูงสุดของหน้าลูกเต๋าลง 5 แต่บวก Wit เพิ่มให้ทั้งค่าสูงสุดและค่าต่ำสุด (ทุก Wit 1 แต้ม +1)",
+    stamina: "ใช้ Stamina ตามต้นทุนของเลน (×1)",
+    other: "ยิ่ง Wit สูง ยิ่งชดเชยโทษ −5 ได้ และค่าต่ำสุดของเต๋าก็สูงขึ้นด้วย",
+    tip: "ถ้า Wit น้อยกว่า 5 โค้งจะลดค่าเต๋าสูงสุด ถ้ามากกว่า 5 โค้งกลับให้ผลดี",
+  },
+  3: {
+    dice: "ไม่ปรับหน้าลูกเต๋า แต่โบนัสคะแนนจาก Power คูณ 3",
+    stamina: "ใช้ Stamina เป็น 2 เท่าของต้นทุนเลน (×2) หนักที่สุดในทุกเส้นทาง",
+    other: "ความเร็วปัจจุบันลดลง 5% หนึ่งครั้งเมื่อเจอเนินขึ้นครั้งแรกของการแข่ง",
+    tip: "Power สูงได้เปรียบมาก แต่ต้องมี Stamina พอจ่าย 2 เท่า และเตรียมสกิลหรือ Zone ให้พร้อมก่อนถึงเทิร์นนี้",
+  },
+  4: {
+    dice: "เพิ่มค่าสูงสุดและค่าต่ำสุดของหน้าลูกเต๋าตาม Wit × 1.5 (ปัดลง)",
+    stamina: "ไม่เสีย Stamina จากเลนเลย (×0)",
+    other: "เป็นเทิร์นพักเก็บแรง Stamina ที่เหลือไปใช้ต่อในเทิร์นถัดไป",
+    tip: "Wit สูงได้เต๋าดีขึ้นมากในเทิร์นนี้ และเป็นโอกาสเปลี่ยนไปเลนนอกโดยไม่เสียพลังเพิ่ม",
+  },
+};
+
 export function PathCostLab() {
-  return <div className="training-lab">
-    <div className="training-path-grid">
-      {Object.values(PATH_INFO).map((path) => <div className={`training-path-card is-path-${path.id}`} key={path.id}>
-        <span className="training-path-icon"><img src={RACE_PATH_ICONS[path.id]} alt="" /></span>
-        <h4>{path.label} <small>{path.name}</small></h4>
-        <p>{path.detail}</p>
-        <strong>ต้นทุนเลน ×{path.multiplier}</strong>
-      </div>)}
-    </div>
+  return <div className="training-lab tf-path-rows">
+    {Object.values(PATH_INFO).map((path) => {
+      const detail = PATH_DETAILS[path.id];
+      return <div className={`tf-path-row is-path-${path.id}`} key={path.id}>
+        <div className="tf-path-row-head">
+          <span className="training-path-icon"><img src={RACE_PATH_ICONS[path.id]} alt="" /></span>
+          <h4>{path.label} <small>{path.name}</small></h4>
+          <strong>ต้นทุนเลน ×{path.multiplier}</strong>
+        </div>
+        <dl className="tf-path-row-body">
+          <div><dt>ลูกเต๋า</dt><dd>{detail.dice}</dd></div>
+          <div><dt>Stamina</dt><dd>{detail.stamina}</dd></div>
+          <div><dt>ผลอื่น ๆ</dt><dd>{detail.other}</dd></div>
+          <div className="is-tip"><dt>ข้อควรจำ</dt><dd>{detail.tip}</dd></div>
+        </dl>
+      </div>;
+    })}
   </div>;
 }
 

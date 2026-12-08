@@ -946,3 +946,35 @@ body .tf-over-lesson { z-index: 6000; }
   .tf-course-turn > span { font-size: 12px; }
   .tf-course-turn > strong { font-size: 13px; }
 }
+
+/* Path types (lesson 4): one detailed row per path */
+.tf-path-rows { display: grid; gap: 12px; }
+.tf-path-row { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 14px; align-items: center; padding: 14px; border-radius: 16px; background: #fff; border-left: 6px solid #338451; }
+.tf-path-row.is-path-2 { border-left-color: #477fad; }
+.tf-path-row.is-path-3 { border-left-color: #ba8130; }
+.tf-path-row.is-path-4 { border-left-color: #9666a0; }
+.tf-path-row-head { display: grid; justify-items: start; gap: 6px; }
+.tf-path-row-head h4 { margin: 0; font-size: 18px; font-weight: 900; }
+.tf-path-row-head h4 small { color: var(--uma-muted); font-size: 15px; font-weight: 700; }
+.tf-path-row-head strong { color: #e8741a; font-size: 16px; font-weight: 900; }
+.tf-path-row-body { display: grid; gap: 6px; margin: 0; }
+.tf-path-row-body > div { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 10px; }
+.tf-path-row-body dt { color: var(--uma-muted); font-size: 15px; font-weight: 800; }
+.tf-path-row-body dd { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.5; }
+.tf-path-row-body .is-tip dd { color: #826015; font-weight: 800; }
+@media (max-width: 640px) {
+  .tf-path-row { grid-template-columns: 1fr; }
+  .tf-path-row-body > div { grid-template-columns: 1fr; gap: 0; }
+}
+
+/* Path rows use the same colours as the course route cards on page 1 */
+.tf-path-row { --path-color: #338451; --path-wash: #f0f7ee; border: 1px solid color-mix(in srgb, var(--path-color) 20%, white); border-left: 6px solid var(--path-color); background: var(--path-wash); }
+.tf-path-row.is-path-2 { --path-color: #477fad; --path-wash: #eff5fa; }
+.tf-path-row.is-path-3 { --path-color: #ba8130; --path-wash: #fbf5e9; }
+.tf-path-row.is-path-4 { --path-color: #9666a0; --path-wash: #f7f1f8; }
+.tf-path-row .training-path-icon { background: #fff; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--path-color) 35%, white); }
+.tf-path-row-head h4 { color: var(--path-color); }
+.tf-path-row-head strong { padding: 2px 12px; border-radius: 999px; background: var(--path-color); color: #fff; font-size: 15px; }
+.tf-path-row-body dt { color: var(--path-color); }
+.tf-path-row-body .is-tip dd { color: var(--uma-ink); }
+.tf-path-row-body .is-tip { padding-top: 6px; border-top: 1px dashed color-mix(in srgb, var(--path-color) 40%, white); }
