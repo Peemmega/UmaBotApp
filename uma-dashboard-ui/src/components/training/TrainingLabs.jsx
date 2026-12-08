@@ -350,6 +350,58 @@ export function RushLab() {
   </div>;
 }
 
+/* ---- Delay: a step-by-step replay of pulling a trailing rival back into your pack ---- */
+const DELAY_STEPS = [
+  { title: "สถานการณ์ 1: ผู้ตามอยู่เลยระยะ In Pack", you: 130, lane: 3, style: "pace", follower: { score: 100, lane: 4 },
+    text: "มีผู้ตามอยู่เลนติดกัน ห่าง 30 Score เลยระยะ In Pack (20) ไปเล็กน้อย ตอนนี้คุณเป็น Off Pack" },
+  { title: "ใช้ Delay: ถอยเข้าหาผู้ตาม", you: 120, lane: 3, style: "pace", follower: { score: 100, lane: 4 }, delay: 10,
+    text: "คุณถอย Score ลง 10 พอให้ห่างเหลือ 20 ผู้ตามจึงกลับเข้า In Pack พร้อมคุณ ไม่ได้ผลักเขาไปข้างหน้า" },
+  { title: "สถานการณ์ 2: ผู้ตามห่างเกินไป", you: 150, lane: 3, style: "pace", follower: { score: 100, lane: 3 }, bad: true,
+    text: "ผู้ตามห่าง 50 Score เกินระยะ In Pack + 20 (รวม 40) ใช้ Delay ไม่ได้ เพราะต้องถอยมากเกินไป" },
+  { title: "สถานการณ์ 3: ผู้ตามอยู่คนละเลน", you: 130, lane: 3, style: "pace", follower: { score: 100, lane: 6 }, bad: true,
+    text: "ผู้ตามต้องอยู่เลนเดียวกันหรือเลนติดกัน ตอนนี้ห่างกัน 3 เลน ใช้ Delay ไม่ได้" },
+  { title: "สถานการณ์ 4: สายที่เด่นตอน Off Pack", you: 130, lane: 3, style: "front", follower: { score: 100, lane: 4 },
+    text: "คุณเป็นสาย Front ซึ่งตั้งแต่ Phase 2 ได้เต๋าดีกว่าตอน Off Pack ผู้ตามอยู่ห่าง 30 Score" },
+  { title: "ใช้ Delay: ดึงเขามาแล้วเสียเปรียบ", you: 120, lane: 3, style: "front", follower: { score: 100, lane: 4 }, delay: 10, bad: true,
+    text: "Delay ดึงผู้ตามเข้ามา คุณกลายเป็น In Pack ทำให้ได้เต๋าแย่ลง สายที่เด่นตอน Off Pack ไม่ควรใช้ Delay" },
+];
+
+export function DelayLab() {
+  const myAvatar = useTrainingAvatar();
+  const range = rules.packRange;
+  const tolerance = rules.packLaneTolerance;
+  const stepper = useStepper(DELAY_STEPS.length);
+  const step = DELAY_STEPS[stepper.index];
+  const players = useMemo(() => {
+    const all = [
+      { id: "you", name: "คุณ", score: step.you, lane: step.lane, running_style: step.style, display_number: 1, track_avatar: myAvatar || mobImage(step.style) },
+      { id: "follower", name: "ผู้ตาม", score: step.follower.score, lane: step.follower.lane, running_style: "late", display_number: 2, track_avatar: mobImage("late") },
+    ];
+    return all.map((runner) => ({
+      ...runner,
+      current_lane: runner.lane,
+      progress_ratio: Math.min(0.96, Math.max(0.04, packProgress(runner.score))),
+      pack_state: all.some((other) => other.id !== runner.id && Math.abs(other.score - runner.score) <= range && Math.abs(other.lane - runner.lane) <= tolerance) ? "in" : "out",
+    }));
+  }, [step, myAvatar, range, tolerance]);
+  const you = players[0];
+  return <div className="training-lab tf-pack-lab tf-draft-lab">
+    <div className="race-replay-page">
+      <div className="race-replay-stage">
+        <div className="replay-lane-bands" aria-hidden="true">{LANES.map((number) => <span key={number} style={{ "--lane-y": `${packLaneY(number)}%` }} />)}</div>
+        <div className="replay-lane-labels" aria-hidden="true">{LANES.map((number) => <span key={number} style={{ "--lane-y": `${packLaneY(number)}%` }}><small>เลน</small>{number}</span>)}</div>
+        <RacePositionTrack players={players} currentUserId="you" label="จำลองการใช้ Delay ในสถานการณ์ต่าง ๆ" />
+      </div>
+      <div className="replay-field-key"><span><i data-pack="in" /> In Pack</span><span><i data-pack="out" /> Off Pack</span><span>ซ้าย → ขวา: Score น้อย → มาก</span></div>
+    </div>
+    <div className={`tf-pack-result ${step.bad ? "is-out" : step.delay ? "is-in" : "is-out"}`} aria-live="polite">
+      <strong>{stepper.index + 1}/{DELAY_STEPS.length} · {step.title} · คุณเป็น {you.pack_state === "in" ? "In Pack" : "Off Pack"}{step.delay ? ` · Score −${step.delay}` : ""}</strong>
+      <span>{step.text}</span>
+    </div>
+    <StepperControls stepper={stepper} />
+  </div>;
+}
+
 /* ---- Lesson 4: the six lanes drawn like the Race Replay page, each with its Stamina cost ---- */
 export function LaneTrackLab() {
   const myAvatar = useTrainingAvatar();
