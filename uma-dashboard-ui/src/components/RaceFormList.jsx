@@ -27,7 +27,7 @@ export default function RaceFormList({ records, onOpen, getKey, label = "ปร�
         const score = Number(record?.final_score ?? record?.score);
         const image = getRaceImage({ id: record?.stage_key, name: title });
         const official = record?.record_type === "official";
-        const meta = [formatDate(record?.finished_at || record?.date), record?.track, record?.distance ? `${record.distance}m` : null]
+        const meta = [formatDate(record?.finished_at || record?.date), record?.track, record?.distance ? (/^\d+$/.test(String(record.distance)) ? `${record.distance}m` : String(record.distance)) : null]
           .filter((part) => part && part !== "-").join(" · ");
         const sub = [
           Number.isFinite(score) ? `${score.toLocaleString()} คะแนน` : null,
