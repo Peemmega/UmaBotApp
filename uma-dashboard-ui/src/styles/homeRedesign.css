@@ -237,3 +237,22 @@ body .home-hero h1.home-hero-logo .home-hero-ribbon { display: inline-block; pad
 body .home-hero-copy p.home-hero-greeting { margin: 12px 0 0; padding: 8px 20px; border-radius: 18px; background: #ffffffd1; backdrop-filter: blur(8px); color: #27436e; font-size: clamp(13px, 1.1vw, 16px); font-weight: 700; line-height: 1.6; text-shadow: none; }
 body .home-hero-actions { margin-top: clamp(120px, 20vw, 260px); }
 @media (max-width: 760px) { body .home-hero-actions { margin-top: 90px; } }
+
+/* ---------- Placement pass: keep characters clear ----------
+   Copy sits in the open sky (top-left); CTAs live in the white band at the bottom edge. */
+@media (min-width: 761px) {
+  body .home-hero { min-height: clamp(580px, 46vw, 700px); align-items: flex-start; }
+  .home-hero-inner { justify-content: flex-start; padding-block: 34px 0; }
+  body .home-hero .home-hero-copy { justify-items: start; max-width: min(460px, 34vw); text-align: left; }
+  body .home-hero h1.home-hero-logo { justify-items: start; }
+  .home-hero-logo img { width: min(460px, 34vw); }
+  body .home-hero-copy p.home-hero-greeting { text-align: left; margin-top: 10px; }
+  .home-nextup { margin-top: 12px; max-width: 100%; }
+  .home-nextup strong { max-width: 14ch; }
+  .home-nextup-time { display: none; }
+  body .home-hero::after { z-index: 0; height: 150px; background: linear-gradient(0deg, #fff 58%, #ffffff00); }
+  body .home-hero-actions { position: absolute; z-index: 2; left: 0; right: 0; bottom: 22px; margin: 0; justify-content: center; }
+}
+@media (max-width: 760px) {
+  body .home-hero h1.home-hero-logo img, .home-hero-logo img { width: min(78vw, 420px); }
+}
