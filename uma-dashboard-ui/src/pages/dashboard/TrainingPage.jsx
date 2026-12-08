@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, ArrowRight, BookOpenCheck, CheckCircle2, ChevronDown, ChevronUp, ChevronRight, ClipboardCheck, Dumbbell, Flame, Flag, Gauge, Hourglass, Layers, ListChecks, Lock, Play, Route, Ruler, RotateCcw, Sparkles, Target, Trophy, Zap, Brain, Heart, Footprints } from "lucide-react";
@@ -7,7 +7,7 @@ import rules from "../../data/systemGuideRules.json";
 import { DISTANCE_LABELS, PATH_INFO, TRACK_LABELS, buildCourse, getRace, phaseOf } from "../../data/trainingCourse";
 import { RACE_PATH_ICONS } from "../../data/racePathIcons";
 import { raceImageMap } from "../../utils/raceSchedule";
-import { AptitudeLab, BlockedLab, DraftLab, DiceFrontPace, DiceLateEnd, DiceTableLab, LaneTrackLab, ManaLab, PackLab, PathCostLab, PrepBoard, RerollLab, RouteLab, ScenarioView, StatLab, ZoneLab } from "../../components/training/TrainingLabs";
+import { AptitudeLab, BlockedLab, CourseRouteLab, DraftLab, DiceFrontPace, DiceLateEnd, DiceTableLab, LaneTrackLab, ManaLab, PackLab, PathCostLab, PrepBoard, RerollLab, RouteLab, ScenarioView, StatLab, ZoneLab } from "../../components/training/TrainingLabs";
 import { TypedLines } from "../../components/training/Typewriter";
 import { SkillsSandbox, ZoneSandbox } from "../../components/training/WebSandbox";
 import { PracticeRace, RACE_READY_EVENT } from "../../components/training/PracticeRace";
@@ -37,6 +37,7 @@ const LABS = {
   "apt-lab": AptitudeLab,
   "path-guide": PathCostLab,
   "lane-track": LaneTrackLab,
+  "course-route": CourseRouteLab,
   "draft-lab": DraftLab,
   "blocked-lab": BlockedLab,
   "route-lab": RouteLab,
@@ -216,7 +217,7 @@ function StepInfographic({ info }) {
 }
 
 function StepIllustration({ image }) {
-  return <figure className="tf-figure">
+  return <figure className={`tf-figure${image.small ? " is-small" : ""}`}>
     <img src={image.src} alt={image.alt || ""} />
     {image.caption && <figcaption>{image.caption}</figcaption>}
   </figure>;
@@ -250,15 +251,10 @@ function LessonStep({ collapsed, onCollapse, step, steps, stepIndex, stepCount, 
   const { parts, finished, skip } = useTypewriter(step.lines);
   const reduceMotion = useReducedMotion();
   const hasReveal = Boolean(step.facts?.length || Lab || step.quiz);
-  const revealRef = useRef(null);
   // A step is reachable up to the first quiz the learner has not passed yet.
   const firstLocked = steps.findIndex((item) => item.quiz && !passed.has(item.quiz.id));
   const reachable = firstLocked < 0 ? steps.length - 1 : firstLocked;
   const jump = (index) => { primeTypingSound(); onStep(index); };
-
-  useEffect(() => {
-    if (finished && hasReveal) revealRef.current?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "nearest" });
-  }, [finished, hasReveal, reduceMotion]);
 
   const next = () => {
     primeTypingSound();
@@ -274,7 +270,7 @@ function LessonStep({ collapsed, onCollapse, step, steps, stepIndex, stepCount, 
         <h3 id="training-step-title" className="tf-step-title">{step.title}</h3>
         {step.image && <StepIllustration image={step.image} />}
         {step.infographic && <StepInfographic info={step.infographic} />}
-        {hasReveal && (finished || step.instantReveal) && <motion.div ref={revealRef} className="tf-reveal" variants={REVEAL_CONTAINER} initial={reduceMotion ? false : "hidden"} animate="show">
+        {hasReveal && <motion.div className="tf-reveal" variants={REVEAL_CONTAINER} initial={reduceMotion ? false : "hidden"} animate="show">
           {step.facts?.length > 0 && !step.factsAfterLab && <FactCards facts={step.facts} />}
           {Lab && <motion.div variants={REVEAL_ITEM}><Lab config={config} maxStat={maxStat} onFinish={onFinish} /></motion.div>}
           {step.facts?.length > 0 && step.factsAfterLab && <FactCards facts={step.facts} />}
@@ -449,7 +445,7 @@ function CourseMap({ course, progress, onStart, onReset, onNavigate }) {
         return <li key={lesson.id} className={`training-lesson${done ? " is-done" : ""}`}>
           <span className="training-lesson-number">{done ? <CheckCircle2 size={26} aria-hidden="true" /> : index + 1}</span>
           <div className="training-lesson-body">
-            <h3>{lesson.title}</h3>
+            <h3><span className="training-lesson-chapter">บทที่ {index + 1}</span> {lesson.title}</h3>
             <p>{lesson.summary}</p>
             <div className="training-lesson-meta"><span>{lesson.steps.length} ขั้น</span><span>Quiz {passedCount}/{quizSteps.length}</span><span className={`training-status${done ? " is-done" : started ? " is-active" : ""}`}>{done ? "เรียนจบแล้ว" : started ? "กำลังเรียน" : "ยังไม่เริ่ม"}</span></div>
           </div>

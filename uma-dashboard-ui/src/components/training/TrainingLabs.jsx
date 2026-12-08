@@ -97,6 +97,40 @@ export function AptitudeLab() {
   </div>;
 }
 
+/* ---- Lesson 4, page 1: one real course laid out like the race detail page (Phase rows of turn cards) ---- */
+const PATH_COLOR = { 1: "straight", 2: "curve", 3: "uphill", 4: "downhill" };
+const PHASE_NAMES = ["Start", "Mid", "Late", "Last Spurt"];
+
+export function CourseRouteLab() {
+  const [raceId, setRaceId] = useState("TakarazukaKinen");
+  const race = getRace(raceId);
+  const phases = PHASE_NAMES.map((label, index) => ({
+    label, phase: index + 1,
+    turns: race.path.map((pathId, turnIndex) => ({ pathId, turn: turnIndex + 1 })).filter((item) => phaseOf(item.turn, race.turns) === index + 1),
+  }));
+  return <div className="training-lab tf-course-route">
+    <RacePicker raceId={raceId} onChange={setRaceId} />
+    <div className="tf-course-stats" aria-label="ข้อมูลสนาม">
+      <div><span>สนามแข่ง</span><strong>{race.name}</strong></div>
+      <div><span>Track</span><strong>{TRACK_LABELS[race.track]}</strong></div>
+      <div><span>Distance</span><strong>{DISTANCE_LABELS[race.distanceType]} · {formatNumber(race.course.distance_m)} m</strong></div>
+      <div><span>จำนวนเทิร์น</span><strong>{race.turns}</strong></div>
+    </div>
+    <div className="tf-course-phases" aria-label={`เส้นทางการแข่งขัน ${race.name}`}>
+      {phases.map(({ phase, label, turns }) => <div className={`tf-course-phase phase-${phase}`} key={phase}>
+        <div className="tf-course-phase-label"><span>PHASE {phase}</span><strong>{label}</strong></div>
+        <div className="tf-course-turns" style={{ "--turn-count": turns.length }}>
+          {turns.map(({ pathId, turn }) => <div className={`tf-course-turn is-${PATH_COLOR[pathId]}`} key={turn}>
+            <span>TURN {String(turn).padStart(2, "0")}</span>
+            <img src={RACE_PATH_ICONS[pathId]} alt="" />
+            <strong>{PATH_INFO[pathId].label}</strong>
+          </div>)}
+        </div>
+      </div>)}
+    </div>
+  </div>;
+}
+
 /* ---- Lesson 3: total lane stamina for a whole race ---- */
 export function RouteLab({ maxStat }) {
   const [raceId, setRaceId] = useState("YasudaKinen");
@@ -143,8 +177,7 @@ export function RouteLab({ maxStat }) {
 }
 
 /* ---- Lesson 3: lane x path cost table ---- */
-function LaneCosts() {
-  const [lane, setLane] = useState(2);
+function LaneCosts({ lane, setLane }) {
   return <>
     <div className="training-lane-map is-wide" role="radiogroup" aria-label="เลือกเลน">
       <span>วงใน</span>
@@ -154,7 +187,7 @@ function LaneCosts() {
     <div className="training-lane-costs" aria-live="polite">
       {Object.values(PATH_INFO).map((path) => <div key={path.id}><img src={RACE_PATH_ICONS[path.id]} alt="" /><span>{path.label}</span><strong>{turnCost(lane, path.id, 2)} STA</strong></div>)}
     </div>
-    <p className="training-muted-line">ต้นทุนของเลน {lane} ตั้งแต่เทิร์น 2 เป็นต้นไป · Draft ลดต้นทุนอีก {Math.round((1 - rules.draftFactor) * 100)}%</p>
+    <p className="training-muted-line">Stamina ที่ต้องใช้ในเลน {lane} ตั้งแต่เทิร์น 2 เป็นต้นไป · Draft ลดต้นทุนอีก {Math.round((1 - rules.draftFactor) * 100)}%</p>
   </>;
 }
 
@@ -273,11 +306,11 @@ export function LaneTrackLab() {
       </div>
       <div className="replay-field-key"><span>กดเลือกเลนเพื่อย้ายตัวละคร · ตัวเลขคือ Stamina ที่ต้องใช้ในเลนนั้นต่อเทิร์น</span></div>
     </div>
-    <p className="training-muted-line">เลน {lane} ใช้ {rules.laneCosts[lane]} STA ต่อเทิร์น วงในถูกกว่าวงนอกเลนละ 10 STA · (เทิร์น 1 ทุกเลนใช้ฐาน 100 เท่ากัน)</p>
+    <LaneCosts lane={lane} setLane={setLane} />
   </div>;
 }
 
-/* ---- Lesson 4: path types and how each one changes the lane cost, in one panel ---- */
+/* ---- Lesson 4: the four path types and their lane cost multiplier ---- */
 export function PathCostLab() {
   return <div className="training-lab">
     <div className="training-path-grid">
@@ -288,7 +321,6 @@ export function PathCostLab() {
         <strong>ต้นทุนเลน ×{path.multiplier}</strong>
       </div>)}
     </div>
-    <LaneCosts />
   </div>;
 }
 
