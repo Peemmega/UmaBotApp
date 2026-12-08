@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { CalendarDays, ChevronRight, ChevronsLeft, ChevronsRight, Home, Newspaper, Trophy, Flag } from "lucide-react";
+import { CalendarDays, ChevronRight, ChevronsLeft, ChevronsRight, Home, Newspaper, Trophy, Flag, GraduationCap } from "lucide-react";
 import { Reveal } from "../../components/ui";
 import { StaggerContainer, StaggerItem } from "../../components/AnimatedStagger";
 import { BOT_API_BASE } from "../../api/playerApi";
@@ -10,7 +10,6 @@ import CommuSystemSection from "../../components/CommuSystemSection";
 import { getNewsKind } from "../../utils/newsItems";
 import homeLogo from "../../assets/bg/UMANF_Logo.webp";
 import homeHeroImage from "../../assets/bg/Home_Image.webp";
-import discordIcon from "../../assets/icons/discord_icon.webp";
 import "../../styles/homePage.css";
 import "../../styles/homeRedesign.css";
 
@@ -235,9 +234,9 @@ export default function HomePage({ username, onNavigate, onOpenNews }) {
             </motion.button>}
           </div>
             <div className="home-hero-actions">
-              <a className="home-cta is-orange" href="https://discord.gg/bntJhC9EPk" target="_blank" rel="noreferrer">
-                <img src={discordIcon} width="22" height="22" alt="" /><span><small>เข้าร่วมชุมชน</small><b>START</b></span>
-              </a>
+              <button type="button" className="home-cta is-orange" onClick={() => onNavigate("training")}>
+                <GraduationCap size={22} /><span><small>เริ่มฝึกสอน</small><b>START</b></span>
+              </button>
               <button type="button" className="home-cta is-purple" onClick={() => onNavigate("profile")}>
                 <Trophy size={22} /><span><small>ดูข้อมูลของคุณ</small><b>PROFILE</b></span>
               </button>
