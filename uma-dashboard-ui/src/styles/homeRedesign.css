@@ -312,3 +312,15 @@ body .home-section-heading p { font-size: clamp(20px, 2.6vw, 34px); text-align: 
   .home-cta small { font-size: 10px; }
   .home-cta b { font-size: 15px; letter-spacing: .02em; }
 }
+
+/* ---------- News & Event layout: left panel + (tabs / 3x2 grid) share one row; "view all" sits on its own row below ---------- */
+body .home-events-layout { grid-template-rows: auto auto; row-gap: 22px; }
+body .home-month-panel { grid-column: 1; grid-row: 1; }
+body .home-upcoming-panel { grid-column: 2; grid-row: 1; display: flex; flex-direction: column; min-width: 0; }
+body .home-upcoming-panel .home-news-filters { margin-bottom: 14px; }
+body .home-upcoming-panel .home-event-grid { flex: 1 1 auto; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; }
+body .home-events-layout > .home-view-all { grid-column: 2; grid-row: 2; justify-self: end; margin: 0; }
+@media (max-width: 1020px) {
+  body .home-month-panel, body .home-upcoming-panel, body .home-events-layout > .home-view-all { grid-column: 1; grid-row: auto; }
+  body .home-upcoming-panel { display: block; }
+}

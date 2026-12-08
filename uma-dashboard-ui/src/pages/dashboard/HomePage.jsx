@@ -304,8 +304,9 @@ export default function HomePage({ username, onNavigate, onOpenNews }) {
             {filteredHomeItems.length ? <StaggerContainer className={`home-event-grid${filteredHomeItems.length > 3 ? " is-filling" : ""}`}>
               {filteredHomeItems.map(({ item }) => <StaggerItem className="home-event-item" key={`${item.id}-${item.date}-${item.time}`}><NewsListingCard item={item} compact onDetails={onOpenNews} dateOnly /></StaggerItem>)}
             </StaggerContainer> : <Reveal className="home-empty-events"><Trophy size={22} /><span>ยังไม่มีรายการในหมวดนี้</span></Reveal>}
-            <button type="button" className="home-view-all" onClick={() => onNavigate("news")}>ดูข่าวทั้งหมด</button>
           </section>
+
+          <button type="button" className="home-view-all" onClick={() => onNavigate("news")}>ดูข่าวทั้งหมด</button>
         </div>
       </section>
 

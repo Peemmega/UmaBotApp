@@ -12,7 +12,7 @@ import { Reveal } from "./components/ui";
 import { StaggerContainer, StaggerItem } from "./components/AnimatedStagger";
 import { ArrowRight, GraduationCap, ShieldAlert, Sparkles, Trophy, UsersRound } from "lucide-react";
 import { Capacitor } from "@capacitor/core";
-import { DEV_LOGIN_ROLE, DEV_USER, buildDevPlayer, clearDevLogin, installDevWriteGuard } from "./services/devSession";
+import { DEV_LOGIN_ROLE, DEV_USE_LOCAL_BACKEND, DEV_USE_MOCK, DEV_USER, buildDevPlayer, clearDevLogin, installDevWriteGuard } from "./services/devSession";
 
 const APP_BASE = APP_BASE_URL;
 const DashboardPage = lazy(() => import("./pages/DashboardPage"));
@@ -200,11 +200,11 @@ export default function App() {
   const [username, setUsername] = useState(DEV_LOGIN_ROLE ? DEV_USER.username : "");
   const [userId, setUserId] = useState(DEV_LOGIN_ROLE ? DEV_USER.id : "");
   const [avatarHash, setAvatarHash] = useState("");
-  const [discordRole, setDiscordRole] = useState(undefined);
-  const [isDiscordRoleChecked, setIsDiscordRoleChecked] = useState(false);
+  const [discordRole, setDiscordRole] = useState(DEV_USE_LOCAL_BACKEND ? DEV_LOGIN_ROLE : undefined);
+  const [isDiscordRoleChecked, setIsDiscordRoleChecked] = useState(DEV_USE_LOCAL_BACKEND);
 
-  const [player, setPlayer] = useState(DEV_LOGIN_ROLE ? buildDevPlayer() : null);
-  const [accountRole, setAccountRole] = useState(DEV_LOGIN_ROLE);
+  const [player, setPlayer] = useState(DEV_USE_MOCK ? buildDevPlayer() : null);
+  const [accountRole, setAccountRole] = useState(DEV_USE_MOCK ? DEV_LOGIN_ROLE : null);
   const [isRoleLoading, setIsRoleLoading] = useState(false);
   const [isRoleSaving, setIsRoleSaving] = useState(false);
   const [roleError, setRoleError] = useState("");
@@ -215,7 +215,7 @@ export default function App() {
 
   useEffect(() => {
     if (DEV_LOGIN_ROLE) {
-      installDevWriteGuard();
+      installDevWriteGuard(); // no-op unless the mock (remote-backend) mode is active
       return undefined;
     }
     const query = new URLSearchParams(window.location.search);
@@ -273,7 +273,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (DEV_LOGIN_ROLE || !username || !userId) return;
+    if (DEV_USE_MOCK || !username || !userId) return;
 
     let cancelled = false;
     setIsRoleLoading(true);
@@ -318,7 +318,7 @@ export default function App() {
   }, [discordRole, isDiscordRoleChecked, userId, username]);
 
   useEffect(() => {
-    if (DEV_LOGIN_ROLE || !username || !userId || !["trainee", "trainer"].includes(accountRole)) return;
+    if (DEV_USE_MOCK || !username || !userId || !["trainee", "trainer"].includes(accountRole)) return;
 
     const cacheKey = `player:${userId}`;
     const cached = sessionStorage.getItem(cacheKey);

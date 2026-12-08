@@ -3,10 +3,17 @@
 // Enable on the Vite dev server only:   http://localhost:5173/?dev_login=trainee
 // (also: trainer | npc;  disable with ?dev_login=off).  The choice is kept in sessionStorage.
 //
+// Two modes, chosen automatically from VITE_BOT_API_BASE:
+//  - local backend (http://localhost:8000, see run-local-test.bat): real flow against the local
+//    SQLite file; the fake user is created in that local DB and writes are allowed.
+//  - remote backend: mock player, account/player endpoints skipped, every write blocked.
+//
 // Safety: `import.meta.env.DEV` is false in production builds, so everything here is dead code
 // there. The session never calls the account/player endpoints (a GET /player would CREATE a
 // player row on a real backend), and every non-GET request is blocked so a fake user can never
 // write to a real database.
+
+import { BOT_API_BASE } from "../api/playerApi";
 
 const STORAGE_KEY = "uma:dev-login";
 const ROLES = ["trainee", "trainer", "npc"];
@@ -25,7 +32,14 @@ function readRole() {
 
 export const DEV_LOGIN_ROLE = readRole();
 
-export const DEV_USER = { id: "dev-local-user", username: "Dev Tester" };
+const IS_LOCAL_BACKEND = /^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(BOT_API_BASE);
+
+/** True when the fake session must not touch the backend at all (mock player + read-only). */
+export const DEV_USE_MOCK = Boolean(DEV_LOGIN_ROLE) && !IS_LOCAL_BACKEND;
+/** True when the dev role should be applied through the normal (local) backend flow. */
+export const DEV_USE_LOCAL_BACKEND = Boolean(DEV_LOGIN_ROLE) && IS_LOCAL_BACKEND;
+
+export const DEV_USER = { id: "999000000000000001", username: "Dev Tester" };
 
 export function clearDevLogin() {
   if (import.meta.env.DEV) sessionStorage.removeItem(STORAGE_KEY);
@@ -35,8 +49,8 @@ export function buildDevPlayer() {
   return {
     user_id: DEV_USER.id, username: DEV_USER.username,
     speed: 5, stamina: 5, power: 5, gut: 5, wit: 5,
-    turf: "A", dirt: "C", sprint: "B", mile: "A", medium: "A", long: "C",
-    front: "B", pace: "A", late: "C", end_style: "D",
+    turf: 5, dirt: 3, sprint: 4, mile: 5, medium: 5, long: 3,
+    front: 4, pace: 5, late: 3, end_style: 2,
     stats_point: 12, fans: 1, skill_point: 0,
     profile_image_url: "", profile_image_updated_at: null,
     zone_name: "", zone_image_url: "", zone_points: 0, zone_build: {},
@@ -45,7 +59,7 @@ export function buildDevPlayer() {
 }
 
 export function installDevWriteGuard() {
-  if (!DEV_LOGIN_ROLE || window.__umaDevGuard) return;
+  if (!DEV_USE_MOCK || window.__umaDevGuard) return;
   window.__umaDevGuard = true;
   const realFetch = window.fetch.bind(window);
   window.fetch = (input, init) => {
