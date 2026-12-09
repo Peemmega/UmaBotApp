@@ -279,6 +279,7 @@
 .tf-typed { display: grid; gap: 8px; }
 .tf-typed p { color: var(--uma-ink); font-size: 17px; font-weight: 600; line-height: 1.8; }
 .tf-typed-rest { color: transparent; }
+.tf-typed-rest stat-inline > img.stat-inline-icon { visibility: hidden; }
 .tf-skip-hint { display: block; margin-top: 6px; color: var(--uma-muted); font-size: 14px; font-weight: 700; text-align: right; }
 .tf-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; width: 100%; max-width: 980px; margin: 0 auto; }
 .tf-sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
@@ -1128,3 +1129,72 @@ body .tf-over-lesson { z-index: 6000; }
 .tf-case b { font-size: 16px; line-height: 1.4; }
 .tf-fact-label { display: flex; align-items: center; gap: 6px; }
 .tf-fact-label img { width: 22px; height: 22px; object-fit: contain; }
+
+.tf-skill-example { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 14px; align-items: center; padding: 12px; border-radius: 12px; background: #fff; }
+.tf-skill-example p { margin: 0; color: var(--uma-ink); font-size: 15px; font-weight: 600; line-height: 1.8; }
+@media (max-width: 720px) { .tf-skill-example { grid-template-columns: 1fr; } }
+
+.tf-info-rows { display: grid; gap: 12px; }
+.tf-info-row { --tf-accent: #3f8f2e; --tf-soft: #e6f6dc; display: grid; grid-template-columns: 52px minmax(220px, 300px) minmax(0, 1fr); align-items: center; gap: 18px; padding: 14px 20px; border: 3px solid var(--tf-accent); border-radius: 18px; background: #fff; }
+.tf-info-row.is-blue { --tf-accent: #2f79c9; --tf-soft: #dcebfb; }
+.tf-info-row.is-orange { --tf-accent: #e8741a; --tf-soft: #fff0d4; }
+.tf-info-row.is-red { --tf-accent: #d94c4c; --tf-soft: #fde8e8; }
+.tf-info-row .tf-info-icon { width: 52px; height: 52px; }
+.tf-info-row-main { display: grid; gap: 6px; justify-items: start; }
+.tf-info-row small { padding: 2px 12px; border-radius: 999px; background: var(--tf-soft); color: var(--tf-accent); font-size: 14px; font-weight: 800; }
+.tf-info-row h4 { margin: 0; color: var(--uma-ink); font-size: 18px; font-weight: 900; line-height: 1.4; }
+.tf-info-row-body { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; padding-left: 18px; border-left: 2px dashed var(--tf-soft); }
+.tf-info-row .tf-info-value { color: var(--tf-accent); font-size: 26px; font-weight: 900; white-space: nowrap; }
+.tf-info-row p { margin: 0; color: var(--uma-ink); font-size: 16px; font-weight: 700; line-height: 1.7; }
+@media (max-width: 720px) { .tf-info-row { grid-template-columns: 52px minmax(0, 1fr); } .tf-info-row-body { grid-column: 1 / -1; padding-left: 0; border-left: 0; } }
+
+.tf-info-portrait { width: 96px; height: 96px; overflow: hidden; border: 3px solid var(--tf-accent); border-radius: 50%; background: var(--tf-soft); }
+.tf-info-portrait img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; }
+
+.training-btn-label { min-width: 0; text-align: center; line-height: 1.4; }
+.training-hero-side .training-primary-btn { padding-inline: 18px; font-size: 16px; }
+
+.tf-flowchart { display: grid; gap: 6px; }
+.tf-flow-block { display: grid; gap: 6px; }
+.tf-flow-down { display: grid; place-items: center; color: var(--uma-primary-dark); }
+.tf-flow-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px; }
+.tf-flow-step { --tf-accent: #3f8f2e; --tf-soft: #e6f6dc; position: relative; display: grid; align-content: start; gap: 8px; padding: 14px 16px; border: 3px solid var(--tf-accent); border-radius: 16px; background: #fff; }
+.tf-flow-step.is-blue { --tf-accent: #2f79c9; --tf-soft: #dcebfb; }
+.tf-flow-step.is-orange { --tf-accent: #e8741a; --tf-soft: #fff0d4; }
+.tf-flow-step.is-red { --tf-accent: #d94c4c; --tf-soft: #fde8e8; }
+.tf-flow-step.is-optional { border-style: dashed; }
+.tf-flow-head { display: flex; align-items: center; gap: 8px; }
+.tf-flow-icon { display: grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: 50%; background: var(--tf-soft); color: var(--tf-accent); }
+.tf-flow-step small { padding: 2px 10px; border-radius: 999px; background: var(--tf-soft); color: var(--tf-accent); font-size: 14px; font-weight: 800; }
+.tf-flow-step h4 { margin: 0; color: var(--uma-ink); font-size: 18px; font-weight: 900; line-height: 1.4; }
+.tf-flow-step code { justify-self: start; padding: 2px 10px; border-radius: 8px; background: var(--tf-soft); color: var(--tf-accent); font-size: 14px; font-weight: 800; }
+.tf-flow-step p { margin: 0; color: var(--uma-ink); font-size: 15px; font-weight: 600; line-height: 1.6; }
+.tf-flow-arrow { position: absolute; top: 50%; left: -34px; display: grid; place-items: center; width: 28px; height: 28px; margin-top: -14px; color: var(--uma-primary-dark); }
+@media (max-width: 900px) {
+  .tf-flow-row { grid-template-columns: 1fr; gap: 30px; }
+  .tf-flow-arrow { top: -30px; left: 50%; margin: 0 0 0 -14px; transform: rotate(90deg); }
+}
+
+.tf-info .tf-vflow { display: grid; gap: 0; width: min(100%, 560px); justify-self: center; margin: 0; padding: 0; list-style: none; }
+.tf-vflow-item { --tf-accent: #3f8f2e; --tf-soft: #e6f6dc; display: grid; justify-items: center; }
+.tf-vflow-item.is-blue { --tf-accent: #2f79c9; --tf-soft: #dcebfb; }
+.tf-vflow-item.is-orange { --tf-accent: #e8741a; --tf-soft: #fff0d4; }
+.tf-vflow-item.is-red { --tf-accent: #d94c4c; --tf-soft: #fde8e8; }
+.tf-vflow-arrow { display: grid; place-items: center; height: 30px; color: var(--uma-primary-dark); }
+.tf-vflow-box { display: grid; justify-items: center; gap: 4px; width: 100%; padding: 12px 18px; border: 3px solid var(--tf-accent); border-radius: 16px; background: #fff; text-align: center; }
+.tf-vflow-item.is-optional .tf-vflow-box { border-style: dashed; }
+.tf-vflow-box b { color: var(--uma-ink); font-size: 18px; font-weight: 900; line-height: 1.4; }
+.tf-vflow-box small { padding: 1px 12px; border-radius: 999px; background: var(--tf-soft); color: var(--tf-accent); font-size: 14px; font-weight: 800; }
+.tf-vflow-box code { padding: 1px 10px; border-radius: 8px; background: var(--tf-soft); color: var(--tf-accent); font-size: 14px; font-weight: 800; }
+.tf-vflow-box p { margin: 0; color: var(--uma-muted); font-size: 15px; font-weight: 700; line-height: 1.5; }
+
+.tf-info-row-text { display: grid; gap: 10px; min-width: 0; flex: 1; }
+.tf-info-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.tf-info-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 14px; border-radius: 10px; background: var(--tf-soft); }
+.tf-info-list li span { flex: none; color: var(--uma-ink); font-size: 16px; font-weight: 900; }
+.tf-info-list li b { color: var(--tf-accent); font-size: 16px; font-weight: 800; text-align: right; }
+
+.tf-info-skill-icon { display: grid; place-items: center; width: 56px; height: 56px; flex: none; }
+.tf-info-skill-icon svg, .tf-info-skill-icon img { width: 100%; height: 100%; object-fit: contain; }
+
+.training-plan-extra { grid-column: 1 / -1; margin-top: 8px; }

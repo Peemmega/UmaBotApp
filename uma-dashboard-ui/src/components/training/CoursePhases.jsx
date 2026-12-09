@@ -1,3 +1,4 @@
+/** @jsxImportSource @stat-icons */
 import { RACE_PATH_ICONS } from "../../data/racePathIcons";
 import { PATH_INFO, formatNumber, phaseOf } from "../../data/trainingCourse";
 

@@ -1,7 +1,8 @@
+/** @jsxImportSource @stat-icons */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowLeft, ArrowRight, BookOpenCheck, CheckCircle2, ChevronDown, ChevronUp, ChevronRight, ClipboardCheck, Dumbbell, Flame, Flag, Gauge, Hourglass, Layers, ListChecks, Lock, Play, Route, Ruler, RotateCcw, Sparkles, Target, Trophy, Zap, Brain, Heart, Footprints } from "lucide-react";
+import { ArrowLeft, ArrowDown, ArrowRight, BookOpenCheck, CheckCircle2, ChevronDown, ChevronUp, ChevronRight, ClipboardCheck, Dumbbell, Flame, Flag, Gauge, Hourglass, Layers, ListChecks, Lock, Play, Route, Ruler, RotateCcw, Sparkles, Target, Trophy, Zap, Brain, Heart, Footprints } from "lucide-react";
 import { useGameConfig } from "../../api/useGameConfig";
 import rules from "../../data/systemGuideRules.json";
 import { DISTANCE_LABELS, PATH_INFO, TRACK_LABELS, buildCourse, getRace } from "../../data/trainingCourse";
@@ -15,6 +16,7 @@ import SkillText from "../../components/training/SkillText";
 import { zoneSummaryLines } from "../../utils/zoneEffects";
 import { PRACTICE_SKILLS } from "../../data/practiceSkills";
 import { effectText, triggerText } from "../../utils/skillText";
+import { getSkillIcon } from "../../utils/getSkillIcon";
 import { PracticeRace, RACE_READY_EVENT } from "../../components/training/PracticeRace";
 import { ComboLab } from "../../components/training/ComboLab";
 import { SpeedLab } from "../../components/training/SpeedLab";
@@ -136,7 +138,7 @@ function SkillPick({ pick, picked, onPick, reveal, locked, solved }) {
       {situation.dice && <div><small>ลูกเต๋าที่ทอย</small><b>{situation.dice}</b></div>}
       {!situation.hideResources && <>
         <div className="is-key"><small>Mana ที่มี</small><b>{situation.mana}</b></div>
-        <div className={situation.stamina <= 40 ? "is-warn" : ""}><small className="tf-fact-label"><img src={statMeta.find((item) => item.key === "stamina")?.icon} alt="" />Stamina ที่เหลือ</small><b>{situation.maxStamina ? `${Math.round(situation.stamina * situation.maxStamina / 100)} / ${situation.maxStamina.toLocaleString("en-US")}` : `${situation.stamina}%`}{situation.stamina <= 40 ? " · ต่ำ" : ""}</b>{situation.drain && <em>Run เทิร์นนี้ต้องจ่าย {situation.drain}</em>}{situation.need && <em>ต้องจ่ายจนจบสนาม {situation.need.total}</em>}</div>
+        <div className={situation.stamina <= 40 ? "is-warn" : ""}><small className="tf-fact-label" data-stat-plain=""><img src={statMeta.find((item) => item.key === "stamina")?.icon} alt="" />Stamina ที่เหลือ</small><b>{situation.maxStamina ? `${Math.round(situation.stamina * situation.maxStamina / 100)} / ${situation.maxStamina.toLocaleString("en-US")}` : `${situation.stamina}%`}{situation.stamina <= 40 ? " · ต่ำ" : ""}</b>{situation.drain && <em>Run เทิร์นนี้ต้องจ่าย {situation.drain}</em>}{situation.need && <em>ต้องจ่ายจนจบสนาม {situation.need.total}</em>}</div>
         <div><small>ตำแหน่ง</small><b>{GROUP_LABELS[situation.group]}</b></div>
       </>}
       {situation.zone && <div className="tf-pick-zone"><b>Zone ที่ประกอบไว้ (ยังไม่ได้ใช้)</b><ul>{zoneSummaryLines(situation.zone).map((line) => <li key={line}>{line}</li>)}</ul></div>}
@@ -189,7 +191,7 @@ function Quiz({ quiz, passed, onPass }) {
     <h3>{quiz.prompt}</h3>
     {quiz.visual && <QuizVisual visual={quiz.visual} action={outcomeAction} />}
     {quiz.caseFacts && <div className="tf-pick-situation tf-case" aria-label="ข้อมูลสถานการณ์">
-      {quiz.caseFacts.map((fact) => <div key={fact.label} className={fact.key ? "is-key" : fact.warn ? "is-warn" : ""}><small className="tf-fact-label">{fact.stat && <img src={statMeta.find((item) => item.key === fact.stat)?.icon} alt="" />}{fact.label}</small><b>{fact.value}</b></div>)}
+      {quiz.caseFacts.map((fact) => <div key={fact.label} className={fact.key ? "is-key" : fact.warn ? "is-warn" : ""}><small className="tf-fact-label" data-stat-plain={fact.stat ? "" : undefined}>{fact.stat && <img src={statMeta.find((item) => item.key === fact.stat)?.icon} alt="" />}{fact.label}</small><b>{fact.value}</b></div>)}
       {quiz.caseGoal && <p className="tf-pick-goal"><b>หมายเหตุ:</b> {quiz.caseGoal}</p>}
     </div>}
     {quiz.skillPick && <SkillPick pick={quiz.skillPick} picked={shownPick} onPick={setPicked} reveal={solved || isWrong} locked={solved || isWrong} solved={solved} />}
@@ -231,7 +233,7 @@ const STAT_PER_POINT = {
   speed: ["เพิ่มคะแนนเมื่อทอย +2", "เพิ่มความเร็วเริ่มต้น +0.5", "เพิ่มเพดานความเร็ว +1"],
   stamina: ["พลังเริ่มต้น +100", "เพิ่มคะแนนเมื่อทอย +1"],
   power: ["เพิ่มคะแนนเมื่อทอย +1 (บนเนินขึ้น +3)", "ลดโทษ Blocked −1%", "ความเร่งต่อครั้ง +0.2"],
-  gut: ["Phase 3–4 เพิ่มคะแนนเมื่อทอย +1", "ถูกบังชน +3 ต่อคู่แข่ง (สูงสุด 2 คน = +6)", "เทิร์นถัดไปคงโบนัสครึ่งหนึ่ง", "In Pack Phase 3–4 ลดต้นทุน Stamina −2%"],
+  gut: ["Phase 3–4 เพิ่มคะแนนเมื่อทอย +1", "ถูกบังชน +3 ต่อคู่แข่ง (สูงสุด 2 คน = +6)", "เทิร์นถัดไปคงโบนัสครึ่งหนึ่ง", "In Pack Phase 3–4 Stamina ที่ต้องใช้ลดลง −2%"],
   wit: ["Mana เริ่มต้น +10", "ฟื้น Mana ต่อเทิร์น +2"],
 };
 const INFO_CONTAINER = { hidden: {}, show: { transition: { staggerChildren: 0.18, delayChildren: 0.1 } } };
@@ -249,7 +251,7 @@ function StepInfographic({ info }) {
     {info.type === "stat-rows" && <div className="tf-stat-rows">
       {statMeta.map((stat) => <motion.div key={stat.key} className="tf-stat-row" variants={INFO_ITEM} style={{ "--tf-stat": stat.color, "--tf-stat-soft": stat.soft }}>
         <img src={stat.icon} alt="" />
-        <div className="tf-stat-name"><b>{stat.label}</b><small>{STAT_TAGLINES[stat.key]}</small></div>
+        <div className="tf-stat-name"><b data-stat-plain="">{stat.label}</b><small>{STAT_TAGLINES[stat.key]}</small></div>
         <ul>{STAT_PER_POINT[stat.key].map((effect) => <li key={effect}>{effect}</li>)}</ul>
       </motion.div>)}
     </div>}
@@ -258,12 +260,50 @@ function StepInfographic({ info }) {
         <img src={getGradeImage(item.rank)} alt={`ระดับ ${item.rank}`} /><span>{item.value}</span>
       </motion.div>)}
     </div>}
-    {info.type !== "ranks" && info.type !== "stat-rows" && <div className="tf-info-grid" style={{ "--tf-info-count": info.items.length }}>
+    {info.type === "vertical" && <ol className="tf-vflow">
+      {info.items.map((item, index) => <motion.li key={item.title} className={`tf-vflow-item is-${item.accent || "green"}${item.optional ? " is-optional" : ""}`} variants={INFO_ITEM}>
+        {index > 0 && <span className="tf-vflow-arrow" aria-hidden="true"><ArrowDown size={22} /></span>}
+        <div className="tf-vflow-box">
+          <b>{item.title}</b>
+          {item.cmd && <code>{item.cmd}</code>}
+          {item.tag && <small>{item.tag}</small>}
+          {item.text && <p>{item.text}</p>}
+        </div>
+      </motion.li>)}
+    </ol>}
+    {info.type === "flowchart" && <div className="tf-flowchart">
+      {Array.from({ length: Math.ceil(info.items.length / (info.perRow || 4)) }, (_, rowIndex) => info.items.slice(rowIndex * (info.perRow || 4), (rowIndex + 1) * (info.perRow || 4))).map((row, rowIndex) => <div key={rowIndex} className="tf-flow-block">
+        {rowIndex > 0 && <span className="tf-flow-down" aria-hidden="true"><ArrowDown size={26} /></span>}
+        <div className="tf-flow-row">
+          {row.map((item, index) => {
+            const Icon = INFO_ICONS[item.icon] ?? Sparkles;
+            return <motion.div key={item.title} className={`tf-flow-step is-${item.accent || "green"}${item.optional ? " is-optional" : ""}`} variants={INFO_ITEM}>
+              {index > 0 && <span className="tf-flow-arrow" aria-hidden="true"><ArrowRight size={24} /></span>}
+              <div className="tf-flow-head"><span className="tf-flow-icon"><Icon size={22} aria-hidden="true" /></span><small>{item.tag}</small></div>
+              <h4>{item.title}</h4>
+              {item.cmd && <code>{item.cmd}</code>}
+              <p>{item.text}</p>
+            </motion.div>;
+          })}
+        </div>
+      </div>)}
+    </div>}
+    {info.type === "rows" && <div className="tf-info-rows">
+      {info.items.map((item) => {
+        const Icon = INFO_ICONS[item.icon] ?? Sparkles;
+        return <motion.div key={item.title} className={`tf-info-row is-${item.accent || "green"}`} variants={INFO_ITEM}>
+          {item.skillIcon ? <div className="tf-info-skill-icon skill-icon-box">{getSkillIcon(item.skillIcon)}</div> : <div className="tf-info-icon"><Icon size={26} aria-hidden="true" /></div>}
+          <div className="tf-info-row-main"><small>{item.tag}</small><h4>{item.title}</h4></div>
+          <div className="tf-info-row-body">{item.value && <strong className="tf-info-value">{item.value}</strong>}<div className="tf-info-row-text"><p>{item.text}</p>{item.list && <ul className="tf-info-list">{item.list.map(([label, value]) => <li key={label}><span>{label}</span><b>{value}</b></li>)}</ul>}</div></div>
+        </motion.div>;
+      })}
+    </div>}
+    {info.type !== "ranks" && info.type !== "rows" && info.type !== "flowchart" && info.type !== "vertical" && info.type !== "stat-rows" && <div className="tf-info-grid" style={{ "--tf-info-count": info.items.length }}>
       {info.items.map((item, index) => {
         const Icon = INFO_ICONS[item.icon] ?? Sparkles;
         return <motion.div key={item.title} className={`tf-info-card is-${item.accent || "green"}`} variants={INFO_ITEM}>
           {isFlow && index > 0 && <span className="tf-info-arrow" aria-hidden="true"><ArrowRight size={22} /></span>}
-          <div className="tf-info-icon"><Icon size={28} aria-hidden="true" /></div>
+          {item.image ? <div className="tf-info-portrait"><img src={item.image} alt="" loading="lazy" /></div> : <div className="tf-info-icon"><Icon size={28} aria-hidden="true" /></div>}
           <small>{item.tag}</small>
           <h4>{item.title}</h4>
           {item.value && <strong className="tf-info-value">{item.value}</strong>}
@@ -482,7 +522,7 @@ function CourseMap({ course, progress, onStart, onReset, onNavigate }) {
   return <div className="training-map">
     <section className="training-hero">
       <Coach lines={[
-        "สวัสดี ยินดีต้อนรับสู่หลักสูตรเริ่มต้น ที่นี่คุณลองระบบก่อนลงสนามจริงได้โดยไม่เสี่ยงอะไรเลย",
+        "สวัสดี ยินดีต้อนรับสู่หลักสูตรเริ่มต้นของ Tracen Academy ที่นี่คุณลองระบบก่อนลงสนามจริง เรียนรู้พื้นฐานของ Stats, Skills และ Zone เพื่อให้คุณพร้อมแข่งได้อย่างมั่นใจ",
         "บทเรียนทั้งหมดอิงจากกติกาการแข่งจริง มีห้องทดลองให้ลองมือ และมี Quiz เป็นช่วง ๆ เรียนตามลำดับหรือเลือกบทที่อยากทบทวนก็ได้",
       ]} />
       <div className="training-hero-side">
@@ -490,7 +530,7 @@ function CourseMap({ course, progress, onStart, onReset, onNavigate }) {
           <div><strong>{completedCount} / {course.length}</strong><span>บทเรียนที่จบแล้ว</span></div>
           <i><b style={{ width: `${percent}%` }} /></i>
         </div>
-        {resumeLesson && !allDone && <button type="button" className="training-primary-btn" onClick={() => onStart(resumeLesson.id, progress.resume.step)}>เรียนต่อจาก {resumeLesson.title} <ChevronRight size={18} aria-hidden="true" /></button>}
+        {resumeLesson && !allDone && <button type="button" className="training-primary-btn" onClick={() => onStart(resumeLesson.id, progress.resume.step)}><span className="training-btn-label">เริ่มเรียนต่อ</span> <ChevronRight size={18} aria-hidden="true" /></button>}
         {!resumeLesson && !allDone && <button type="button" className="training-primary-btn" onClick={() => onStart(course[0].id, 0)}>เริ่มเรียนบทแรก <ChevronRight size={18} aria-hidden="true" /></button>}
       </div>
     </section>

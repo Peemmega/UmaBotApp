@@ -27,7 +27,7 @@ export const PRACTICE_TRACK = {
   path: [1, 3, 1, 2, 1, 4, 1, 1], // utils/race/presets/special.py CUSTOM_DEBUT
 };
 
-export const PRACTICE_STAT_POOL = 16; // 1 base each + 16 points = 21 total (rookies have 16-19 but also fire 4 real skills each)
+export const PRACTICE_STAT_POOL = 12; // 1 base each + 12 points = 17 total (rookies have 16-19 and also fire 4 real skills each)
 export const PRACTICE_STYLES = ["Front", "Pace", "Late", "End"];
 
 /* The eight rookie mobs the bot adds to Debut / Pre-Race (utils/mob/mob_presets.py): real stats, equipped skills and Zone builds.

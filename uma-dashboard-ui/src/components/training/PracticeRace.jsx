@@ -80,7 +80,7 @@ const FOCUS = [
   { key: "power", stars: 2, why: `เนินขึ้นเทิร์น ${COURSE_PATH.indexOf(3) + 1} คูณโบนัส Power ×3 และ Power ช่วยความเร่งกับลดโทษ Blocked` },
   { key: "wit", stars: 2, why: `โค้ง (เทิร์น ${COURSE_PATH.indexOf(2) + 1}) และเนินลง (เทิร์น ${COURSE_PATH.indexOf(4) + 1}) ยกเพดาน/ขั้นต่ำเต๋าเท่า Wit และ Wit ให้ Mana สำหรับสกิล` },
   { key: "stamina", stars: 1, why: "สนามสั้นใช้พลังไม่มาก ดูตัวเลขด้านล่างว่าพอสำหรับเลนที่จะวิ่งหรือยัง" },
-  { key: "gut", stars: 1, why: `ได้ผลเฉพาะ Phase 3–4 (เทิร์น ${COURSE_PATH.length / 2 + 1}–${COURSE_PATH.length}) แต้มละ +1 และลดต้นทุน Stamina ตอน In Pack` },
+  { key: "gut", stars: 1, why: `ได้ผลเฉพาะ Phase 3–4 (เทิร์น ${COURSE_PATH.length / 2 + 1}–${COURSE_PATH.length}) แต้มละ +1 และ Stamina ที่ต้องจ่ายตอน In Pack` },
 ];
 
 function CourseBriefing({ stamina }) {

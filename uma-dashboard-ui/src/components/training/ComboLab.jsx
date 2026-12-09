@@ -1,3 +1,4 @@
+/** @jsxImportSource @stat-icons */
 import { useMemo, useState } from "react";
 import { RotateCcw } from "lucide-react";
 import rules from "../../data/systemGuideRules.json";

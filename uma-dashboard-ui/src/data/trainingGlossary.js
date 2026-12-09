@@ -45,7 +45,7 @@ export const GLOSSARY = {
     "ต้นทุนขึ้นกับเลน เลนวงนอกแพงกว่าวงใน และเนินขึ้นแพงเป็น 2 เท่า",
     "ถ้าพลังไม่พอจ่าย จะเกิด Fatigue",
   ] },
-  fatigue: { label: "Fatigue", aliases: ["Fatigue"], summary: "โทษเมื่อ Stamina ไม่พอจ่ายต้นทุนของ Run", points: [
+  fatigue: { label: "Fatigue", aliases: ["Fatigue"], summary: "โทษเมื่อ Stamina ไม่จ่ายของ Run", points: [
     "คะแนนรวมในเทิร์นลดลง แต่ยังวิ่งต่อได้",
     "ค่า Guts ไม่ช่วยลดโทษนี้",
   ] },
@@ -71,7 +71,7 @@ export const GLOSSARY = {
   witReroll: { label: "Wit Reroll", aliases: ["Wit Reroll"], summary: "สิทธิ์ทอยผลใหม่อีกชุด ที่ใช้ได้เมื่อเต๋าพื้นฐานออกมาต่ำ", points: [
     "มี 2 ครั้ง แยกจาก Reroll ปกติ",
     "ใช้ได้เมื่อผลเต๋าพื้นฐานต่ำกว่าเกณฑ์ที่คำนวณจาก Wit",
-    "ผลใหม่ดีกว่าผลเดิม หลังคิดโทษเลนและ Stamina แล้ว",
+    "ผลใหม่ดีกว่าผลเดิม หลังคิดโทษ Blocked และ Fatigue แล้ว",
   ] },
   reroll: { label: "Reroll", aliases: ["Reroll"], summary: "ปุ่มทอยคะแนนรวมในเทิร์นใหม่หลัง Run", points: [
     "เริ่มแข่งด้วย Reroll ปกติ 2 ครั้ง",

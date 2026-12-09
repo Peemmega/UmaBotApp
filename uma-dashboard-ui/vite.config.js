@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import postcss from 'postcss'
+import { fileURLToPath } from 'node:url'
 
 const DESKTOP_MIN_WIDTH = 1024
 
@@ -109,6 +110,9 @@ function desktopFontFloor() {
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
+  resolve: {
+    alias: [{ find: /^@stat-icons\/(.*)$/, replacement: `${fileURLToPath(new URL('./src/statIcons', import.meta.url))}/$1` }],
+  },
   css: {
     postcss: {
       plugins: [desktopFontFloor()],

@@ -1,3 +1,4 @@
+/** @jsxImportSource @stat-icons */
 import { useState } from "react";
 import rules from "../../data/systemGuideRules.json";
 import { statMeta } from "../../data/statMeta";
@@ -35,7 +36,7 @@ export function SpeedLab() {
 
     <div className="tf-speed-sliders">
       {[["speed", "Speed", speedStat, setSpeedStat, "ยกความเร็วเริ่มต้นและเพดาน"], ["power", "Power", power, setPower, "ทำให้เร่งเร็วขึ้นทุกเทิร์น"]].map(([key, label, value, setValue, note]) => <label key={key} style={{ "--tf-stat": stat(key).color }}>
-        <span><img src={stat(key).icon} alt="" /><b>{label}</b><em>{value}</em></span>
+        <span><img src={stat(key).icon} alt="" /><b data-stat-plain="">{label}</b><em>{value}</em></span>
         <input type="range" className="stat-slider" min={1} max={MAX_STAT} step={1} value={value} aria-label={`${label} ${value}`}
           style={{ "--pct": `${((value - 1) / (MAX_STAT - 1)) * 100}%`, "--stat-color": stat(key).color }} onChange={(event) => setValue(Number(event.target.value))} />
         <small>{note}</small>

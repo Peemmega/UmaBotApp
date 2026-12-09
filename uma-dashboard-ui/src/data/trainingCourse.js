@@ -2,6 +2,7 @@ import rules from "./systemGuideRules.json";
 import statsImage from "../assets/bg/Gameplay_Stats_Skill_Zone.webp";
 import stylesImage from "../assets/bg/gameplay_running_style.webp";
 import dicePreviewImage from "../assets/image/race_dice_preview.webp";
+import fatigueCardImage from "../assets/image/fatigue_roll_card.webp";
 import { raceImageMap } from "../utils/raceSchedule";
 import { PRACTICE_SKILLS } from "./practiceSkills";
 import { checkSkillUse } from "../utils/skillText";
@@ -28,7 +29,7 @@ export const PATH_INFO = {
 
 export const ZONE_FIELDS = [
   { key: "flat", label: "เพิ่มคะแนนรวมในเทิร์น", unit: "", sign: "+", when: "มีผลกับ Run ถัดไป" },
-  { key: "add_dkh", label: "เพิ่ม d / kh", unit: "", sign: "+", when: "เพิ่มลูกเต๋าและจำนวนที่เก็บ" },
+  { key: "add_dkh", label: "เพิ่มลูกเต๋า d / kh", unit: "", sign: "+", when: "เพิ่มลูกเต๋าและจำนวนที่เก็บ" },
   { key: "cap_floor", label: "เพิ่ม Floor / Cap", unit: "", sign: "+", when: "มีผลกับ Run ถัดไป" },
   { key: "self_heal_stamina", label: "ฟื้น Stamina", unit: "%", sign: "+", when: "ฟื้นทันที" },
   { key: "modify_current_speed", label: "เร่งความเร็วปัจจุบัน", unit: " ครั้ง", sign: "", when: "เร่งทันที" },
@@ -92,7 +93,7 @@ function skillPairQuiz(id, situation, skillIds, pairs, answer, notes = {}, expla
 /* Which Zone build adds the most score in a frozen last turn? The averages come from the same engine as the practice race
    (4,000 rolls each), with the skills already used this turn applied and the current speed fixed to the given value. */
 const ZONE_BASE = { flat: 0, add_dkh: 0, cap_floor: 0, self_heal_stamina: 0, modify_current_speed: 0, race_speed: 0, reduce_block_penalty: 0 };
-const ZONE_LEVEL_NAMES = { flat: "เพิ่มคะแนนรวมในเทิร์น", add_dkh: "เพิ่ม d / kh", cap_floor: "เพิ่ม Floor / Cap", self_heal_stamina: "ฟื้น Stamina", modify_current_speed: "เร่งความเร็วปัจจุบัน" };
+const ZONE_LEVEL_NAMES = { flat: "เพิ่มคะแนนรวมในเทิร์น", add_dkh: "เพิ่มลูกเต๋า d / kh", cap_floor: "เพิ่ม Floor / Cap", self_heal_stamina: "ฟื้น Stamina", modify_current_speed: "เร่งความเร็วปัจจุบัน" };
 function zoneAverage({ style, stats, usedSkillIds, speed, zone }) {
   const state = E.createScenario({ rules, rng: E.createRng(1), style, turn: E.PRACTICE_TRACK.path.length, stats, skills: usedSkillIds, zone: { ...ZONE_BASE, ...zone }, mana: 300 });
   usedSkillIds.forEach((skillId) => E.activateSkill(state, skillId));
@@ -302,12 +303,12 @@ export function buildCourse({ maxStat = rules.maxCoreStats.main } = {}) {
         { id: "apt-6", title: "Quiz: Track ส่งผลกับอะไร", lines: ["ข้อสุดท้ายของบทนี้"],
           quiz: choice("apt-q3", "ความถนัด Track (Turf / Dirt) เปลี่ยนค่าใดโดยตรง", [
             "คะแนนจาก Power และการลดโทษ Blocked", "ความเร่งต่อครั้ง เป็นตัวคูณขั้นสุดท้าย", "จำนวน Mana ที่ฟื้นต่อเทิร์น", "Stamina ที่ใช้ในเลนของเลน"], 1,
-            "Track aptitude คูณความเร่งต่อครั้งเป็นขั้นสุดท้ายเท่านั้น ไม่เปลี่ยน Power ของคะแนน ไม่เปลี่ยนการลด Blocked Mana เป็นของ Style และ Stamina ที่ใช้ต่อเลนไม่ขึ้นกับความถนัด") },
+            "Track aptitude คูณความเร่งต่อครั้งเป็นขั้นสุดท้ายเท่านั้น ไม่เปลี่ยนการลด Blocked Mana เป็นของ Style และ Stamina ที่ใช้ต่อเลนไม่ขึ้นกับความถนัด") },
       ],
     },
     {
       id: "paths-lanes",
-      title: "เส้นทาง เทิร์น และเลน",
+      title: "เส้นทาง เทิร์น เลนวิ่ง และ การใช้ Stamina",
       summary: "อ่านเส้นทางของสนาม แบ่ง Phase และวางแผนใช้ Stamina ตามเลนที่เลือก",
       icon: "route",
       guide: "races",
@@ -315,21 +316,29 @@ export function buildCourse({ maxStat = rules.maxCoreStats.main } = {}) {
         { id: "route-1", title: "สนามหนึ่งแห่งประกอบด้วยอะไร", lines: [
           "ทุกสนามมีข้อมูลหลัก 3 อย่าง คือ {orange|Track} (พื้นสนาม Turf หรือ Dirt) {orange|Distance} (ระยะ Sprint, Mile, Medium หรือ Long) และ{orange|เส้นทาง}ที่เรียงเป็นรายเทิร์น จำนวนช่องในเส้นทางก็คือจำนวนเทิร์นของการแข่ง",
           "ยิ่งระยะไกล เทิร์นยิ่งมาก สนาม Sprint และ Mile มี 8 เทิร์น Medium มี 12 และ Long มี 16 เทิร์น ระบบแบ่งสนามเป็น {blue|4 Phase} เท่า ๆ กัน ได้ Phase ละ 2, 3 และ 4 เทิร์นตามลำดับ",
-          "ลองกดเลือกสนามทั้ง 4 แห่งด้านล่าง ดู Track, Distance และเส้นทางของแต่ละเทิร์น แต่ละเทิร์นเป็นทางตรง ทางโค้ง เนินขึ้น หรือเนินลงอย่างใดอย่างหนึ่ง และผู้เล่นทุกคนวิ่งเส้นทางเดียวกัน",
+          "ลองกดเลือกสนามทั้ง 4 แห่งด้านล่าง ดู Track, Distance และเส้นทางของแต่ละเทิร์น",
         ] },
         { id: "route-2", title: "เส้นทางทั้ง 4 แบบ", lines: [
           "ต่อจากข้อมูลสนาม มาดูเส้นทางของแต่ละเทิร์น มีอยู่ 4 แบบ คือ ทางตรง ทางโค้ง เนินขึ้น และเนินลง ซึ่งส่งผลกับการ Run และ Stamina ในเทิร์นนั้น",
-          "สิ่งที่ควรจำก่อนคือ Stamina ที่ต้องใช้ในเส้นทางนั้น ๆ เช่น {red|เนินขึ้นใช้งาน 2 เท่า} {green|เนินลงฟรี} ส่วนทางตรงกับทางโค้งใช้ตาม base ของเลน",
+          "สิ่งที่ควรจำก่อนคือ Stamina ที่ต้องใช้ในเส้นทางนั้น ๆ เช่น {red|เนินขึ้นใช้ Stamina 2 เท่า} {green|เนินลงไม่เสีย Stamina จากเลน} ส่วนทางตรงกับทางโค้งใช้ตามค่าพื้นฐานของเลน",
         ], widget: "path-guide" },
-        { id: "route-3", title: "ลองคำนวณ Stamina ทั้งสนาม", lines: [
-          "รวมสิ่งที่เรียนมา เส้นทางของสนามและประเภทเส้นทาง มาคำนวณว่า Stamina ที่มีพอวิ่งจนถึงเส้นชัยหรือไม่ โดยคิดต้นทุนฐาน {orange|100 ต่อเทิร์น} แล้วคูณตามประเภทเส้นทาง",
-          "เลือกสนามและค่า Stamina ของสาวม้า แล้วดู Stamina ที่ต้องใช้ในแต่ละเทิร์น ถ้า Stamina หมดก่อนจบสนามจะเกิด {red|Fatigue} ตัวอย่างนี้ยังไม่รวม Draft แดดจัด และโบนัส Guts เพื่อให้เห็นภาพพื้นฐานก่อน",
-        ], widget: "route-lab" },
         { id: "route-4", title: "Stamina ที่ต้องใช้ในแต่ล่ะเลน", lines: [
           "นอกจากเส้นทางของสนามแล้ว สาวม้ายังเลือก{orange|เลน}ที่วิ่งได้ด้วย สนามแข่งมีทั้งหมด 6 เลน เพื่อที่จะให้สาวม้าวิ่งได้จนจบการแข่งขันโดยไม่หมดแรงก่อน การเลือกใช้เลนให้เหมาะสมกับ Stamina จึงสำคัญมาก โดยการวิ่งในเลนที่ 1 จะใช้ Stamina น้อยที่สุดคือ 90 และเพิ่มขึ้น 10 ต่อเลนไปจนถึงเลนที่ 6 ที่ใช้ Stamina มากที่สุดคือ 140",
-          "การเปลี่ยนเลนที่เลือกไว้จะมีผลเมื่อเริ่มเทิร์นถัดไป จึงต้องวางแผนเปลี่ยนเลน{red|ล่วงหน้าหนึ่งเทิร์น}เสมอ",
-          "ตัวเลขของเลนคือต้นทุนฐาน ซึ่งจะคูณกับประเภทเส้นทางที่เพิ่งเรียนไป ลองกดเลือกเลนด้านล่างเพื่อดูต้นทุนของทางตรง ทางโค้ง เนินขึ้น และเนินลงในเลนนั้น",
+          "ทุกครั้งที่ใช้คำสั่ง {orange|/game run} สาวม้าต้อง{red|จ่าย Stamina} ของเทิร์นนั้นหนึ่งครั้ง ตามเลนที่สาวม้าคนนั้นวิ่งอยู่ ดังนั้นเลนที่เลือกจึงกำหนดว่า Stamina จะหมดเร็วหรือช้า",
         ], widget: "lane-track" },
+        { id: "route-lane", title: "การเปลี่ยนเลนและคำสั่ง", lines: [
+          "เลนของแต่ละเทิร์นเลือกด้วยคำสั่ง {orange|/game lane target_lane:1-6} เช่น พิมพ์ /game lane target_lane:2 เพื่อไปเลน 2",
+          "เลนที่เลือกจะ{red|มีผลเมื่อเริ่มเทิร์นถัดไป} ไม่ใช่เทิร์นปัจจุบัน จึงต้องวางแผนเปลี่ยนเลนล่วงหน้าก่อนเข้าเทิร์นถัดไป ถ้าอยากอยู่เลนใน ๆ ตอน Stamina ตึง หรือหลบคู่แข่งที่บังอยู่ ต้องเลือกก่อนจบเทิร์น",
+          "ถ้าไม่เลือกเลนใหม่ สาวม้าจะวิ่งต่อในเลนเดิม สกิลย้ายเลนบางชนิดเท่านั้นที่ย้ายไปเลนที่จองไว้ได้ทันที",
+        ] },
+        { id: "route-3", title: "ลองคำนวณ Stamina ทั้งสนาม", lines: [
+          "รวมสิ่งที่เรียนมาก่อนหน้านี้ นำเส้นทางของสนามและประเภทเส้นทางมาคำนวณว่า Stamina ที่มีพอวิ่งจนถึงเส้นชัยหรือไม่ โดยคิดคร่าว ๆ ด้วยเกณฑ์ {orange|100 Stamina ต่อเทิร์น} แล้วคูณตามประเภทเส้นทาง",
+          "ลองเลือกสนามและค่า Stamina ของสาวม้า แล้วดู Stamina ที่ต้องใช้ในแต่ละเทิร์น ถ้า Stamina หมดก่อนจบสนามจะเกิด {red|Fatigue} ทำให้คะแนนที่ได้จากวิ่งในเทิร์นนั้นลดลง",
+        ], widget: "route-lab" },
+        { id: "route-fatigue", title: "Fatigue: เมื่อ Stamina ไม่พอ", lines: [
+          "{red|Fatigue} คือโทษที่เกิดเมื่อ Stamina ที่เหลือ{orange|ไม่พอจ่าย}ความต้องการ Stamina ของ Run ในเทิร์นนั้น ผลคือ{red|คะแนนรวมในเทิร์นลดลง 70%} แต่สาวม้ายังวิ่งต่อได้",
+          "ดูรายละเอียดด้านบนแล้วจะเห็นว่าทำไมต้องวางแผน Stamina ให้พอถึงเส้นชัย",
+        ] },
         { id: "route-5", title: "Quiz: Phase", lines: ["เริ่มจากการอ่าน Phase ของสนามจริง"],
           quiz: { ...numeric("route-q1", `สนาม ${takarazuka.name} มี ${takarazuka.turns} เทิร์น เทิร์นที่ 7 อยู่ใน Phase ที่เท่าไร ?`, phaseOf(7, takarazuka.turns), [1, 2, 4], 2,
             `สนามนี้มี ${takarazuka.turns} เทิร์น แบ่งเป็น 4 Phase เท่า ๆ กัน จึงได้ Phase ละ ${phaseSize} เทิร์น เทิร์น 1–${phaseSize} คือ Phase 1 เทิร์น ${phaseSize + 1}–${phaseSize * 2} คือ Phase 2 และเทิร์น ${phaseSize * 2 + 1}–${phaseSize * 3} คือ Phase 3 เทิร์น 7 จึงอยู่ใน Phase ${phaseOf(7, takarazuka.turns)}`,
@@ -377,7 +386,8 @@ export function buildCourse({ maxStat = rules.maxCoreStats.main } = {}) {
       guide: "running-styles",
       steps: [
         { id: "prep-1", title: "ลำดับการเตรียมตัว", lines: [
-          "ก่อนลงสนามจริง ให้ทำตามลำดับนี้ 1) จัด Stats และความถนัดให้เข้ากับสนาม 2) เตรียมสกิล 4 ช่องและ Build Zone 3) อ่านเส้นทาง เลน และ Stamina 4) Run แล้วดูผล ใช้ Reroll เมื่อจำเป็น 5) เลือกเลนของเทิร์นถัดไป แล้ว Confirm",
+          "ก่อนลงสนามจริง ให้เตรียมตัวตามลำดับ จนถึงขั้นเข้าร่วมการแข่ง",
+          "ดูลำดับทั้ง 4 ขั้นด้านบน แต่ละขั้นเชื่อมกับสิ่งที่เรียนมาในบทก่อนหน้า",
         ] },
         { id: "prep-2", title: "ลองวางแผนสนามจริง", lines: [
           "เลือกสนามและสายวิ่ง กระดานนี้จะสรุปให้ว่าความถนัดตัวไหนมีผล ต้องระวังเส้นทางตรงไหน และเลนที่เลือกกินพลังเท่าไร",
@@ -401,26 +411,38 @@ export function buildCourse({ maxStat = rules.maxCoreStats.main } = {}) {
   const stats = insertSteps(byId.stats, "stats-3", [extra.statsSnapshot]);
   const aptitudes = moveStep(insertSteps(byId.aptitudes, "apt-1", [extra.aptRanks]), "apt-3", "apt-rank");
   const skillsBase = insertSteps(insertSteps(insertSteps(byId["skills-zone"], "skill-2", [extra.skillWeb]), "skill-4", [extra.zoneWeb]), "zone-web", [extra.comboLab, extra.comboQ1, ...extra.skillScenarios]);
-  const skills = { ...skillsBase, steps: [extra.skillIntro, ...skillsBase.steps] };
+  const skillEffectsStep = { id: "skill-effects", title: "สกิลทำอะไรได้บ้าง", lines: [
+    "แต่ละสกิลจะมี {orange|ผล}ต่างกันออกไปตามประเภท เช่น Velocity จะเน้นการเพิ่มคะแนน, Acceleration จะเน้นการเร่งความเร็วปัจจุบันขึ้นและเพิ่มจำนวนลูกเต๋า, Recovery จะเน้นการฟื้นฟู Stamina",
+    "ด้านบนแสดงสกิลตามไอคอน บอกว่ากลุ่มไหนเน้นผลอะไร และ keyword ที่จะเห็นในการ์ดสกิล",
+  ] };
+  const allSkillSteps = [extra.skillIntro, skillEffectsStep, ...skillsBase.steps];
+  const ZONE_STEP_IDS = ["skill-4", "zone-web", "sit-3", "skill-7"];
+  const stepById = Object.fromEntries(allSkillSteps.map((step) => [step.id, step]));
+  const skills = {
+    ...skillsBase,
+    id: "skills-wit",
+    title: "Skill และค่า Wit",
+    summary: "เข้าใจ Mana ที่มาจากค่า Wit ลำดับการใช้สกิล การรวมสกิลหลายตัว และเลือกสกิลให้เหมาะกับสถานการณ์",
+    steps: allSkillSteps.filter((step) => !ZONE_STEP_IDS.includes(step.id)),
+  };
+  const zone = {
+    id: "zone",
+    title: "Zone",
+    summary: "ประกอบ Zone จากแต้มที่มีให้ ลองตั้งแบบเว็บจริง และเลือกจังหวะใช้ให้คุ้มที่สุด",
+    icon: "skill",
+    guide: "stats-skills-zone",
+    steps: ZONE_STEP_IDS.map((id) => stepById[id]),
+  };
   const prep = insertSteps(byId.preparation, "prep-2", [extra.prepStrategy]);
   const styleDice = {
     id: "style-dice",
-    title: "ความเร็วและความเร่ง",
+    title: "ความเร็วปัจจุบัน ขีดจำกัดสูงสุด และควาามเร่ง",
     summary: "รู้จักความเร็วปัจจุบัน ค่าเร่งความเร่ง และช่วงค่าของเต๋าที่เปลี่ยนตามความเร็ว",
     icon: "dice",
     guide: "running-styles",
     steps: extra.speedSteps,
   };
-  return applyExtras([extra.firstRace, stats, aptitudes, styleDice, swapSteps(byId["paths-lanes"], "route-3", "route-4"), extra.readTurn, extra.blockedRush, extra.reroll, skills, prep, extra.practiceRace]);
-}
-
-function swapSteps(chapter, firstId, secondId) {
-  const steps = [...chapter.steps];
-  const a = steps.findIndex((step) => step.id === firstId);
-  const b = steps.findIndex((step) => step.id === secondId);
-  if (a < 0 || b < 0) return chapter;
-  [steps[a], steps[b]] = [steps[b], steps[a]];
-  return { ...chapter, steps };
+  return applyExtras([extra.firstRace, stats, aptitudes, styleDice, byId["paths-lanes"], extra.readTurn, extra.blockedRush, skills, zone, extra.reroll, prep, extra.practiceRace]);
 }
 
 function moveStep(chapter, stepId, afterId) {
@@ -439,33 +461,137 @@ function insertSteps(chapter, afterId, steps) {
 
 /* Illustrations and info cards per step. Illustration + title show immediately; facts, labs and
    quizzes animate in once the trainer has finished speaking. */
+const mobPortrait = (name) => `${import.meta.env.BASE_URL}mobs/${name}.webp`;
+
 const STEP_EXTRAS = {
   "stats-1": { image: { src: statsImage, alt: "หน้าค่าสถานะ ความถนัด Skill Loadout และ Zone", caption: "หน้าโปรไฟล์: ค่าสถานะ ความถนัด สกิล และ Zone" } },
   "apt-rank": { infographic: { type: "ranks", banner: "ระดับยิ่งสูง ยิ่งเพิ่มมาก ทุกระดับเพิ่มขึ้นทีละ 5%", items: RANKS.map((rank) => ({ rank, value: `+${aptitudePercent(rank)}%` })) } },
   "turn-2": { widget: "pack-lab" },
   "dice-1": { infographic: { type: "cards", banner: "เต๋าของแต่ละสายใช้ต่างกันตามสถานะ", items: [
-    { icon: "style", accent: "green", tag: "Front · สายหนี", title: "เด่นตอนวิ่งเดี่ยว", value: "Off Pack", text: "ตั้งแต่ Phase 2 ได้เต๋าดีกว่าเมื่อไม่มีใครอยู่ใกล้ (Phase 1 กลับกัน)" },
-    { icon: "style", accent: "orange", tag: "Pace · สายเกาะกลุ่ม", title: "เด่นตอนเกาะกลุ่ม", value: "In Pack", text: "ช่วง Phase 2–3 ได้เต๋าดีกว่าเมื่ออยู่ในกลุ่ม" },
-    { icon: "style", accent: "blue", tag: "Late · สายเร่งแซง", title: "ท้ายเกมเด่นในกลุ่ม", value: "In Pack", text: "ต้นเกมได้เต๋าน้อย แต่ Phase 3–4 อยู่ในกลุ่มแล้วได้เต๋าดีขึ้นมาก" },
-    { icon: "style", accent: "purple", tag: "End · สายไล่ท้าย", title: "สลับตามช่วง", value: "Off Pack → In Pack", text: "Phase 3 วิ่งเดี่ยวดีกว่า แต่ Phase 4 อยู่ในกลุ่มดีกว่า" },
+    { image: mobPortrait("silent_suzuka"), icon: "style", accent: "green", tag: "Front · สายหนี", title: "เด่นตอนวิ่งเดี่ยว", value: "Off Pack", text: "ตั้งแต่ Phase 2 ได้เต๋าดีกว่าเมื่อไม่มีใครอยู่ใกล้ (Phase 1 กลับกัน)" },
+    { image: mobPortrait("almond_eye"), icon: "style", accent: "orange", tag: "Pace · สายเกาะกลุ่ม", title: "เด่นตอนเกาะกลุ่ม", value: "In Pack", text: "ช่วง Phase 2–3 ได้เต๋าดีกว่าเมื่ออยู่ในกลุ่ม" },
+    { image: mobPortrait("still_in_love"), icon: "style", accent: "blue", tag: "Late · สายเร่งแซง", title: "ท้ายเกมเด่นในกลุ่ม", value: "In Pack", text: "ต้นเกมได้เต๋าน้อย แต่ Phase 3–4 อยู่ในกลุ่มแล้วได้เต๋าดีขึ้นมาก" },
+    { image: mobPortrait("orfevre"), icon: "style", accent: "purple", tag: "End · สายไล่ท้าย", title: "สลับตามช่วง", value: "Off Pack → In Pack", text: "Phase 3 วิ่งเดี่ยวดีกว่า แต่ Phase 4 อยู่ในกลุ่มดีกว่า" },
   ] } },
-  "turn-1": { image: { src: dicePreviewImage, alt: "การ์ดผลทอยจากบอท", caption: "ตัวอย่างผลทอยจริงจากบอท: เทิร์น 3/5 · ทางตรง · In Pack · เลน 6 · ความเร็วปัจจุบัน 16 · คะแนนรวมในเทิร์น 36" } },
+  "turn-1": { image: { src: dicePreviewImage, alt: "การ์ดผลทอยจากบอท", caption: "ตัวอย่างผลทอยจริงจากบอท: Phase 3 · เทิร์น 5 · ทางตรง · In Pack · เลน 6 · ความเร็วปัจจุบัน 16 · คะแนนรวมในเทิร์น 36" } },
+  "speed-card": { image: { src: dicePreviewImage, alt: "การ์ดผลทอยจากบอท แสดงความเร็วปัจจุบัน 16", caption: "ดูหัวข้อสีเขียวด้านบนของการ์ด: ความเร็วปัจจุบัน 16 · เต๋าทอยได้ 8 และ 6" } },
+  "route-lane": { infographic: { type: "flow", banner: "ลำดับการย้ายเลน", items: [
+    { icon: "run", accent: "orange", tag: "ขั้น 1", title: "/game run", text: "วิ่งเทิร์นนี้และจ่าย Stamina ตามเลนปัจจุบัน" },
+    { icon: "route", accent: "blue", tag: "ขั้น 2", title: "/game lane target_lane:N", text: "เลือกเลน 1–6 สำหรับเทิร์นถัดไป ใช้ได้หลัง Run" },
+    { icon: "condition", accent: "green", tag: "ขั้น 3", title: "ยืนยันจบเทิร์น", text: "เมื่อทุกคนเลือกครบ ระบบสรุปเทิร์น" },
+    { icon: "cooldown", accent: "red", tag: "ขั้น 4", title: "เริ่มเทิร์นถัดไป", text: "ระบบย้ายไปเลนที่เลือกให้ และคิดต้นทุนตามเลนใหม่" },
+  ] } },
+  "route-fatigue": { image: { src: fatigueCardImage, alt: "การ์ดผลทอยที่เกิด Fatigue แสดง -70%STA และ Stamina เหลือ 0", caption: "ตัวอย่างการ์ดผลทอยจริงเมื่อเกิด Fatigue: โบนัสแสดง “-70%STA” คะแนนรวมในเทิร์นจึงเหลือ 25" }, infographic: { type: "rows", items: [
+    { icon: "condition", accent: "orange", tag: "เมื่อไรเกิด", title: "Stamina ไม่พอกับความต้องการในเทิร์นนั้น", text: "เมื่อหัก Stamina ที่ต้องใช้จากเลนและเส้นทางแล้ว Stamina เหลือไม่เพียงพอกับค่าใช้จ่าย เช่นมี 80 Stamina แต่การวิ่งเทิร์นนี้ใช้ 90 ก็จะเข้าเงื่อนไข Fatigue (หากเหลือ 0 พอดีจะไม่เกิด Fatigue)" },
+    { icon: "limit", accent: "red", tag: "ผลที่เกิด", title: "คะแนนรวมในเทิร์น −70%", value: "83 → 25", text: "ตัวอย่างในการ์ด: ทอยเก็บ 29 + 24 = 53 บวกโบนัส Stats 8 + 1 + 4 + 6 = 19 เป็น 72 บวกความถนัดระยะ 15% ได้ราว 83 แล้วหัก -70%STA เหลือ 25 เสียไปราว 58 คะแนน" },
+    { icon: "run", accent: "green", tag: "ยังวิ่งต่อได้", title: "ไม่หยุด ไม่ข้ามเทิร์น", text: "แม้ว่า Stamina จะลดลงถึง 0 ก็ยังคงสามารถวิ่งต่อไปจนจบการแข่งได้ แต่ถ้ายังมี Stamina ไม่พอจ่ายอีกก็จะเกิด Fatigue ซ้ำ" },
+    { icon: "route", accent: "blue", tag: "วิธีเลี่ยง", title: "วางแผนเลนและเส้นทาง", text: "วางแผนการวิ่งล่วงหน้าเช่นการเลือกวิ่งในเลนใน 1-3 เพื่อใช้ Stamina อย่างประหยัด หรือการเพิ่ม Stamina เริ่มต้นมากกว่าความต้องการเล็กน้อยเพื่อป้องกันกรณีฉุกเฉิน" },
+  ] } },
+  "pr-review-prep": { infographic: { type: "vertical", banner: "เตรียมตัวก่อนแข่ง · ขยายความ", items: [
+    { title: "สร้างโปรไฟล์บน Website", text: "ในบทนี้ใช้ข้อมูลฝึก ไม่กระทบโปรไฟล์จริงของคุณ" },
+    { title: "ดูข้อมูลสนาม", text: "Pre-Race เป็น Turf ระยะ Mile ดูเส้นทางแต่ละเทิร์นและคำนวณ Stamina ที่ต้องใช้ (บทที่ 5)" },
+    { title: "จัด Status", text: "แบ่งแต้มฝึกให้ครบ เน้น Stamina ให้พอจนจบสนาม และ Wit สำหรับ Mana (บทที่ 2 และ 8)" },
+    { title: "เลือก Skill 4 ช่อง", text: "เลือกสกิลที่ตรงกับเงื่อนไขของเส้นทางและมี Mana พอใช้ (บทที่ 8)" },
+    { title: "สร้าง Zone Build", text: "ใช้แต้ม Zone ให้ครบ จำไว้ว่าใช้ได้ 1 ครั้งต่อการแข่ง เก็บไว้เทิร์นที่คุ้มที่สุด (บทที่ 9)" },
+    { title: "เริ่มแข่ง", text: "ในสนามจริงคือ Join ห้อง แต่ที่นี่กดปุ่มเริ่มแข่งเพื่อลงสนามกับ rookie" },
+  ] } },
+  "pr-review-turn": { infographic: { type: "vertical", banner: "หนึ่งเทิร์น · ขยายความ", items: [
+    { title: "เริ่มเทิร์น พร้อมแสดงเลนวิ่งของแต่ละคน", tag: "อัตโนมัติ", accent: "orange", text: "ดู Phase เลนของตัวเอง และคู่แข่งที่อยู่ใกล้ เพื่อเดาว่าจะเป็น In Pack หรือ Off Pack (บทที่ 6)" },
+    { title: "ใช้งาน Skill / Zone", cmd: "/game skill", tag: "ไม่บังคับ", optional: true, accent: "blue", text: "ตรวจเงื่อนไข Cooldown และ Mana ก่อนกด สกิลหลายตัวรวมผลกันได้ (บทที่ 8 และ 9)" },
+    { title: "ใช้ Run เพื่อวิ่งในเทิร์นนั้น", cmd: "/game run", tag: "ต้องทำ", text: "ทอยเต๋าและบวกโบนัส จ่าย Stamina ตามเลน ถ้าไม่พอจะเกิด Fatigue (บทที่ 5)" },
+    { title: "Reroll / Wit Reroll", tag: "ไม่บังคับ", optional: true, accent: "blue", text: "ถ้าผลต่ำและยังมีสิทธิ์ ทอยใหม่ได้ ผลใหม่แทนผลเดิมแม้จะแย่กว่า (บทที่ 10)" },
+    { title: "เมื่อทุกคน Run", cmd: "/game unconfirmed", tag: "รอผู้เล่นอื่น", accent: "orange", text: "ในสนามฝึก คู่แข่ง rookie จะ Run ให้เอง" },
+    { title: "Bot คำนวณผลคะแนนและตำแหน่งปัจจุบัน", tag: "อัตโนมัติ", accent: "orange", text: "ดูผลว่าถูก Blocked หรือได้ Draft หรือไม่ (บทที่ 7)" },
+    { title: "ใช้งานการเปลี่ยน Lane, Rush และ Delay", cmd: "/game lane target_lane:N", tag: "ไม่บังคับ", optional: true, accent: "blue", text: "เลนมีผลเทิร์นถัดไป Rush ใช้ได้ 1 ครั้ง ระวัง Stamina และ Fatigue (บทที่ 5 และ 7)" },
+    { title: "ยืนยันผลและเพิ่ม Score จากรอบนั้น", tag: "ต้องทำ", text: "กดยืนยันเพื่อจบเทิร์น" },
+    { title: "เทิร์นถัดไป จนครบทุกเทิร์น", tag: "จบเมื่อครบเทิร์น", accent: "red", text: "ผู้ที่มี Score สูงสุดเป็นผู้ชนะ ชนะอันดับ 1 แล้วกดยืนยันจบการสอน" },
+  ] } },
+  "first-prep": { infographic: { type: "vertical", banner: "ก่อนแข่งขัน", items: [
+    { title: "สร้างโปรไฟล์บน Website", text: "ล็อกอินและสร้างโปรไฟล์สาวม้าของคุณ" },
+    { title: "ดูข้อมูลสนาม", text: "ดูพื้นสนาม ระยะ และเส้นทางของสนามที่จะแข่ง" },
+    { title: "จัด Status", text: "แบ่งแต้มให้ Speed, Stamina, Power, Guts และ Wit" },
+    { title: "เลือก Skill 4 ช่อง", text: "ติดตั้งสกิลที่หน้า Skills" },
+    { title: "สร้าง Zone Build", text: "แบ่งแต้ม Zone ที่หน้า Profile" },
+    { title: "Join ห้องแข่งขัน", text: "กด Join ในห้องบน Discord แล้วเลือกสไตล์การวิ่ง" },
+  ] } },
+  "first-turn": { infographic: { type: "vertical", banner: "ระหว่างแข่งขัน · ทำซ้ำทุกเทิร์น", items: [
+    { title: "เริ่มเทิร์น พร้อมแสดงเลนวิ่งของแต่ละคน", tag: "อัตโนมัติ", accent: "orange" },
+    { title: "ใช้งาน Skill / Zone", cmd: "/game skill", tag: "ไม่บังคับ", optional: true, accent: "blue", text: "ผลรวมเข้าการวิ่งของเทิร์นนี้" },
+    { title: "ใช้ Run เพื่อวิ่งในเทิร์นนั้น", cmd: "/game run", tag: "ต้องทำ", text: "ถ้าไม่พอใจผลและยังมีสิทธิ์ กด Reroll ได้" },
+    { title: "เมื่อทุกคน Run", cmd: "/game unconfirmed", tag: "รอผู้เล่นอื่น", accent: "orange", text: "ดูได้ว่าใครยังไม่ Run" },
+    { title: "Bot คำนวณผลคะแนนและตำแหน่งปัจจุบัน", tag: "อัตโนมัติ", accent: "orange" },
+    { title: "ใช้งานการเปลี่ยน Lane, Rush และ Delay", cmd: "/game lane", tag: "ไม่บังคับ", optional: true, accent: "blue", text: "ใช้ได้หากต้องการ" },
+    { title: "ยืนยันผลและเพิ่ม Score จากรอบนั้น", tag: "ต้องทำ" },
+    { title: "เทิร์นถัดไป", tag: "วนกลับขึ้นไปที่ขั้นแรก", accent: "orange" },
+  ] }, facts: [
+    { title: "ที่ต้องทำจริง", text: "ขั้นบังคับมีแค่ Run และยืนยันจบเทิร์น ถ้าไม่เลือกเลน จะอยู่เลนเดิม" },
+    { title: "เมื่อไรขึ้นเทิร์นใหม่", text: "เมื่อทุกคนยืนยันแล้ว หรือหมดเวลาโดยที่ทุกคน Run ครบแล้ว ระบบจะไปต่อให้เอง" },
+  ] },
+  "first-end": { infographic: { type: "vertical", banner: "จบการแข่งขัน", items: [
+    { title: "ผู้เล่นทุกคนเล่นจนครบจำนวนเทิร์น", text: "จำนวนเทิร์นกำหนดตามสนาม เช่น 8, 12 หรือ 16" },
+    { title: "รวม Score", accent: "blue" },
+    { title: "ประกาศอันดับ", accent: "blue", text: "สรุปอันดับพร้อมบทบรรยายในห้อง และบันทึกลง Race History" },
+    { title: "ผู้ที่มี Score สูงสุดเป็นผู้ชนะ", accent: "red" },
+  ] }, facts: [
+    { title: "ปิดห้องหลังจบ", text: "เกมในห้องถูกลบหลังประกาศผล ถ้าจะแข่งต่อต้องสร้างห้องใหม่ด้วย /game create" },
+    { title: "จบก่อนเวลา", text: "เจ้าของห้องหรือแอดมินใช้ /game close เพื่อลบเกมได้ ห้องจะถูกลบออกจากระบบจองทันทีและไม่คืนโควต้า" },
+    { title: "Official กับ Practice", text: "เจ้าของห้องเลือกประเภทก่อนเริ่ม ผลนับลงอันดับทางการเฉพาะห้อง Official ห้องปกติเป็น Practice" },
+  ] },
   "stats-2": { infographic: { type: "stat-rows", banner: "ค่าสถานะ 5 ค่า · ผลต่อ Stat 1 แต้ม" } },
   "apt-3": { infographic: { type: "cards", banner: `ตัวอย่าง: ความถนัดระดับ B = +${aptitudePercent("B")}%`, items: [
-    { icon: "track", accent: "orange", tag: "Track · Turf / Dirt", title: "ความเร่งต่อครั้ง", value: `+${aptitudePercent("B")}%`, text: "เพิ่มเป็นขั้นสุดท้าย ไม่เปลี่ยน Power และการลดโทษ Blocked" },
+    { icon: "track", accent: "orange", tag: "Track · Turf / Dirt", title: "ความเร่งต่อครั้ง", value: `+${aptitudePercent("B")}%`, text: "เพิ่มเป็นขั้นสุดท้ายและการลดโทษ Blocked" },
     { icon: "distance", accent: "blue", tag: "Distance · ระยะ", title: "Speed เพดาน และคะแนนรวมในเทิร์น", value: `+${aptitudePercent("B")}%`, text: "เพิ่ม Speed สำหรับเพดาน และเพิ่มคะแนนรวมในเทิร์นตามเปอร์เซ็นต์นี้" },
     { icon: "style", accent: "green", tag: "Style · สายวิ่ง", title: "Mana ที่ฟื้น และเกณฑ์ Wit Reroll", value: `+${aptitudePercent("B")}%`, text: "เพิ่มตามสายวิ่งที่เลือก ใช้เลือกตารางเต๋าด้วย" },
   ] } },
-  "skill-4": { infographic: { type: "cards", banner: "Zone ใช้ได้ 1 ครั้งต่อการแข่ง ก่อน Run", items: [
-    { icon: "points", accent: "orange", tag: "แต้ม", title: `${rules.zonePoints} แต้ม`, text: "ทุกทางใช้ 1 แต้มต่อ 1 ระดับ" },
-    { icon: "ways", accent: "blue", tag: "ทางเลือก", title: "7 ทาง", text: "เช่น เพิ่มคะแนนรวมในเทิร์น ฟื้น Stamina เร่งความเร็วปัจจุบัน" },
-    { icon: "limit", accent: "red", tag: "ข้อจำกัด", title: `สูงสุด ${rules.zoneMaxPerField} ระดับ`, text: "ต่อหนึ่งทาง จึงต้องกระจายแต้ม" },
+  "skill-effects": { infographic: { type: "rows", items: [
+    { skillIcon: "velocity", accent: "green", tag: "Velocity", title: "เน้นเพิ่มคะแนนการวิ่ง", text: "กลุ่มใหญ่ที่สุด ส่วนใหญ่เพิ่มคะแนนของ Run และปรับช่วงค่าของเต๋า บางสกิลช่วยลดโทษ Blocked หรือเพิ่มขีดจำกัดความเร็วสูงสุดด้วย", list: [
+      ["ผลรวมการวิ่ง", "บวกตรง ๆ เข้าคะแนนรวมของ Run"],
+      ["โบนัสคะแนนทอย", "สะสมได้ และลดลง 1 เมื่อเริ่มเทิร์นใหม่"],
+      ["Floor", "เพิ่มแต้มต่ำสุดที่ลูกเต๋าออกได้"],
+      ["Cap", "เพิ่มแต้มสูงสุดที่ลูกเต๋าออกได้"],
+    ] },
+    { skillIcon: "acceleration", accent: "blue", tag: "Acceleration", title: "เน้นเร่งความเร็ว", text: "ทำให้ความเร็วปัจจุบันสูงขึ้น เต๋าจึงออกค่าสูงขึ้น บางใบเพิ่มจำนวนเต๋าด้วย", list: [
+      ["ความเร็วปัจจุบัน", "ค่าความเร็วของสาวม้า ณ ตอนนี้ กำหนดค่าสูงสุดของเต๋า"],
+      ["เร่งความเร็วขึ้น n ระดับ", "เร่งความเร็วเพิ่มอีก n ครั้งทันที"],
+      ["d / kh", "เพิ่มจำนวนลูกเต๋าที่ทอย / จำนวนลูกที่เก็บสูงสุด"],
+    ] },
+    { skillIcon: "stamina", accent: "red", tag: "Recovery", title: "ฟื้น Stamina", text: "เติม Stamina ให้เพียงพอต่อการวิ่งจนจบ Race ฟื้นฟูเป็น % ของค่าสูงสุด ควรวางแผนจังหวะใช้ให้ดี" },
+    { skillIcon: "Concentration_rare", accent: "orange", tag: "Concentration", title: "สกิลตอนออกตัว", text: "ใช้ในเทิร์น 1 เพิ่มโบนัสความเร็วและคะแนนรวมของการทอย" },
+    { skillIcon: "lookup", accent: "green", tag: "Look Up", title: "ขยายระยะ In Pack", text: "ขยายระยะและเลนที่นับว่าอยู่ใกล้ เพื่อให้เข้า In Pack ได้ง่ายขึ้น" },
+    { skillIcon: "navigation", accent: "blue", tag: "Navigation", title: "ย้ายเลนทันที", text: "ไปยังเลนที่จองไว้โดยไม่ต้องรอเทิร์นถัดไป" },
+    { skillIcon: "DecreaseVelocity_rare", accent: "orange", tag: "Debuff", title: "กดดันคู่แข่ง", text: "Decrease Velocity, Reduce Stamina และ Blind ส่งผลกับคู่แข่งในเลนเดียวกัน", list: [
+      ["ลดความเร็ว", "ลดความเร็วปัจจุบันของเป้าหมาย"],
+      ["ลด Stamina / บังคับ Rush", "ทำให้เป้าหมายพลังหมดเร็วหรือต้อง Rush"],
+      ["Blind", "ลดระยะ In Pack ของเป้าหมาย"],
+    ] },
+    { skillIcon: "passive", accent: "green", tag: "Passive", title: "ทำงานเอง", text: "ทำงานอัตโนมัติครั้งแรกที่ผ่านเงื่อนไขตอนเริ่มเทิร์น ส่วนใหญ่ปรับค่า Stats ระหว่างแข่ง แต่ยังต้องมี Mana" },
+    { skillIcon: "UniqueVelocity", accent: "purple", tag: "Unique", title: "สกิลเฉพาะตัว", text: "รวมหลายผลในใบเดียว เช่น เพิ่มคะแนน ฟื้น Stamina และปรับ Stats" },
+    { icon: "cooldown", accent: "blue", tag: "ระยะเวลา", title: "ผลอยู่นานแค่ไหน", text: "การ์ดสกิลบอกระยะเวลาของผลไว้ในวงเล็บ", list: [
+      ["รอบนี้", "เฉพาะการทอยครั้งนี้"],
+      ["เทิร์นนี้", "ตลอดเทิร์นปัจจุบัน"],
+      ["เทิร์นหน้า", "มีผลกับเทิร์นถัดไป"],
+    ] },
+  ] } },
+  "skill-4": { infographic: { type: "rows", items: [
+    { icon: "ways", accent: "blue", tag: "ประเภทความสามารถ", title: "7 ความสามารถที่เลือกได้", text: "ผลต่อ 1 ระดับของแต่ละทาง", list: [
+      ["เพิ่มคะแนนรวมในเทิร์น", `+${rules.zoneValue.flat}`],
+      ["เพิ่มลูกเต๋า d / kh", `+${rules.zoneValue.add_dkh}`],
+      ["เพิ่ม Floor / Cap", `+${rules.zoneValue.cap_floor}`],
+      ["ฟื้น Stamina (ของค่าสูงสุด)", `${rules.zoneValue.self_heal_stamina}%`],
+      ["เร่งความเร็วปัจจุบัน", `${rules.zoneValue.modify_current_speed} ครั้ง`],
+      ["เพิ่มเพดานความเร็ว", `+${rules.zoneValue.race_speed}`],
+      ["ลดโทษ Blocked", `${rules.zoneValue.reduce_block_penalty}%`],
+    ] },
+      { icon: "points", accent: "orange", tag: "Zone Piont", title: `มีแต้มให้เลือกอัพทั้งหมด ${rules.zonePoints} แต้ม`, text: `ทุกทางใช้ 1 แต้มต่อ 1 ระดับ แบ่งแต้มไปในทางเลือกที่ต้องการ ควรใช้ให้ครบทุกแต้ม และ Zone เป็นระบบแยกจากสกิล 4 ช่อง` },
+  { icon: "limit", accent: "red", tag: "ข้อจำกัด", title: `สูงสุด ${rules.zoneMaxPerField} ระดับต่อทาง`, text: `ใส่ทางเดียวเกิน ${rules.zoneMaxPerField} ระดับไม่ได้ จึงต้องกระจายแต้มไปหลายทาง และใช้ Zone ได้เพียง 1 ครั้งต่อการแข่ง` },
+    { icon: "condition", accent: "green", tag: "ใช้เมื่อไร", title: "ก่อน Run ของเทิร์นที่เลือก", text: "ผลด้านคะแนน เต๋า Floor / Cap และลดโทษ Blocked มีผลกับ Run ถัดไป ส่วนฟื้น Stamina เร่งความเร็ว และเพิ่มเพดานความเร็วเกิดผลทันที" },
+    { icon: "route", accent: "orange", tag: "ตั้งที่ไหน", title: "หน้า Profile บนเว็บ", text: "กดไอคอนแก้ไขที่การ์ดโซนแล้วกระจายแต้ม ตั้งเสร็จก่อนเข้าห้องแข่ง ระหว่างแข่งดูตัวอย่างผลของ Zone ได้ด้วย /zone_preview" },
   ] } },
   "prep-1": { infographic: { type: "flow", banner: "ลำดับก่อนลงสนามจริง", items: [
-    { icon: "stats", accent: "green", tag: "ขั้น 1", title: "จัด Stats และความถนัด", text: "ให้เข้ากับสนามและสายวิ่ง" },
-    { icon: "skill", accent: "purple", tag: "ขั้น 2", title: "สกิลและ Zone", text: "ติดตั้งสกิล 4 ช่อง และ Build Zone" },
-    { icon: "route", accent: "blue", tag: "ขั้น 3", title: "อ่านเส้นทาง", text: "ดูเส้นทาง เลน และ Stamina" },
-    { icon: "run", accent: "orange", tag: "ขั้น 4", title: "ลงสนาม", text: "แล้วค่อย Run" },
+    { icon: "route", accent: "blue", tag: "ขั้น 1", title: "ดูข้อมูลสนาม", text: "อ่านเส้นทาง เลน และ Stamina ที่ต้องใช้" },
+    { icon: "stats", accent: "green", tag: "ขั้น 2", title: "จัด Stats และความถนัด", text: "ให้เข้ากับสนามและสายวิ่ง" },
+    { icon: "skill", accent: "purple", tag: "ขั้น 3", title: "สกิลและ Zone", text: "ติดตั้งสกิล 4 ช่อง และ Build Zone" },
+    { icon: "run", accent: "orange", tag: "ขั้น 4", title: "เข้าร่วมการแข่ง", text: "Join ห้องแข่งขัน แล้วเริ่มวิ่งทีละเทิร์น" },
   ] } },
   "rr-1": { infographic: { type: "flow", banner: "Reroll ปกติทำงานอย่างไร", items: [
     { icon: "run", accent: "orange", tag: "ขั้น 1", title: "กด Run", text: "ทอยเต๋าและได้ผลของเทิร์น" },
@@ -519,8 +645,8 @@ function extraChapters() {
       guide: "races",
       steps: [
         { id: "first-1", title: "ยินดีต้อนรับสู่สนามแข่ง", lines: [
-          "ยินดีต้อนรับ ฉันเป็นผู้ฝึกสอนที่จะพาคุณไปทีละขั้น ก่อนอื่นมาดูภาพใหญ่ของเกมนี้กัน",
-          "นี่คือเกมแข่งม้าแบบผลัดเทิร์นใน Discord ทุกครั้งที่คุณ **Run** จะได้ Score เพิ่ม ใครมี {orange|Score สะสมสูงสุด}เมื่อสนามจบ คนนั้น{green|ชนะ}",
+          "ยินดีต้อนรับ ฉันเป็นผู้ช่วยฝึกสอนที่จะพาคุณเรียนรู้ไปทีละขั้นค่ะ ก่อนอื่นมาดูภาพใหญ่ของการแข่งขันในคอมมูนี้กัน",
+          "การแข่งขันวิ่งแบบผลัดเทิร์นใน Discord ในแต่ละเทิร์นเมื่อคุณเริ่ม **Run** จะได้ Score เพิ่ม โดยใครมี {orange|Score สะสมสูงสุด}เมื่อสนามจบ คนนั้นก็จะเป็น{green|ผู้ชนะ}ค่ะ",
         ], image: { src: stylesImage, alt: "สาวม้าหลายคนกำลังแข่งขัน", caption: "ผู้ชนะคือคนที่มี Score สะสมสูงสุดเมื่อจบสนาม" },
           facts: [
             { title: "ชนะอย่างไร", text: "Score สะสมสูงสุดเมื่อจบสนามเป็นผู้ชนะ" },
@@ -537,11 +663,24 @@ function extraChapters() {
           { title: "4 · ยืนยัน", text: "เมื่อทุกคน Run แล้วจะมีสรุปเทิร์น กดยืนยันเพื่อไปเทิร์นถัดไป" },
           { title: "5 · จบสนาม", text: "หลังเทิร์นสุดท้าย ระบบเรียง Score และประกาศผล" },
         ] },
+        { id: "first-prep", title: "เตรียมตัวก่อนแข่งขัน", lines: [
+          "ก่อนลงสนามจริง ต้องเตรียมตัวบน Website ให้เสร็จก่อน แล้วค่อยไป Join ห้องแข่งบน Discord",
+          "ตอนนี้ดูภาพรวมก่อน ทุกขั้นจะมีบทเรียนให้ลองมือในบทถัดไป",
+        ] },
+        { id: "first-turn", title: "หนึ่งเทิร์นทำอะไรบ้าง", lines: [
+          "หลังเริ่มแข่ง ทุกเทิร์นวนตามลำดับเดียวกัน ที่ต้องทำจริงมีแค่ {orange|Run} และยืนยันจบเทิร์น ส่วนที่เหลือเลือกใช้ตามสถานการณ์",
+          "การแข่งจบเมื่อเล่นครบเทิร์นสุดท้ายของสนาม แล้วระบบเรียง {green|Score สะสม} ประกาศผู้ชนะ",
+        ] },
+        { id: "first-end", title: "จบสนามอย่างไร", lines: [
+          "เมื่อเล่นครบเทิร์นสุดท้ายและทุกคนยืนยัน ระบบจะ{orange|จบการแข่ง}ให้เอง ไม่ต้องสั่งอะไรเพิ่ม",
+          "ผู้ชนะคือคนที่มี {green|Score สะสมสูงสุด} ดูขั้นตอนตั้งแต่ปิดเทิร์นสุดท้ายจนปิดห้องด้านล่าง",
+        ] },
         { id: "first-3", title: "คำสั่งที่ใช้บ่อย", lines: [
           "คำสั่งที่ต้องใช้จริงมีไม่มาก {orange|/game run} ใช้ทุกเทิร์น ส่วนที่เหลือเป็นตัวช่วย",
           "ถ้าไม่เปลี่ยนเลน เลนจะอยู่เหมือนเดิม และถ้าหมดเวลาแต่ทุกคน Run แล้ว ระบบจะไปต่อให้",
         ], facts: [
           { title: "/game run", text: "ทอยเต๋าเดินในเทิร์นนี้ ใช้หนึ่งครั้งต่อเทิร์น" },
+          { title: "/game skill", text: "เปิดเมนูใช้สกิล (และ Zone) ก่อน Run ไม่ใช้ก็ได้" },
           { title: "/game lane", text: "เลือกเลน 1–6 สำหรับเทิร์นถัดไป ไม่ใช้ก็ได้" },
           { title: "/game unconfirmed", text: "ดูว่าใครยังไม่ Run หรือยังไม่ยืนยันในเทิร์นนี้" },
           { title: "/game roster", text: "ดูรายชื่อและลำดับผู้เข้าแข่งขันในห้อง" },
@@ -573,28 +712,29 @@ function extraChapters() {
     },
     readTurn: {
       id: "read-turn",
-      title: "อ่านผลหนึ่งเทิร์น",
-      summary: "อ่านคะแนนรวมในเทิร์น ให้เข้าใจ และรู้จักสถานะ In Pack กับ Off Pack ที่เปลี่ยนตารางเต๋า",
+      title: "Style การวิ่งและสถานะ In Pack Off Pack",
+      summary: "อ่านคะแนนรวมในเทิร์น รู้จักสถานะ In Pack กับ Off Pack และดูว่าแต่ละ Style การวิ่งใช้ตารางเต๋าต่างกันอย่างไร",
       icon: "dice",
       guide: "running-styles",
       steps: [
         { id: "turn-1", title: "คะแนนรวมในเทิร์น ประกอบด้วยอะไร", lines: [
-          "เมื่อคุณ Run ระบบทอยเต๋าตามตารางของสไตล์ แล้วบวกโบนัสจากค่าสถานะ ผลรวมที่ได้คือ {orange|Score} ที่เพิ่มในเทิร์นนั้น",
-          "คะแนนรวมในเทิร์น ที่แสดงให้เห็นหลัก ๆ มี สถานะ In Pack หรือ Off Pack, กติกาเต๋าที่ใช้, โบนัส, Score ที่ได้ และ Stamina คงเหลือ",
-        
-          "ลองดูการ์ดผลทอยจริงจากบอทด้านบน ตัวเลขใหญ่ทางขวาคือ{orange|คะแนนรวมในเทิร์น} เต๋าที่ขีดเส้นใต้คือลูกที่ถูกเก็บ ส่วนแถวไอคอนคือโบนัสจาก Speed, Guts, Power และ Stamina ที่บวกเข้าไป (8 + 6 + 10 + 4 + 7 + 1 = 36)",
+          "เมื่อคุณ Run ระบบทอยเต๋าตามตารางของสไตล์ แล้วบวกโบนัสจากค่าสถานะ ผลรวมที่ได้คือ {orange|คะแนนรวมในเทิร์น} ที่เพิ่มเข้า Score สะสม",
+          "ลองดูการ์ดผลทอยจริงจากบอทด้านบน แล้วไล่อ่านทีละส่วนตามรายการด้านล่าง",
         ], facts: [
-          { title: "In Pack / Off Pack", text: "สถานะที่เลือกตารางเต๋าของเทิร์นนั้น" },
-          { title: "กติกาเต๋า", text: "เช่น 4d kh2 คือทอย 4 ลูก เก็บ 2 ลูกที่สูงสุดมารวม" },
-          { title: "โบนัส", text: "มาจากค่าสถานะ ความถนัด และเอฟเฟกต์ที่มีผล" },
-          { title: "Score ที่ได้", text: "ผลรวมของเทิร์น เพิ่มเข้า Score สะสมที่ใช้จัดอันดับ" },
-          { title: "Stamina คงเหลือ", text: "Stamina ที่เหลือจากการจ่าย Stamina ของเลนในรอบนั้น" },
+          { title: "มุมซ้าย: 3/5 · End · 167", text: "มุมบนคือ Phase / เทิร์น ตอนนี้อยู่ Phase 3 เทิร์นที่ 5 ถัดลงมาคือสายวิ่ง End และ Score สะสมตอนนี้ 167" },
+          { title: "หัวสีเขียว: ความเร็วปัจจุบัน 16", text: "ตัวกำหนดค่าสูงสุดของเต๋าแต่ละลูก ยิ่งเร็วเต๋ายิ่งสูง" },
+          { title: "บรรทัดที่สอง: ทางตรง / In Pack / lane 6", text: "เส้นทางของเทิร์นนี้ สถานะ In Pack หรือ Off Pack ที่เลือกตารางเต๋า และเลนที่วิ่งอยู่" },
+          { title: "เลขขีดเส้นใต้: 8 , 6", text: "เต๋าที่ถูกเก็บมารวม ได้ 8 + 6 = 14" },
+          { title: "แถวไอคอน: +10 +4 +7 +1", text: "โบนัสจาก Speed, Guts, Power และ Stamina ตามลำดับ รวม 22" },
+          { title: "เลขใหญ่มุมขวาบน: 36", text: "คะแนนรวมในเทิร์น = เต๋า 14 + โบนัส 22 = 36" },
+          { title: "ล่างซ้าย: 273 (-140)", text: "Stamina คงเหลือ 273 หลังจ่าย Stamina ของเลน 6 ทางตรงเทิร์นนี้ ซึ่งก็คือ 140" },
+          { title: "ล่างขวา: Reroll คงเหลือ 2 และ 2", text: "สิทธิ์ Reroll ปกติเหลือ 2 ครั้ง (ไอคอนนาฬิกา) และ Wit Reroll เหลือ 2 ครั้ง (ไอคอนหมวก)" },
         ] },
-        { id: "turn-2", title: "In Pack กับ Off Pack", lines: [
-          `ก่อน Run ระบบเช็กคู่แข่งจาก Score ตอนเริ่มเทิร์น ถ้ามีคนห่างไม่เกิน ${packRange} Score และต่างเลนไม่เกิน ${packLane} คุณคือ {green|In Pack} ถ้าไม่มีคือ {blue|Off Pack} สถานะนี้เปลี่ยนตารางเต๋าที่ใช้ทอย`,
+        { id: "turn-2", title: "สถานะ In Pack กับ Off Pack", lines: [
+          `ก่อน Run ระบบเช็กคู่แข่งจาก Score ตอนเริ่มเทิร์น ถ้าม้สาวม้าอยู่ห่างไม่เกิน ${packRange} คะแนน และเลนต่างกันไม่เกิน ${packLane} เลน คุณจะอยู่ในสถานะอยู่ในกลุ่ม {green|In Pack} ถ้าไม่มีใครเลย คุณจะอยู่ใน {blue|Off Pack} โดยสถานะนี้จะส่งผลต่อตารางลูกเต๋าที่ใช้ทอยของแต่ละสายการวิ่ง`,
           "ลองเลื่อน Score และเปลี่ยนเลนด้านล่าง กรอบเส้นประสีทองคือพื้นที่ที่ถ้ามีคู่แข่งอยู่ในนั้น คุณจะเป็น In Pack",
         ] },
-        { id: "dice-1", title: "เต๋าของแต่ละสายไม่เหมือนกัน", lines: [
+        { id: "dice-1", title: "ลูกเต๋าและการเกาะกลุ่มของแต่ละสายไม่เหมือนกัน", lines: [
           "ลูกเต๋าที่ใช้ทอยไม่เหมือนกันทุกสาย และ {orange|เปลี่ยนตามสถานะ In Pack หรือ Off Pack} ด้วย",
           "จากการ์ดด้านบน บางสายเด่นตอนอยู่ใน In Pack บางสายเด่นตอน Off Pack และบางสายสลับตามช่วงของสนาม หน้าถัดไปจะเป็นตารางเต๋าจริงให้ลองทอย",
         ] },
@@ -755,6 +895,14 @@ function extraChapters() {
             { title: "2 · ลงแข่ง", text: "หน้าเต็มจอ พิมพ์ /game run, /game skill และ /game lane เองเหมือนใน Discord" },
             { title: "3 · ชนะแล้วจบ", text: "ชนะอันดับ 1 แล้วกด “ยืนยันจบการสอน” เพื่อจบหลักสูตร" },
           ] },
+        { id: "pr-review-prep", title: "ทบทวน: เตรียมตัวก่อนแข่งขัน", lines: [
+          "ก่อนกดเริ่มแข่ง ลองย้อนดูลำดับการเตรียมตัวที่เรียนในบทที่ 1 อีกครั้ง คราวนี้ทุกขั้นเชื่อมกับบทที่ผ่านมาแล้ว",
+          "ที่นี่ทำครบทุกขั้นในหน้าเดียว ใช้แต้ม Stats และ Zone ให้ครบก่อนเริ่มแข่ง",
+        ] },
+        { id: "pr-review-turn", title: "ทบทวน: หนึ่งเทิร์นในสนามจริง", lines: [
+          "ในสนามจริงทุกเทิร์นวนตามลำดับเดียวกับบทที่ 1 แต่ตอนนี้คุณรู้เหตุผลของแต่ละขั้นแล้ว",
+          "ไล่อ่านทีละกล่อง และดูบทที่อ้างถึงถ้าจำรายละเอียดไม่ได้ ช่อง Reroll, Rush และ Delay ใช้เมื่อคุ้มเท่านั้น",
+        ] },
         { id: "pr-2", title: "เตรียมตัวและลงแข่ง", gate: "race-win", lines: [
           "เริ่มจากเตรียมตัวทั้ง 3 ส่วนเรียงลงมา คือ สายวิ่งและ Stats, สกิล และ Zone แล้วกดปุ่ม {orange|เริ่มแข่ง Pre-Race} มุมขวาล่าง ระบบจะพาไปหน้าแข่งเต็มจอ",
           "ในหน้าแข่งคุณต้อง{green|พิมพ์คำสั่งเอง} เช่น /game run ถ้าลืมคำสั่งกดปุ่ม {orange|ไกด์คำสั่ง} มุมบน และผู้ฝึกสอนจะคอยแนะนำเป็นช่วงๆ ชนะอันดับ 1 เมื่อไรก็กดยืนยันจบการสอนได้ ลองแข่งใหม่ได้ไม่จำกัด",
@@ -774,7 +922,7 @@ function extraChapters() {
     },
     skillScenarios: [
       { id: "sit-1", title: "สถานการณ์ 1: Stamina เหลือน้อย", lines: ["ดูสถานการณ์และสกิลที่ติดตั้งอยู่ ทุกสกิลในข้อนี้ใช้ได้ ลองเลือกว่าสกิลไหนช่วยแก้ปัญหาของสถานการณ์ได้ดีที่สุด"],
-        quiz: skillPickQuiz("sit-q1", { style: "Pace", phase: 4, turn: 10, totalTurns: 12, path: 2, mana: 70, stamina: 15, group: "middle", cooldowns: {}, goal: "Stamina เหลือน้อยมาก ต้องรักษาให้พอวิ่งจนจบสนาม" },
+        quiz: skillPickQuiz("sit-q1", { style: "Pace", phase: 4, turn: 10, totalTurns: 12, path: 2, lastCorner: true, mana: 70, stamina: 15, group: "middle", cooldowns: {}, goal: "นี่คือโค้งสุดท้ายของสนาม Stamina เหลือน้อยมาก ต้องรักษาให้พอวิ่งจนจบสนาม" },
           ["vel_023", "vel_047", "vel_016", "rec_010"], "rec_010", {
             vel_023: "ตรงกับทางโค้งของเทิร์นนี้พอดีจึงน่าใช้ แต่เป็นสกิลเพิ่มคะแนน ไม่ช่วยเรื่อง Stamina ที่เหลือ 15% เสี่ยงเกิด Fatigue",
             vel_016: "เพิ่มแต้มลูกเต๋าได้ แต่ไม่ช่วยเรื่อง Stamina ที่เหลือ 15% เสี่ยงเกิด Fatigue",

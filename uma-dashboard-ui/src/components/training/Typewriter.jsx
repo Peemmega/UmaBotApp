@@ -1,3 +1,4 @@
+/** @jsxImportSource @stat-icons */
 const runClass = (run) => [run.mark ? `tf-em is-${run.mark}` : "", run.term ? "tf-term" : ""].filter(Boolean).join(" ") || undefined;
 
 function ShownRuns({ runs, onTerm }) {

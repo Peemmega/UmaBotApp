@@ -49,7 +49,7 @@
 1. **Rush:** เพิ่ม Score = `current_max_speed` ไม่ใช่ 20 และใช้ได้ 1 ครั้งต่อการแข่ง (`used_rush`) → แก้ RACE_GUIDE และ trainingCourse
 2. **Block:** ใช้ได้ 1 ครั้งต่อเทิร์น (`used_block` รีเซ็ตทุกเทิร์น) ร่างเดิมเขียนผิด
 3. **Zone:** 7 ทาง รวม `reduce_block_penalty` ไม่ใช่ 5 หรือ 6 ทาง; `race_speed` +2 ตาม preset
-4. **Wit Reroll:** การรับประกันใช้ `apply_wit_reroll_minimum` หลังโทษเลนและ Stamina แล้ว → คำอธิบายเดิม "รับประกันดีกว่า" ถูกต้องตามที่เขียนในบทเรียนนี้ แต่ audit เก่าที่ว่าไม่ถูกต้องล้าสมัย
+4. **Wit Reroll:** การรับประกันใช้ `apply_wit_reroll_minimum` หลังโทษ Blocked และ Fatigue  แล้ว → คำอธิบายเดิม "รับประกันดีกว่า" ถูกต้องตามที่เขียนในบทเรียนนี้ แต่ audit เก่าที่ว่าไม่ถูกต้องล้าสมัย
 5. **Gut:** Phase 1–2 ไม่มีผล; Phase 3–4 โบนัสฐาน `1×Gut` (ไม่ใช่ 2×Gut); Blocked +3×Gut ต่อคู่แข่ง (สูงสุด 2 คน); ไม่นับคู่แข่ง In Pack ในโบนัส
 6. **Stamina ไม่พอ:** กลไกเดียวคือ Fatigue ลดผล 70% และ Gut ไม่ลดโทษ → ยกเลิกสูตร `25 − Gut` ใน RACE_GUIDE
 7. **Path text เก่า:** `build_path_effect_text` ใน [race_tracks.py](../../UmaDnDBot/utils/race/race_tracks.py) ผิด ห้ามคัดลอก

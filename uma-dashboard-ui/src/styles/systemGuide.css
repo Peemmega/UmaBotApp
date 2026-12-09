@@ -364,3 +364,12 @@
 .system-guide.is-running-styles .system-pack-rule strong { color: var(--guide-ink); }
 .system-guide .system-guide-footer a { border-color: var(--guide-line); color: var(--guide-accent); }
 .system-guide .system-guide-footer a:hover { background: var(--guide-soft); }
+
+/* Interactive labs embedded from Training mode */
+.system-guide-lab.training-page { display: block; width: auto; max-width: none; margin: 22px 0; padding: 0; }
+.system-guide-lab-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 8px; padding-inline: 2px; }
+.system-guide-lab-head strong { color: #255b3b; font-size: 15px; }
+.system-guide-lab-head span { color: var(--guide-muted); font-size: 12px; }
+.system-guide-lab .training-lab { min-width: 0; }
+.system-guide-training-cta a { color: var(--guide-green); font-weight: 700; }
+@media (max-width: 720px) { .system-guide-lab .tf-pack-lab .race-replay-page .race-replay-stage, .system-guide-lab.training-page .tf-pack-lab .race-replay-page .race-replay-stage { height: 300px; } }

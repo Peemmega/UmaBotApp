@@ -1,3 +1,4 @@
+/** @jsxImportSource @stat-icons */
 import { useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, RotateCcw } from "lucide-react";
 import rules from "../../data/systemGuideRules.json";
@@ -57,7 +58,7 @@ export function StatLab({ config, maxStat }) {
       {statMeta.map(({ key, label, icon, color, soft, effects }) => <div className="training-stat-row" key={key} style={{ "--stat-color": color, "--stat-soft": soft }}>
         <span className="training-stat-icon"><img src={icon} alt="" /></span>
         <div className="training-stat-main">
-          <div className="training-stat-top"><strong>{label}</strong><b>{values[key]}</b></div>
+          <div className="training-stat-top"><strong data-stat-plain="">{label}</strong><b>{values[key]}</b></div>
           <input type="range" min={1} max={maxStat} step={1} value={values[key]} aria-label={`${label} ${values[key]}`} onChange={(event) => setStat(key, event.target.value)} />
           <ul>{[...effects(values[key], config), ...(key === "speed" ? [`เพิ่มเพดานความเร็วสูงสุด +${values[key]} (ก่อนคูณความถนัด Distance)`] : [])].map((line) => <li key={line}>{line}</li>)}</ul>
         </div>
@@ -138,19 +139,19 @@ export function RouteLab({ maxStat }) {
     <div className="tf-route-top">
       <div className="tf-speed-sliders is-single">
         <label style={{ "--tf-stat": staminaMeta.color }}>
-          <span><img src={staminaMeta.icon} alt="" /><b>ค่า Stamina</b><em>{stamina}</em></span>
+          <span><img src={staminaMeta.icon} alt="" /><b data-stat-plain="">ค่า Stamina</b><em>{stamina}</em></span>
           <input type="range" className="stat-slider" min={1} max={maxStat} step={1} value={stamina} aria-label={`Stamina ${stamina}`}
             style={{ "--pct": `${maxStat > 1 ? ((stamina - 1) / (maxStat - 1)) * 100 : 0}%`, "--stat-color": staminaMeta.color }} onChange={(event) => setStamina(Number(event.target.value))} />
           <small>Stamina เริ่มต้นของสาวม้า {formatNumber(start)}</small>
         </label>
       </div>
       <div className="tf-route-stat" style={{ "--tf-stat": staminaMeta.color }}>
-        <span><img src={staminaMeta.icon} alt="" /><b>Stamina ที่ต้องใช้ทั้งสนาม</b></span>
+        <span><img src={staminaMeta.icon} alt="" /><b data-stat-plain="">Stamina ที่ต้องใช้ทั้งสนาม</b></span>
         <em>{formatNumber(total)}</em>
         <small>รวมทุก {race.turns} เทิร์น</small>
       </div>
       <div className={`tf-route-stat${firstShort ? " is-short" : " is-ok"}`} style={{ "--tf-stat": staminaMeta.color }}>
-        <span><img src={staminaMeta.icon} alt="" /><b>Stamina ที่เหลือเมื่อถึงเส้นชัย</b></span>
+        <span><img src={staminaMeta.icon} alt="" /><b data-stat-plain="">Stamina ที่เหลือเมื่อถึงเส้นชัย</b></span>
         <em>{formatNumber(Math.max(0, start - total))}</em>
         <small>{firstShort ? `หมดตั้งแต่เทิร์น ${firstShort.turn}` : "พอวิ่งจนจบสนาม"}</small>
       </div>
@@ -179,7 +180,7 @@ function LaneCosts({ lane, setLane }) {
     <div className="training-lane-costs" aria-live="polite">
       {Object.values(PATH_INFO).map((path) => <div key={path.id}><img src={RACE_PATH_ICONS[path.id]} alt="" /><span>{path.label}</span><strong>{turnCost(lane, path.id, 2)} STA</strong></div>)}
     </div>
-    <p className="training-muted-line">Stamina ที่ต้องใช้ในเลน {lane} ตั้งแต่เทิร์น 2 เป็นต้นไป · Draft ลดต้นทุนอีก {Math.round((1 - rules.draftFactor) * 100)}%</p>
+    <p className="training-muted-line">Stamina ที่ต้องใช้ {lane} ตั้งแต่เทิร์น 2 เป็นต้นไป · Draft Stamina ที่ต้องใช้อีก {Math.round((1 - rules.draftFactor) * 100)}%</p>
   </>;
 }
 
@@ -416,8 +417,9 @@ export function WitRerollTable() {
 }
 
 /* ---- Skills overview: what a skill is and the kinds that exist in the real system, as stacked rows ---- */
+const SKILL_EXAMPLE = PRACTICE_SKILLS.find((skill) => skill.id === "vel_023");
 const SKILL_SECTIONS = [
-  { title: "องค์ประกอบของสกิล", color: "green", rows: [
+  { title: "องค์ประกอบของสกิล", color: "green", showExample: true, rows: [
     { name: "Cooldown", text: "รอกี่เทิร์นก่อนจะใช้สกิลเดิมซ้ำได้" },
     { name: "Mana", text: "ทรัพยากรที่ต้องจ่ายทุกครั้งที่ใช้ มาจากค่า Wit" },
     { name: "Target", text: "สกิลส่งผลกับใคร เช่น ตัวเอง หรือคู่แข่งที่อยู่ข้างหน้า / ข้างหลัง" },
@@ -447,6 +449,10 @@ export function SkillOverview() {
   return <div className="training-lab tf-skill-rows">
     {SKILL_SECTIONS.map((section) => <section key={section.title} className={`tf-skill-section is-${section.color}`}>
       <h4>{section.title}</h4>
+      {section.showExample && <div className="tf-skill-example">
+        <RealSkillCard skill={SKILL_EXAMPLE} triggerText={triggerText(SKILL_EXAMPLE.trigger)} effects={effectText(SKILL_EXAMPLE)} />
+        <p>ตัวอย่างสกิลจริง <b>{SKILL_EXAMPLE.name}</b> · <b>Cooldown</b> {SKILL_EXAMPLE.cooldown} เทิร์น · <b>Mana</b> {SKILL_EXAMPLE.cost} · <b>Target</b> ตัวเอง · <b>Trigger</b> ใช้ได้เฉพาะเทิร์นที่เป็นทางโค้ง · <b>Effect</b> ตามรายการ "ผลของสกิล" ในการ์ด</p>
+      </div>}
       <ol>
         {section.rows.map((row) => <li key={row.name} className={row.icon ? "has-icon" : ""}>
           {row.icon && <span className="tf-skill-row-icon">{getSkillIcon(row.icon)}</span>}
@@ -488,25 +494,21 @@ export function LaneTrackLab() {
 const PATH_DETAILS = {
   1: {
     dice: "ไม่ปรับค่าเต๋า ใช้ตารางเต๋าตามสายวิ่งและสถานะ In Pack / Off Pack ตรง ๆ",
-    stamina: "ใช้ Stamina ตามต้นทุนของเลน (×1)",
     other: "ไม่มีโบนัสหรือโทษพิเศษ",
     tip: "เทิร์นที่ผลลัพธ์คาดเดาง่ายที่สุด เหมาะกับการใช้สกิลหรือ Zone ที่เพิ่มคะแนนรวมในเทิร์นตรง ๆ",
   },
   2: {
     dice: "ลดค่าสูงสุดของหน้าลูกเต๋าลง 5 แต่บวก Wit เพิ่มให้ทั้งค่าสูงสุดและค่าต่ำสุด (ทุก Wit 1 แต้ม +1)",
-    stamina: "ใช้ Stamina ตามต้นทุนของเลน (×1)",
     other: "ยิ่ง Wit สูง ยิ่งชดเชยโทษ −5 ได้ และค่าต่ำสุดของเต๋าก็สูงขึ้นด้วย",
     tip: "ถ้า Wit น้อยกว่า 5 โค้งจะลดค่าเต๋าสูงสุด ถ้ามากกว่า 5 โค้งกลับให้ผลดี",
   },
   3: {
     dice: "ไม่ปรับหน้าลูกเต๋า แต่โบนัสคะแนนจาก Power คูณ 3",
-    stamina: "ใช้ Stamina เป็น 2 เท่าของต้นทุนเลน (×2) หนักที่สุดในทุกเส้นทาง",
-    other: "ความเร็วปัจจุบันลดลง 5% หนึ่งครั้งเมื่อเจอเนินขึ้นครั้งแรกของการแข่ง",
-    tip: "Power สูงได้เปรียบมาก แต่ต้องมี Stamina พอจ่าย 2 เท่า และเตรียมสกิลหรือ Zone ให้พร้อมก่อนถึงเทิร์นนี้",
+    other: "ความเร็วปัจจุบันลดลง 5% หนึ่งครั้งต่อเทิร์นที่เป็นเนินขึ้น (เกิดแค่ 1 ครั้งต่อเทิร์น)",
+    tip: "Power สูงได้เปรียบมาก แต่ต้องมี Stamina พอจ่าย 2 เท่า",
   },
   4: {
     dice: "เพิ่มค่าสูงสุดและค่าต่ำสุดของหน้าลูกเต๋าตาม Wit × 1.5 (ปัดลง)",
-    stamina: "ไม่เสีย Stamina จากเลนเลย (×0)",
     other: "เป็นเทิร์นพักเก็บแรง Stamina ที่เหลือไปใช้ต่อในเทิร์นถัดไป",
     tip: "Wit สูงได้เต๋าดีขึ้นมากในเทิร์นนี้ และเป็นโอกาสเปลี่ยนไปเลนนอกโดยไม่เสียพลังเพิ่ม",
   },
@@ -520,11 +522,10 @@ export function PathCostLab() {
         <div className="tf-path-row-head">
           <span className="training-path-icon"><img src={RACE_PATH_ICONS[path.id]} alt="" /></span>
           <h4>{path.label} <small>{path.name}</small></h4>
-          <strong>Stamina ที่ต้องใช้ในเลน ×{path.multiplier}</strong>
+          <strong>Stamina ที่ต้องใช้ ×{path.multiplier}</strong>
         </div>
         <dl className="tf-path-row-body">
           <div><dt>ลูกเต๋า</dt><dd>{detail.dice}</dd></div>
-          <div><dt>Stamina</dt><dd>{detail.stamina}</dd></div>
           <div><dt>ผลอื่น ๆ</dt><dd>{detail.other}</dd></div>
           <div className="is-tip"><dt>ข้อควรจำ</dt><dd>{detail.tip}</dd></div>
         </dl>
@@ -568,7 +569,7 @@ export function ManaLab({ maxStat }) {
     <section className="tf-mana-step">
       <h4><span>1</span> ปรับ Wit และความถนัด Style</h4>
       <div className="training-controls">
-        <label><span className="tf-mana-label"><img src={witMeta.icon} alt="" /> Wit <b>{wit}</b></span>
+        <label><span className="tf-mana-label" data-stat-plain=""><img src={witMeta.icon} alt="" /> Wit <b>{wit}</b></span>
           <input type="range" className="stat-slider" min={1} max={maxStat} step={1} value={wit} aria-label={`Wit ${wit}`}
             style={{ "--pct": `${maxStat > 1 ? ((wit - 1) / (maxStat - 1)) * 100 : 0}%`, "--stat-color": witMeta.color }} onChange={(event) => setWit(Number(event.target.value))} />
         </label>
@@ -662,10 +663,10 @@ export function PrepBoard({ maxStat }) {
       {RUNNING_STYLES.map((item) => <button type="button" key={item.id} className={item.id === styleId ? "is-selected" : ""} style={{ "--style-color": item.color }} aria-pressed={item.id === styleId} onClick={() => setStyleId(item.id)}><strong>{item.id}</strong><span>{item.thai}</span></button>)}
     </div>
     <ol className="training-plan">
+      <li><b>อ่านเส้นทาง</b><span>{race.turns} เทิร์น Phase ละ {race.turns / 4} เทิร์น · {Object.entries(counts).map(([id, count]) => `${PATH_INFO[id].label} ${count}`).join(" · ")}</span><div className="training-plan-extra"><CoursePhases path={race.path} label={`เส้นทางการแข่งขัน ${race.name}`} /></div></li>
       <li><b>จัดความถนัด</b><span>สนามนี้ใช้ {TRACK_LABELS[race.track]} · {DISTANCE_LABELS[race.distanceType]} · {style.id} เลือกสนามที่ความถนัดตรงกับสาวม้าของคุณ</span></li>
-      <li><b>อ่านเส้นทาง</b><span>{race.turns} เทิร์น Phase ละ {race.turns / 4} เทิร์น · {Object.entries(counts).map(([id, count]) => `${PATH_INFO[id].label} ${count}`).join(" · ")}</span></li>
       <li><b>จุดต้องระวัง</b><span>{uphillTurns.length ? `เนินขึ้นที่เทิร์น ${uphillTurns.join(", ")} Stamina ที่ใช้เป็น 2 เท่า และโบนัส Power ×3 เตรียมสกิลหรือ Zone ให้พร้อมก่อนถึงช่วงนี้` : "สนามนี้ไม่มีเนินขึ้น"}</span></li>
-      <li><b>เตรียม Stamina</b><span>คาดการณ์ไว้ประมาณ {ROUTE_BASE_COST} ต่อเทิร์น (เลน 2) ทั้งสนามใช้ Stamina {formatNumber(total)} (ยังไม่รวม Draft แดด Guts) {staminaNeeded > maxStat ? `ต้องมีค่า Stamina มากกว่า ${maxStat} จึงพอจ่ายครบ` : `ต้องมีค่า Stamina อย่างน้อย ${staminaNeeded} จึงพอจ่ายครบ`}</span></li>
+      <li><b>เตรียม Stamina</b><span>คาดการณ์ว่าใช้ประมาณ {ROUTE_BASE_COST} Stamina ต่อเทิร์น.  ทั้งสนามใช้ Stamina {formatNumber(total)} {staminaNeeded > maxStat ? `จึงต้องมีค่า Stamina มากกว่า ${maxStat} เพื่อวิ่งให้จบโดยไม่ fatigue` : `ต้องมีค่า Stamina อย่างน้อย ${staminaNeeded} เพื่อวิ่งให้จบโดยไม่ fatigue`}</span></li>
       <li><b>เลือกกลยุทธ์</b><span>{style.strategy}</span></li>
     </ol>
   </div>;

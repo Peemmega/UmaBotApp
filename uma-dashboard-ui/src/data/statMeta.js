@@ -29,7 +29,7 @@ export const statMeta = [
         `Phase 3–4 เพิ่มคะแนนเมื่อทอย +${fmt(v)}`,
         `ถูกบังชน +${fmt(3 * v)} ต่อคู่แข่ง (สูงสุด 2 คน = +${fmt(6 * v)})`,
         `เทิร์นถัดไปคงโบนัสครึ่งหนึ่ง (ขั้นต่ำ +${fmt(v)})`,
-        `In Pack Phase 3–4 ลดต้นทุน Stamina −${fmt(2 * v)}%`,
+        `In Pack Phase 3–4 Stamina ที่ต้องใช้ลดลง −${fmt(2 * v)}%`,
         ...fatigue,
       ];
     } },
