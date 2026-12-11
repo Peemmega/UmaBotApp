@@ -9,7 +9,11 @@ const fmt = (n) => Number.isInteger(n) ? String(n) : n.toFixed(1);
 // Order = pentagon vertices, clockwise from the top.
 export const statMeta = [
   { key: "speed", label: "Speed", icon: speedIcon, color: "#1ea7fd", soft: "#daf4ff",
-    effects: (v) => [`เพิ่มคะแนนเมื่อทอย +${fmt(2 * v)}`, `เพิ่มความเร็วเริ่มต้น +${fmt(0.5 * v)}`] },
+    effects: (v) => [
+      `เพิ่มคะแนนเมื่อทอย +${fmt(2 * v)}`,
+      `เพิ่มความเร็วเริ่มต้น +${fmt(0.5 * v)}`,
+      `เพิ่มเพดานความเร็ว +${fmt(v)}`,
+    ] },
   { key: "stamina", label: "Stamina", icon: staminaIcon, color: "#ff4a0a", soft: "#ffe3e4",
     effects: (v) => [`พลังเริ่มต้น ${800 + 100 * v}`, `เพิ่มคะแนนเมื่อทอย +${fmt(v)}`] },
   { key: "power", label: "Power", icon: powerIcon, color: "#ffc72c", soft: "#fff0cf",
