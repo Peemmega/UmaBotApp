@@ -7,6 +7,7 @@ import { StaggerContainer, StaggerItem } from "../../components/AnimatedStagger"
 import { BOT_API_BASE } from "../../api/playerApi";
 import NewsListingCard from "../../components/NewsListingCard";
 import CommuSystemSection from "../../components/CommuSystemSection";
+import HallOfFameSection from "../../components/HallOfFameSection";
 import { getNewsKind } from "../../utils/newsItems";
 import homeLogo from "../../assets/bg/UMANF_Logo.webp";
 import homeHeroImage from "../../assets/bg/Home_Image.webp";
@@ -75,6 +76,7 @@ const NAV_SECTIONS = [
   { id: "home-top", label: "หน้าแรก", Icon: Home },
   { id: "home-events", label: "ข่าวสาร", Icon: Newspaper },
   { id: "race-system", label: "ระบบการแข่ง", Icon: Flag },
+  { id: "hall-of-fame", label: "หอเกียรติยศ", Icon: Trophy },
 ];
 
 function SectionDots() {
@@ -310,6 +312,7 @@ export default function HomePage({ username, onNavigate, onOpenNews }) {
       </section>
 
       <CommuSystemSection onNavigate={onNavigate} />
+      <HallOfFameSection />
     </main>
   );
 }
