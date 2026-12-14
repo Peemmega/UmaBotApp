@@ -17,8 +17,8 @@ export default function Reveal({ as = "div", delay = 0, children, reveal = true,
   return <Tag
     {...props}
     data-ui-reveal=""
-    initial={reducedMotion || !reveal ? false : { opacity: 0, y: 16 }}
-    whileInView={{ opacity: 1, y: 0 }}
+    initial={reducedMotion || !reveal ? false : { opacity: 0, y: 28, scale: 0.985 }}
+    whileInView={{ opacity: 1, y: 0, scale: 1 }}
     viewport={REVEAL_VIEWPORT}
     transition={{ ...REVEAL_TRANSITION, duration: reducedMotion || !reveal ? 0 : REVEAL_TRANSITION.duration, delay: reducedMotion ? 0 : Math.min(delay, 0.12) }}
   >{children}</Tag>;

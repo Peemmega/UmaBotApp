@@ -1,0 +1,45 @@
+/* Shared motion layer (all pages, kept subtle). Remove this file's import in main.jsx to turn it off.
+   Colours come from the role theme. Uses `translate`/`scale` so framer-motion transforms are not overridden. */
+
+body .ui-dialog:not(.closing), body [data-ui-dialog]:not(.closing) { animation: motion-dialog-in .46s cubic-bezier(.34, 1.56, .64, 1) backwards; }
+body .toast { animation: motion-toast-in .45s cubic-bezier(.34, 1.56, .64, 1) backwards; }
+
+body .title-banner {
+  background:
+    linear-gradient(90deg, var(--uma-bg-soft) 45%, transparent 100%),
+    repeating-linear-gradient(-55deg, color-mix(in srgb, var(--uma-primary) 14%, transparent) 0 10px, transparent 10px 22px),
+    #fff;
+}
+body .title-banner h2::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: .95em;
+  margin-right: 10px;
+  border-radius: 3px;
+  vertical-align: -.1em;
+  transform: skewX(-14deg);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--uma-primary) 70%, #fff), var(--uma-primary-dark));
+}
+
+body :is(.ui-button, .green-btn, .white-btn, .filter-btn, .ui-pagination-button):active:not(:disabled) { scale: .96; }
+
+@media (hover: hover) {
+  body :is(.character-card, .skill-card, .news-listing-card.is-clickable) { transition: translate .3s cubic-bezier(.34, 1.56, .64, 1), box-shadow .3s, border-color .2s; }
+  body :is(.character-card, .skill-card, .news-listing-card.is-clickable):hover {
+    translate: 0 -4px;
+    box-shadow: 0 16px 32px color-mix(in srgb, var(--uma-primary-dark) 18%, transparent);
+  }
+}
+
+.ui-ripple { position: fixed; z-index: 2147483000; overflow: hidden; pointer-events: none; }
+.ui-ripple i { position: absolute; border-radius: 50%; background: currentColor; opacity: .22; transform: scale(0); animation: motion-ripple .6s ease-out forwards; }
+
+@keyframes motion-dialog-in { from { opacity: 0; transform: translateY(40px) scale(.92); } }
+@keyframes motion-toast-in { from { opacity: 0; transform: translateX(44px); } }
+@keyframes motion-ripple { to { transform: scale(1); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  body .ui-dialog:not(.closing), body [data-ui-dialog]:not(.closing), body .toast { animation: none; }
+  body :is(.character-card, .skill-card, .news-listing-card) { transition: none; }
+}

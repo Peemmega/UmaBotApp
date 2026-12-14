@@ -14,6 +14,8 @@ import discordIcon from "../../assets/icons/discord_icon.webp";
 import { playSound } from "../../utils/soundManager";
 import { Badge, SearchInput } from "../../components/ui";
 import { StaggerContainer, StaggerItem } from "../../components/AnimatedStagger";
+import ProfileEffects from "../../components/ProfileEffects";
+import Toast from "../../components/Toast";
 import ProfileImageCropModal from "../../components/ProfileImageCropModal";
 import SkillLoadoutPanel from "../../components/SkillLoadoutPanel";
 import ProfileSkillLibrary from "../../components/ProfileSkillLibrary";
@@ -65,6 +67,7 @@ export default function ProfilePage({
   const [teamFans, setTeamFans] = useState(0);
   const [teamSearch, setTeamSearch] = useState("");
   const [teamSort, setTeamSort] = useState("joined");
+  const [inviteError, setInviteError] = useState("");
   const [availableTrainees, setAvailableTrainees] = useState([]);
   const [trainerProfile, setTrainerProfile] = useState(null);
   const [isInviteOpen, setIsInviteOpen] = useState(false);
@@ -327,6 +330,8 @@ export default function ProfilePage({
     return (
       <>
       <StaggerContainer className={`dashboard-shell profile-stagger profile-redesign role-profile role-profile-${profileType}`}>
+        <ProfileEffects key={profileType} />
+        {inviteError && <Toast type="error" message={inviteError} onClose={() => setInviteError("")} />}
         <StaggerItem>
           <section className={`profile-card profile-identity-card profile-hero${activeProfilePage === "overview" ? "" : " is-compact"}`} id="profile-overview">
             <div className="profile-hero-art" aria-hidden="true" />
@@ -500,7 +505,7 @@ export default function ProfilePage({
                     <img src={trainee.image_url} alt={trainee.username} />
                     <h3>{trainee.username}</h3>
                     <Badge>{trainee.fans} Fans</Badge>
-                    <button onClick={() => inviteTrainee(trainee.user_id).catch((err) => alert(err.message))}>เชิญ</button>
+                    <button onClick={() => inviteTrainee(trainee.user_id).catch((err) => setInviteError(err.message))}>เชิญ</button>
                   </article>
                 )) : <p className="team-invite-empty">ไม่มีสาวม้าที่พร้อมให้เชิญ</p>}
               </div>
@@ -520,6 +525,7 @@ export default function ProfilePage({
       {error ? <div className="error-box">{error}</div> : null}
 
       <StaggerContainer className="dashboard-shell profile-stagger profile-redesign">
+          <ProfileEffects key={profileType} />
           {readOnly && <StaggerItem><button type="button" className="team-member-profile-back-button" onClick={onBack}>← กลับทีมของฉัน</button></StaggerItem>}
           <StaggerItem>
           <section className={`profile-card profile-identity-card profile-hero${activeProfilePage === "overview" ? "" : " is-compact"}`} id="profile-overview">

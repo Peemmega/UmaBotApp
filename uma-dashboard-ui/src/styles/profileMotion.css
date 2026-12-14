@@ -1,0 +1,94 @@
+/* Profile-page motion (trainee, trainer and NPC). Colours follow the role theme.
+   Everything is scoped to .profile-redesign. */
+
+.profile-scroll-progress {
+  position: fixed; z-index: 5000; top: 0; left: 0; width: 100%; height: 3px; pointer-events: none;
+  transform: scaleX(0); transform-origin: left;
+  background: linear-gradient(90deg, var(--uma-primary), var(--uma-pink), var(--uma-gold));
+}
+
+/* hero */
+body .profile-redesign .profile-hero { overflow: clip; }
+body .profile-redesign .profile-hero-art { transform-origin: 50% 0; animation: profile-kenburns 18s ease-in-out infinite alternate; }
+.profile-petals { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.profile-petals i {
+  position: absolute; top: -20px; width: 11px; height: 8px; border-radius: 11px 0; opacity: 0;
+  background: linear-gradient(135deg, #ffd7e6, #ff9cc0);
+  animation: profile-petal linear infinite;
+}
+body .profile-redesign .profile-hero .profile-info { position: relative; overflow: hidden; }
+body .profile-redesign .profile-hero .profile-info::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: -160px; width: 120px; pointer-events: none;
+  transform: skewX(-20deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .85), transparent);
+  animation: profile-sheen 6.5s ease-in-out 1.2s infinite;
+}
+body .profile-redesign .profile-hero .profile-name {
+  background: linear-gradient(100deg, var(--uma-ink) 30%, var(--uma-primary) 46%, var(--uma-primary-dark) 54%, var(--uma-ink) 68%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: profile-title 7s linear infinite;
+}
+body .profile-redesign .profile-resources > * { animation: profile-pop .6s cubic-bezier(.34, 1.56, .64, 1) .3s backwards; }
+body .profile-redesign .profile-resources > :nth-child(2) { animation-delay: .42s; }
+body .profile-redesign .profile-resources > :nth-child(3) { animation-delay: .54s; }
+
+/* section tabs: the highlight slides between tabs */
+body .profile-redesign .profile-section-nav.has-pill { position: sticky; isolation: isolate; }
+body .profile-redesign .profile-section-nav.has-pill::before {
+  content: ""; position: absolute; z-index: -1; top: 7px; bottom: 7px; left: 0;
+  width: var(--pill-w); border-radius: 8px;
+  transform: translateX(var(--pill-x));
+  background: linear-gradient(135deg, var(--uma-primary), var(--uma-primary-dark));
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--uma-primary-dark) 36%, transparent);
+  transition: transform .5s cubic-bezier(.34, 1.56, .64, 1), width .5s cubic-bezier(.34, 1.56, .64, 1);
+}
+body .profile-redesign .profile-section-nav.has-pill button.is-active { background: transparent; color: #fff; }
+body .profile-redesign .profile-section-nav.has-pill button:not(.is-active):hover { background: var(--uma-bg-soft); color: var(--uma-primary-dark); }
+
+/* stats, skills, zone */
+body .profile-redesign .stat-overview-bar i { transform-origin: left; animation: profile-grow 1s cubic-bezier(.22, 1, .36, 1) .35s backwards; }
+body .profile-redesign .stat-radar-area { transform-origin: 170px 170px; animation: profile-radar 1s cubic-bezier(.34, 1.56, .64, 1) .25s backwards; }
+body .profile-redesign .zone-main-image { transition: scale 1.2s cubic-bezier(.22, 1, .36, 1); }
+body .profile-redesign .zone-main-image:hover { scale: 1.08; }
+body .profile-redesign .skill-loadout-item { transition: translate .25s cubic-bezier(.34, 1.56, .64, 1), box-shadow .25s; }
+
+/* team cards: 3D tilt with a light that follows the cursor */
+body .profile-redesign .trainer-team-member {
+  position: relative;
+  transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform .18s ease-out, translate .3s cubic-bezier(.34, 1.56, .64, 1), box-shadow .25s, border-color .2s;
+}
+body .profile-redesign .trainer-team-member::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .25s;
+  background: radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--uma-primary) 26%, transparent), transparent 70%);
+}
+body .profile-redesign .trainer-team-member img { transition: scale .45s cubic-bezier(.22, 1, .36, 1); }
+
+@media (hover: hover) {
+  body .profile-redesign .skill-loadout-item:hover { translate: 6px 0; box-shadow: var(--uma-shadow-card); }
+  body .profile-redesign .trainer-team-member:hover { translate: 0 -5px; box-shadow: 0 18px 34px color-mix(in srgb, var(--uma-primary-dark) 24%, transparent); }
+  body .profile-redesign .trainer-team-member:hover::after { opacity: 1; }
+  body .profile-redesign .trainer-team-member:hover img { scale: 1.07; }
+}
+
+@keyframes profile-kenburns { to { scale: 1.09; } }
+@keyframes profile-petal { 0% { opacity: 0; transform: none; } 12% { opacity: .95; } 100% { opacity: 0; transform: translate(-90px, 300px) rotate(420deg); } }
+@keyframes profile-sheen { 0% { left: -160px; } 28%, 100% { left: 115%; } }
+@keyframes profile-title { from { background-position: 100% 0; } to { background-position: -150% 0; } }
+@keyframes profile-pop { from { opacity: 0; transform: scale(.6); } }
+@keyframes profile-grow { from { transform: scaleX(0); } }
+@keyframes profile-radar { from { transform: scale(0) rotate(-60deg); } }
+
+/* phones and the Capacitor app: drop the always-running effects */
+@media (max-width: 600px), (pointer: coarse) {
+  body .profile-redesign .profile-hero-art, body .profile-redesign .profile-hero .profile-info::after { animation: none; }
+  body .profile-redesign .profile-hero .profile-info::after, .profile-petals { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body .profile-redesign :is(.profile-hero-art, .profile-name, .profile-resources > *, .stat-overview-bar i, .stat-radar-area) { animation: none; }
+  body .profile-redesign .profile-hero .profile-name { background: none; color: var(--uma-ink); }
+  body .profile-redesign .profile-hero .profile-info::after, .profile-petals { display: none; }
+  body .profile-redesign :is(.profile-section-nav::before, .trainer-team-member, .trainer-team-member img, .zone-main-image, .skill-loadout-item) { transition: none; }
+}
