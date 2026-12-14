@@ -1,5 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useRef, useState } from "react";
 import ProfileStatsSheet from "../../components/ProfileStatsSheet";
 import EditAptitudes from "../../components/EditAptitudes";
 import ResourcePill from "../../components/ResourcePill";
@@ -12,10 +11,10 @@ import skillIcon from "../../assets/icons/skillPoint.webp";
 import editIcon from "../../assets/icons/change_icon.webp";
 import discordIcon from "../../assets/icons/discord_icon.webp";
 import { playSound } from "../../utils/soundManager";
-import { Badge, SearchInput } from "../../components/ui";
+import { Badge } from "../../components/ui";
 import { StaggerContainer, StaggerItem } from "../../components/AnimatedStagger";
+import { aptitudeIcons } from "../../data/aptitudeIcons";
 import ProfileEffects from "../../components/ProfileEffects";
-import Toast from "../../components/Toast";
 import ProfileImageCropModal from "../../components/ProfileImageCropModal";
 import SkillLoadoutPanel from "../../components/SkillLoadoutPanel";
 import ProfileSkillLibrary from "../../components/ProfileSkillLibrary";
@@ -25,19 +24,6 @@ import ProfileTitles from "../../components/ProfileTitles";
 import "../../styles/profilePage.css";
 
 const fansIcon = `${BOT_API_BASE}/app/assets/icons/fans.png`;
-const aptitudeIcons = {
-  turf: "🌿",
-  dirt: "🟤",
-  sprint: "🏁",
-  mile: "🛣️",
-  medium: "🛣️",
-  long: "🛣️",
-  front: "»",
-  pace: "»",
-  late: "»",
-  end_style: "»",
-};
-
 export default function ProfilePage({
   username,
   userId,
@@ -49,7 +35,6 @@ export default function ProfilePage({
   profileType = "trainee",
   readOnly = false,
   onBack,
-  onOpenTraineeProfile,
   onSaveProfile,
   onRequestRename,
   error,
@@ -63,15 +48,8 @@ export default function ProfilePage({
   const [uploadingImage, setUploadingImage] = useState(false);
   const [uploadMessage, setUploadMessage] = useState("");
   const [uploadError, setUploadError] = useState("");
-  const [teamMembers, setTeamMembers] = useState([]);
   const [teamFans, setTeamFans] = useState(0);
-  const [teamSearch, setTeamSearch] = useState("");
-  const [teamSort, setTeamSort] = useState("joined");
-  const [inviteError, setInviteError] = useState("");
-  const [availableTrainees, setAvailableTrainees] = useState([]);
   const [trainerProfile, setTrainerProfile] = useState(null);
-  const [isInviteOpen, setIsInviteOpen] = useState(false);
-  const [inviteSearch, setInviteSearch] = useState("");
   const [cropImageFile, setCropImageFile] = useState(null);
   const [viewedPlayer, setViewedPlayer] = useState(null);
   const [viewedPlayerStatus, setViewedPlayerStatus] = useState(readOnly ? "loading" : "ready");
@@ -156,24 +134,16 @@ export default function ProfilePage({
 
   useEffect(() => {
     const closeOverlays = () => {
-      setIsInviteOpen(false);
       setCropImageFile(null);
     };
     window.addEventListener("uma:close-overlays", closeOverlays);
     return () => window.removeEventListener("uma:close-overlays", closeOverlays);
   }, []);
 
+  // the hero still shows the team's fans; the team itself lives on the Team page
   const loadTrainerTeam = async () => {
-    const [teamRes, availableRes] = await Promise.all([
-      fetch(`${BOT_API_BASE}/trainer/${userId}/team`),
-      fetch(`${BOT_API_BASE}/trainer/${userId}/available-trainees`),
-    ]);
-    if (teamRes.ok) {
-      const data = await teamRes.json();
-      setTeamMembers(data.members || []);
-      setTeamFans(data.fans || 0);
-    }
-    if (availableRes.ok) setAvailableTrainees((await availableRes.json()).trainees || []);
+    const response = await fetch(`${BOT_API_BASE}/trainer/${userId}/team`);
+    if (response.ok) setTeamFans((await response.json()).fans || 0);
   };
 
   useEffect(() => {
@@ -187,35 +157,6 @@ export default function ProfilePage({
       .then((data) => setTrainerProfile(data?.trainer || null))
       .catch(() => setTrainerProfile(null));
   }, [profileType, userId]);
-
-  const openTeamMemberProfile = (member) => {
-    playSound("open");
-    onOpenTraineeProfile?.(member);
-  };
-
-  const inviteTrainee = async (traineeUserId) => {
-    const res = await fetch(`${BOT_API_BASE}/trainer/invitations`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ trainer_user_id: String(userId), trainee_user_id: String(traineeUserId) }),
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.detail || "Could not send invitation");
-    setIsInviteOpen(false);
-    setInviteSearch("");
-    await loadTrainerTeam();
-  };
-
-  const visibleTeamMembers = useMemo(() => {
-    const search = teamSearch.trim().toLocaleLowerCase();
-    return [...teamMembers]
-      .filter((member) => (member.username || "").toLocaleLowerCase().includes(search))
-      .sort((a, b) => {
-        if (teamSort === "name") return (a.username || "").localeCompare(b.username || "", undefined, { sensitivity: "base" });
-        if (teamSort === "fans") return Number(b.fans || 0) - Number(a.fans || 0);
-        return 0;
-      });
-  }, [teamMembers, teamSearch, teamSort]);
 
   useEffect(() => {
     return () => {
@@ -323,15 +264,10 @@ export default function ProfilePage({
     const profileName = profile?.name || (isTrainer ? "Trainer" : "NPC");
     const profileImage = profile?.imageUrl || "";
     const profileImageUrl = previewUrl || toAbsoluteBotUrl(profileImage);
-    const filteredInvitees = availableTrainees.filter((trainee) =>
-      (trainee.username || "").toLowerCase().includes(inviteSearch.trim().toLowerCase())
-    );
-
     return (
       <>
       <StaggerContainer className={`dashboard-shell profile-stagger profile-redesign role-profile role-profile-${profileType}`}>
         <ProfileEffects key={profileType} />
-        {inviteError && <Toast type="error" message={inviteError} onClose={() => setInviteError("")} />}
         <StaggerItem>
           <section className={`profile-card profile-identity-card profile-hero${activeProfilePage === "overview" ? "" : " is-compact"}`} id="profile-overview">
             <div className="profile-hero-art" aria-hidden="true" />
@@ -403,7 +339,6 @@ export default function ProfilePage({
           <nav className="profile-section-nav" aria-label="ส่วนต่าง ๆ ของโปรไฟล์เทรนเนอร์">
             <button type="button" className={activeProfilePage === "overview" ? "is-active" : ""} onClick={() => setActiveProfilePage("overview")}>ข้อมูลพื้นฐาน</button>
             {isTrainer && <button type="button" className={activeProfilePage === "stats" ? "is-active" : ""} onClick={() => setActiveProfilePage("stats")}>ค่าสถานะ</button>}
-            {isTrainer && <button type="button" className={activeProfilePage === "team" ? "is-active" : ""} onClick={() => setActiveProfilePage("team")}>ทีม</button>}
             {!readOnly && <button type="button" className={activeProfilePage === "title" ? "is-active" : ""} onClick={() => setActiveProfilePage("title")}>Title</button>}
           </nav>
         </StaggerItem>
@@ -444,76 +379,6 @@ export default function ProfilePage({
             </div>
           </div>}
 
-        {isTrainer && activeProfilePage === "team" && (
-          <StaggerItem>
-            <section className="sheet-card trainer-team-card" id="profile-team">
-              <div className="title-banner"><h2>สาวม้าในทีม</h2></div>
-              <div className="trainer-team-list">
-                <div className="trainer-team-toolbar">
-                  <SearchInput value={teamSearch} onChange={(event) => setTeamSearch(event.target.value)} placeholder="ค้นหาสมาชิกในทีม..." />
-                  <label className="trainer-team-sort">
-                    <span>เรียงตาม</span>
-                    <select value={teamSort} onChange={(event) => setTeamSort(event.target.value)}>
-                      <option value="joined">วันที่เข้าร่วม</option>
-                      <option value="name">ชื่อ</option>
-                      <option value="fans">แฟนคลับ</option>
-                    </select>
-                  </label>
-                  <span className="trainer-team-count">{teamMembers.length} สมาชิก</span>
-                </div>
-                <div className="trainer-team-grid">
-                  {visibleTeamMembers.length ? visibleTeamMembers.map((member) => (
-                    <article className="trainer-team-member" key={member.user_id}>
-                      <button
-                        type="button"
-                        className="trainer-team-member-open"
-                        aria-label={`Open ${member.username}'s profile`}
-                        onClick={() => openTeamMemberProfile(member)}
-                      >
-                        <img src={member.image_url} alt="" />
-                        <h3>{member.username}</h3>
-                        <Badge>{Number(member.fans || 0).toLocaleString()} Fans</Badge>
-                        <span className="trainer-team-profile-link">ดูโปรไฟล์เต็ม</span>
-                      </button>
-                    </article>
-                  )) : <p className="trainer-team-empty">{teamMembers.length ? "ไม่พบสมาชิกที่ตรงกับการค้นหา" : "ยังไม่มีสมาชิกในทีม"}</p>}
-                </div>
-                <div className="trainer-team-invite-action">
-                  <button className="profile-image-upload-btn" onClick={() => setIsInviteOpen(true)}>เชิญเข้าทีม</button>
-                </div>
-              </div>
-            </section>
-          </StaggerItem>
-        )}
-        {isInviteOpen && createPortal(
-          <div className={`profile-theme-${profileType} profile-theme-portal`}>
-            <div className="team-invite-backdrop" onClick={() => setIsInviteOpen(false)}>
-            <section className="team-invite-modal" onClick={(event) => event.stopPropagation()}>
-              <header className="team-invite-header">
-                <div>
-                  <span>จัดการทีม</span>
-                  <h2>เชิญเข้าทีม</h2>
-                </div>
-                <button className="team-invite-close" onClick={() => setIsInviteOpen(false)} aria-label="ปิด">×</button>
-              </header>
-              <div className="team-invite-toolbar">
-                <SearchInput value={inviteSearch} onChange={(event) => setInviteSearch(event.target.value)} placeholder="ค้นหาชื่อสาวม้า..." />
-              </div>
-              <div className="team-invite-grid">
-                {filteredInvitees.length ? filteredInvitees.map((trainee) => (
-                  <article className="team-invite-card" key={trainee.user_id}>
-                    <img src={trainee.image_url} alt={trainee.username} />
-                    <h3>{trainee.username}</h3>
-                    <Badge>{trainee.fans} Fans</Badge>
-                    <button onClick={() => inviteTrainee(trainee.user_id).catch((err) => setInviteError(err.message))}>เชิญ</button>
-                  </article>
-                )) : <p className="team-invite-empty">ไม่มีสาวม้าที่พร้อมให้เชิญ</p>}
-              </div>
-            </section>
-            </div>
-          </div>,
-          document.body
-        )}
       </StaggerContainer>
       {cropModal}
       </>

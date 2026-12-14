@@ -1,3 +1,5 @@
+import useTeamAccess from "../hooks/useTeamAccess";
+import { gameNavItems } from "../design/navigation";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import useVisiblePolling from "../hooks/useVisiblePolling";
 import { AnimatePresence } from "framer-motion";
@@ -35,7 +37,9 @@ import { getSystemTopic } from "../data/systemGuide";
 import { getNewsKind } from "../utils/newsItems";
 import { getRaceDetailPath, getRaceRouteFromPath as parseRaceRoute } from "../utils/raceRoutes";
 
+const TeamPage = lazy(() => import("./dashboard/TeamPage"));
 const VALID_PAGES = [
+  "team",
   "home",
   "profile",
   "chars",
@@ -141,6 +145,8 @@ export default function DashboardPage({
   // App resolves and persists the account's role before mounting the dashboard.
   // Use that role as the single source for the web theme and profile data.
   const activeProfileType = accountRole;
+  // re-checked on page changes and when the mailbox closes, where invitations are accepted
+  const teamAccess = useTeamAccess(userId, accountRole, `${activePage}:${isMailboxOpen}`);
 
   useEffect(() => {
     const nextProfiles = loadProfilePresets(userId, username);
@@ -320,6 +326,9 @@ export default function DashboardPage({
       case "home":
         return <HomePage username={activeProfileName} onNavigate={changePage} onOpenNews={openNewsDetail} />;
 
+      case "team":
+        return <TeamPage userId={userId} role={activeProfileType} access={teamAccess} onOpenTraineeProfile={openTraineeProfile} />;
+
       case "tutorials":
         return <TutorialsPage />;
 
@@ -404,7 +413,8 @@ export default function DashboardPage({
               readOnly
               onBack={() => {
                 setTraineeProfileRoute(null);
-                window.history.replaceState({}, "", "/dashboard/profile");
+                setActivePage("team");
+                window.history.replaceState({}, "", "/dashboard/team");
                 window.scrollTo(0, 0);
               }}
               error={null}
@@ -423,7 +433,6 @@ export default function DashboardPage({
             setPlayer={setPlayer}
             profile={activeProfile}
             profileType={activeProfileType}
-            onOpenTraineeProfile={openTraineeProfile}
             onSaveProfile={(changes) => {
               setProfiles((current) => ({
                 ...current,
@@ -595,7 +604,7 @@ export default function DashboardPage({
           onLogout={onLogout}
           notificationPermission={notificationPermission}
           onEnableNotifications={enableNotifications}
-          nav={<GameNav activePage={navPage} onChangePage={changePage} />}
+          nav={<GameNav activePage={navPage} onChangePage={changePage} items={teamAccess.canOpen ? gameNavItems : gameNavItems.filter((item) => item.key !== "team")} />}
         />
       }
       modals={modals}

@@ -1,0 +1,45 @@
+/* Team page rules that have no counterpart in the prototype: app dialogs, teammate view, small screens. */
+.team-page .tm-section-nav { position: sticky; top: calc(var(--ui-topbar-height, 56px) + 6px); z-index: 20; }
+.team-page .tm-section-nav.has-pill::before { content: ""; position: absolute; z-index: -1; top: 7px; bottom: 7px; left: 0; width: var(--pill-w); border-radius: 8px; transform: translateX(var(--pill-x)); background: var(--gradient); transition: transform .45s var(--fx-ease), width .45s var(--fx-ease); }
+.team-page .tm-sheet-card { scroll-margin-top: calc(var(--ui-topbar-height, 56px) + 76px); }
+.team-page .tm-member-row.tm-is-plain { grid-template-columns: minmax(0, 1fr); cursor: default; }
+.team-page button.tm-name-link { min-height: 0; padding: 0; border: 0; background: transparent; color: var(--uma-primary-dark); font-weight: 700; }
+.team-page .tm-history { min-height: 50vh; }
+.team-page .tm-confetti-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 4; }
+.team-page .tm-confetti-layer .tm-fx-confetti { position: absolute; }
+
+/* dialogs use the shared <Dialog>; `.team-page` sits on the dialog itself */
+body .ui-dialog.team-dialog-small { width: min(100%, 460px); }
+body .ui-dialog.team-dialog-wide { width: min(100%, 1120px); }
+.team-page .tm-dialog-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 18px 22px 24px; }
+.team-page .tm-rank-list { padding: 0; overflow: visible; }
+.team-page .tm-rename-form { display: flex; gap: 10px; flex-wrap: wrap; }
+.team-page .tm-rename-form input { flex: 1; min-width: 180px; }
+.team-page .tm-error { margin: 0; color: #c0264f; font-weight: 600; }
+.team-page .tm-invite-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.team-page .tm-invite-grid article { display: grid; justify-items: center; gap: 6px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; text-align: center; }
+.team-page .tm-invite-grid .tm-avatar { width: 64px; height: 64px; }
+
+@media (max-width: 600px) {
+  .team-page .tm-dialog-body { padding: 14px 12px 18px; }
+  .team-page .tm-rrow { grid-template-columns: 22px minmax(0, 1fr) 40px 56px; }
+  .team-page .tm-rrow .tm-date { display: none; }
+  .team-page .tm-rrow.tm-head span:nth-child(3) { display: none; }
+}
+/* phones and the Capacitor app: drop the always-running effects */
+@media (max-width: 600px), (pointer: coarse) {
+  .team-page .tm-hero-art, .team-page .tm-title-banner::after, .team-page .tm-hero-info::after { animation: none; }
+  .team-page .tm-hero-petals, .team-page .tm-hero-info::after { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .team-page *, .team-page *::before, .team-page *::after { animation: none !important; transition: none !important; }
+  .team-page .tm-hero-petals, .team-page .tm-fx-spark, .team-page .tm-confetti-layer { display: none; }
+  .team-page .tm-hero-info h1 { background: none; color: var(--uma-ink); }
+}
+
+/* Behind an open dialog the page is blurred: keep it still, or every frame is blurred again. */
+body.modal-scroll-locked .team-layout *, body.modal-scroll-locked .team-layout *::before, body.modal-scroll-locked .team-layout *::after { animation-play-state: paused; }
+
+/* the prototype's button rules must not move the shared dialog's close button */
+.team-page.ui-dialog > button.ui-dialog-close { position: absolute; top: 14px; right: 14px; width: 42px; min-height: 42px; height: 42px; padding: 0; border-radius: 50%; }
+.team-page .tm-staff .tm-info { text-align: left; }

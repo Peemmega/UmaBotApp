@@ -56,23 +56,8 @@ body .profile-redesign .zone-main-image { transition: scale 1.2s cubic-bezier(.2
 body .profile-redesign .zone-main-image:hover { scale: 1.08; }
 body .profile-redesign .skill-loadout-item { transition: translate .25s cubic-bezier(.34, 1.56, .64, 1), box-shadow .25s; }
 
-/* team cards: 3D tilt with a light that follows the cursor */
-body .profile-redesign .trainer-team-member {
-  position: relative;
-  transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-  transition: transform .18s ease-out, translate .3s cubic-bezier(.34, 1.56, .64, 1), box-shadow .25s, border-color .2s;
-}
-body .profile-redesign .trainer-team-member::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .25s;
-  background: radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--uma-primary) 26%, transparent), transparent 70%);
-}
-body .profile-redesign .trainer-team-member img { transition: scale .45s cubic-bezier(.22, 1, .36, 1); }
-
 @media (hover: hover) {
   body .profile-redesign .skill-loadout-item:hover { translate: 6px 0; box-shadow: var(--uma-shadow-card); }
-  body .profile-redesign .trainer-team-member:hover { translate: 0 -5px; box-shadow: 0 18px 34px color-mix(in srgb, var(--uma-primary-dark) 24%, transparent); }
-  body .profile-redesign .trainer-team-member:hover::after { opacity: 1; }
-  body .profile-redesign .trainer-team-member:hover img { scale: 1.07; }
 }
 
 @keyframes profile-kenburns { to { scale: 1.09; } }
@@ -93,5 +78,5 @@ body .profile-redesign .trainer-team-member img { transition: scale .45s cubic-b
   body .profile-redesign :is(.profile-hero-art, .profile-name, .profile-resources > *, .stat-overview-bar i, .stat-radar-area) { animation: none; }
   body .profile-redesign .profile-hero .profile-name { background: none; color: var(--uma-ink); }
   body .profile-redesign .profile-hero .profile-info::after, .profile-petals { display: none; }
-  body .profile-redesign :is(.profile-section-nav::before, .trainer-team-member, .trainer-team-member img, .zone-main-image, .skill-loadout-item) { transition: none; }
+  body .profile-redesign :is(.profile-section-nav::before, .zone-main-image, .skill-loadout-item) { transition: none; }
 }

@@ -1,4 +1,4 @@
-import { BookOpen, LibraryBig, CalendarDays, Calculator, Flag, Sparkles, Trophy, UserRound, UsersRound, House } from "lucide-react";
+import { BookOpen, LibraryBig, CalendarDays, Calculator, Flag, Shield, Sparkles, Trophy, UserRound, UsersRound, House } from "lucide-react";
 
 export const dataBookTabs = [
   { key: "chars", label: "ตัวละคร", Icon: UsersRound },
@@ -9,6 +9,7 @@ export const dataBookTabs = [
 export const gameNavItems = [
   { key: "home", label: "หน้าแรก", Icon: House },
   { key: "profile", label: "โปรไฟล์", Icon: UserRound },
+  { key: "team", label: "ทีม", Icon: Shield }, // shown only with useTeamAccess
   // Opens the first Data Books tab; the other tabs keep their own page keys and URLs.
   { key: "chars", label: "Data Books", Icon: LibraryBig },
   { key: "news", label: "กิจกรรม", Icon: CalendarDays },
