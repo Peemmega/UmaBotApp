@@ -7,6 +7,7 @@ import "../styles/dashboard.css";
 import "../styles/mailbox.css";
 
 import MailboxModal, { RaceRegistrationMailDialog } from "../components/MailboxModal";
+import TeamInvitationDialog from "../components/TeamInvitationDialog";
 import RenameModal from "../components/RenameModal";
 import PageTransition from "../components/PageTransition";
 import { mountBackgroundMusic } from "../utils/musicManager";
@@ -126,6 +127,8 @@ export default function DashboardPage({
   const [isEditStatsOpen, setIsEditStatsOpen] = useState(false);
   const [isMailboxOpen, setIsMailboxOpen] = useState(false);
   const [registrationMail, setRegistrationMail] = useState(null);
+  const [invitationMail, setInvitationMail] = useState(null);
+  const [teamRevision, setTeamRevision] = useState(0); // bumps when an invitation is answered
   const [unreadCount, setUnreadCount] = useState(0);
   const [isRenameOpen, setIsRenameOpen] = useState(false);
   const [isPresetRenameOpen, setIsPresetRenameOpen] = useState(false);
@@ -146,7 +149,7 @@ export default function DashboardPage({
   // Use that role as the single source for the web theme and profile data.
   const activeProfileType = accountRole;
   // re-checked on page changes and when the mailbox closes, where invitations are accepted
-  const teamAccess = useTeamAccess(userId, accountRole, `${activePage}:${isMailboxOpen}`);
+  const teamAccess = useTeamAccess(userId, accountRole, `${activePage}:${isMailboxOpen}:${teamRevision}`);
 
   useEffect(() => {
     const nextProfiles = loadProfilePresets(userId, username);
@@ -539,6 +542,28 @@ export default function DashboardPage({
             setIsPresetRenameOpen(false);
             window.dispatchEvent(new Event("uma:close-overlays"));
             setRegistrationMail(mail);
+          }}
+          onOpenInvitation={(mail) => {
+            setIsMailboxOpen(false);
+            setInvitationMail(mail);
+          }}
+        />
+      )}
+
+      {invitationMail && (
+        <TeamInvitationDialog
+          mail={invitationMail}
+          userId={userId}
+          theme={activeProfileType}
+          onClose={() => setInvitationMail(null)}
+          onResponded={async () => {
+            await fetch(`${BOT_API_BASE}/mailbox/${invitationMail.id}/read`, { method: "POST" }).catch(() => {});
+            setTeamRevision((value) => value + 1);
+            await loadUnreadCount();
+          }}
+          onOpenTeam={() => {
+            setInvitationMail(null);
+            changePage("team");
           }}
         />
       )}

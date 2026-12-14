@@ -16,13 +16,12 @@ const rewardIconMap = {
   aptitude: aptitudeIcon,
 };
 
-export default function MailboxModal({ userId, profileType = "trainee", onClose, onMailChanged, onOpenRegistration }) {
+export default function MailboxModal({ userId, profileType = "trainee", onClose, onMailChanged, onOpenRegistration, onOpenInvitation }) {
   const [mails, setMails] = useState([]);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
   const [closing, setClosing] = useState(false);
   const [activeTab, setActiveTab] = useState("list");
-  const [pendingInvitation, setPendingInvitation] = useState(null);
 
   const closeModal = () => {
     playSound("close");
@@ -56,21 +55,11 @@ export default function MailboxModal({ userId, profileType = "trainee", onClose,
     loadMailbox();
   }, [profileType, userId]);
 
-  const respondToInvitation = async (accepted) => {
-    try {
-      const res = await fetch(`${BOT_API_BASE}/trainer/invitations/${pendingInvitation.invitation_id}/respond`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ trainee_user_id: String(userId), accepted }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.detail || "Could not respond to invitation");
-      setPendingInvitation(null);
-      await markRead(pendingInvitation.id);
-      loadMailbox();
-    } catch (err) {
-      setMessage(String(err.message || err));
-    }
+  // the mailbox leaves first, then the invitation opens on its own
+  const openInvitation = (mail) => {
+    playSound("open");
+    setClosing(true);
+    setTimeout(() => onOpenInvitation(mail), 180);
   };
 
   const markRead = async (mailId) => {
@@ -165,7 +154,7 @@ export default function MailboxModal({ userId, profileType = "trainee", onClose,
                     if (mail.action_type?.startsWith("race_registration_")) {
                       onOpenRegistration?.(mail);
                     } else if (mail.invitation_id && profileType === "trainee") {
-                      setPendingInvitation(mail);
+                      openInvitation(mail);
                     } else markRead(mail.id);
                   }}
                 >
@@ -198,15 +187,6 @@ export default function MailboxModal({ userId, profileType = "trainee", onClose,
             ปิด
           </button>
         </div>
-
-        {pendingInvitation && (
-          <div className="mailbox-invite-dialog" role="dialog" aria-modal="true">
-            <h3>คุณได้รับคำเชิญให้เข้าร่วมทีม</h3>
-            <p>{pendingInvitation.message}</p>
-            <button onClick={() => respondToInvitation(false)}>ปฏิเสธ</button>
-            <button onClick={() => respondToInvitation(true)}>เข้าร่วมทีม</button>
-          </div>
-        )}
       </div>
     </div>
   );

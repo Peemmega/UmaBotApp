@@ -2,7 +2,7 @@
 // Add a legacy surface here once; new dialogs use <Dialog> automatically.
 export const DIALOG_LAYER_BASE = 12000;
 export const DIALOG_SELECTOR = [
-  "[data-ui-dialog]", ".mailbox-modal", ".mailbox-invite-dialog",
+  "[data-ui-dialog]", ".mailbox-modal",
   ".rename-modal", ".stats-modal", ".zone-edit-modal", ".profile-crop-modal",
   ".team-invite-modal", ".team-member-profile-modal", ".skill-equip-modal",
   ".skill-loadout-detail-modal", ".skill-preset-modal", ".character-profile-modal",

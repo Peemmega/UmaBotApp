@@ -19,6 +19,8 @@ export const getTrainerPreset = (trainerId, signal) => request(`/profiles/preset
 export const getMember = (userId, signal) => request(`/player/${id(userId)}`, { signal });
 export const getAvailableTrainees = (trainerId, signal) => request(`/trainer/${id(trainerId)}/available-trainees`, { signal });
 export const inviteTrainee = (trainerId, traineeId) => send("/trainer/invitations", "POST", { trainer_user_id: String(trainerId), trainee_user_id: String(traineeId) });
+export const getInvitation = (invitationId, traineeId, signal) => request(`/trainer/invitations/${id(invitationId)}?trainee_user_id=${id(traineeId)}`, { signal });
+export const respondInvitation = (invitationId, traineeId, accepted) => send(`/trainer/invitations/${id(invitationId)}/respond`, "POST", { trainee_user_id: String(traineeId), accepted });
 export const renameTeam = (trainerId, name) => send(`/trainer/${id(trainerId)}/team/name`, "PUT", { name });
 
 /* Race history goes through the web app so the viewer is attached (needed for practice races).
