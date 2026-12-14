@@ -34,14 +34,17 @@ body .profile-redesign .profile-resources > :nth-child(2) { animation-delay: .42
 body .profile-redesign .profile-resources > :nth-child(3) { animation-delay: .54s; }
 
 /* section tabs: the highlight slides between tabs */
-body .profile-redesign .profile-section-nav.has-pill { position: sticky; isolation: isolate; }
+/* the nav scrolls sideways when narrow (profilePage.css), so keep its scrollbar out of sight */
+body .profile-redesign .profile-section-nav.has-pill { position: sticky; isolation: isolate; scrollbar-width: none; }
+body .profile-redesign .profile-section-nav.has-pill::-webkit-scrollbar { display: none; }
 body .profile-redesign .profile-section-nav.has-pill::before {
   content: ""; position: absolute; z-index: -1; top: 7px; bottom: 7px; left: 0;
   width: var(--pill-w); border-radius: 8px;
   transform: translateX(var(--pill-x));
   background: linear-gradient(135deg, var(--uma-primary), var(--uma-primary-dark));
   box-shadow: 0 6px 16px color-mix(in srgb, var(--uma-primary-dark) 36%, transparent);
-  transition: transform .5s cubic-bezier(.34, 1.56, .64, 1), width .5s cubic-bezier(.34, 1.56, .64, 1);
+  /* no overshoot: a pill passing the last tab would widen the scroll area */
+  transition: transform .45s cubic-bezier(.22, 1, .36, 1), width .45s cubic-bezier(.22, 1, .36, 1);
 }
 body .profile-redesign .profile-section-nav.has-pill button.is-active { background: transparent; color: #fff; }
 body .profile-redesign .profile-section-nav.has-pill button:not(.is-active):hover { background: var(--uma-bg-soft); color: var(--uma-primary-dark); }
