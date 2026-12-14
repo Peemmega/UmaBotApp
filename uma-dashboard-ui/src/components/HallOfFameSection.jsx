@@ -15,8 +15,9 @@ const formatDate = (value) => {
   return Number.isNaN(date.getTime()) ? "-" : new Intl.DateTimeFormat("th-TH", { year: "numeric", month: "short", day: "numeric" }).format(date);
 };
 
-/* One entry per Uma that won an official race, most wins first. `races` is newest first. */
-function rankWinners(races) {
+/* One entry per Uma that won an official race: most wins first, then most fans, then the latest win.
+   `races` is newest first. */
+function rankWinners(races, fans) {
   const winners = new Map();
   races.forEach((race) => {
     const id = String(race.winner_id || "");
@@ -25,7 +26,8 @@ function rankWinners(races) {
     if (entry) entry.wins += 1;
     else winners.set(id, { id, name: race.winner_name || id, trainer: race.winner_trainer_name, wins: 1, latest: race });
   });
-  return [...winners.values()].sort((a, b) => b.wins - a.wins || String(b.latest.finished_at).localeCompare(String(a.latest.finished_at)));
+  const fansOf = (entry) => Number(fans[entry.id] || 0);
+  return [...winners.values()].sort((a, b) => b.wins - a.wins || fansOf(b) - fansOf(a) || String(b.latest.finished_at).localeCompare(String(a.latest.finished_at)));
 }
 
 async function getJson(path, signal) {
@@ -50,7 +52,8 @@ export default function HallOfFameSection() {
     ])
       .then(([history, summary]) => {
         const images = Object.fromEntries((summary.players || []).map((player) => [String(player.id), player.image_url]));
-        setState({ status: "ready", winners: rankWinners(history.races || []), images, total: history.total || 0 });
+        const fans = Object.fromEntries((summary.players || []).map((player) => [String(player.id), player.fans]));
+        setState({ status: "ready", winners: rankWinners(history.races || [], fans), images, total: history.total || 0 });
       })
       .catch((error) => {
         if (error.name !== "AbortError") setState({ status: "error", winners: [], images: {}, total: 0 });
