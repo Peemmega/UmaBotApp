@@ -1,6 +1,6 @@
 import { avatarUrl, c, onAvatarError, raceCourse, raceDate, raceGrade, raceImage, raceTitle } from "./shared";
 
-/* One official win. A winner who has left the team keeps the name recorded in the race. */
+/* One official win. The name shown is the one recorded in the race. */
 export default function RaceCard({ race, member }) {
   const onMove = (event) => {
     if (event.pointerType === "touch") return;
@@ -31,7 +31,7 @@ export default function RaceCard({ race, member }) {
       <div className={c("race-winner")}>
         <div className={c("avatar")}><img src={avatarUrl(member?.image_url)} alt="" onError={onAvatarError} /></div>
         <div className={c("who")}>
-          <small>{member ? "ผู้ชนะ" : "ผู้ชนะ (ออกจากทีมแล้ว)"}</small>
+          <small>ผู้ชนะ</small>
           <b>{race.uma_name}</b>
         </div>
         <span className={c("trophy")} aria-hidden="true">🏆</span>

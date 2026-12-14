@@ -7,7 +7,7 @@ import { WinsCarousel, WinsHistory } from "../../components/team/TeamWins";
 import { InviteDialog, MemberDialog, RankDialog, RenameDialog } from "../../components/team/TeamDialogs";
 import { avatarUrl, c, onAvatarError } from "../../components/team/shared";
 import useSlidingPill from "../../hooks/useSlidingPill";
-import { getMember, getTeam, getTrainerPreset, readAllHistory } from "../../api/teamApi";
+import { getMember, getTeam, getTrainerPreset, readMemberWins } from "../../api/teamApi";
 import "../../styles/teamPage.css";
 import "../../styles/teamPageExtra.css";
 
@@ -39,7 +39,8 @@ export default function TeamPage({ userId, role, access, onOpenTraineeProfile })
     if (!trainerId) return undefined;
     const controller = new AbortController();
     const { signal } = controller;
-    Promise.all([getTeam(trainerId, signal), getTrainerPreset(trainerId, signal).catch(() => ({}))])
+    const teamRequest = getTeam(trainerId, signal);
+    Promise.all([teamRequest, getTrainerPreset(trainerId, signal).catch(() => ({}))])
       .then(async ([data, preset]) => {
         let members = data.members || [];
         // only the trainer loads stats; ids come from the team response because /player creates unknown rows
@@ -49,8 +50,9 @@ export default function TeamPage({ userId, role, access, onOpenTraineeProfile })
         if (!signal.aborted) setTeam({ status: "ready", members, fans: data.fans || 0, name: data.team_name || "", trainer: preset.profile || {} });
       })
       .catch((error) => { if (error.name !== "AbortError") setTeam({ status: "error", message: error.message }); });
-    readAllHistory(`/trainer/${encodeURIComponent(trainerId)}/race-history?record_type=official`, signal)
-      .then((rows) => setWins({ status: "ready", rows: rows.filter((r) => r.final_rank === 1) }))
+    teamRequest
+      .then((data) => readMemberWins((data.members || []).map((m) => m.user_id), signal))
+      .then((rows) => setWins({ status: "ready", rows }))
       .catch((error) => { if (error.name !== "AbortError") setWins({ status: "error", rows: [] }); });
     return () => controller.abort();
   }, [trainerId, isOwner]);

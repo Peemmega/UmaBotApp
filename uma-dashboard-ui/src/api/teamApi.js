@@ -33,6 +33,16 @@ export async function readHistory(path, signal) {
   return request(path, { signal });
 }
 
+/* Official races won by any of these members, newest first. Includes wins from before they joined. */
+export async function readMemberWins(userIds, signal) {
+  const results = await Promise.allSettled(userIds.map((userId) => readAllHistory(`/player/${id(userId)}/race-history?record_type=official`, signal)));
+  if (results.length && results.every((r) => r.status === "rejected")) throw results[0].reason;
+  return results
+    .flatMap((r) => (r.status === "fulfilled" ? r.value : []))
+    .filter((race) => race.final_rank === 1)
+    .sort((a, b) => String(b.finished_at).localeCompare(String(a.finished_at)));
+}
+
 /* Every row of a paged history list (the API returns at most 100 per request). */
 export async function readAllHistory(path, signal) {
   const rows = [];
