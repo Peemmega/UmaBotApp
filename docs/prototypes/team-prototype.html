@@ -201,8 +201,29 @@
   .place.p1 { background:var(--uma-gold); color:#4a3500; }
   .place.p2 { background:#cfd5db; color:#37424d; }
   .place.p3 { background:#d9a577; color:#4a2b0e; }
-  .cmp-grid { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:16px; }
-  @media (max-width:860px) { .cmp-grid { grid-template-columns:minmax(0,1fr); } }
+  .cmp-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; --cmp-a:var(--uma-primary); --cmp-b:#e0316f; }
+  table.cmp.turns { font-variant-numeric:tabular-nums; }
+  table.cmp.turns th, table.cmp.turns td { text-align:center; padding:5px 4px; }
+  .turnchart .seg { display:flex; flex-wrap:wrap; margin:4px 0; }
+  .swatch { display:inline-block; width:16px; border-top:3px solid; margin-right:6px; vertical-align:middle; }
+  .swatch.a { border-color:var(--cmp-a); } .swatch.b { border-color:var(--cmp-b); } .swatch.rank { border-top-style:dashed; }
+  .turnchart .seg button.on .swatch { border-color:#fff; }
+  .series.a { --c:var(--cmp-a); } .series.b { --c:var(--cmp-b); }
+  .series { opacity:.22; }
+  .series polyline { fill:none; stroke:var(--c); stroke-width:2; stroke-linejoin:round; }
+  .series circle { fill:var(--c); stroke:#fff; stroke-width:1.5; }
+  .series.rank polyline { stroke-dasharray:7 5; }
+  .series.rank circle { fill:#fff; stroke:var(--c); stroke-width:2; }
+  .chart .series text { display:none; font-size:11px; font-weight:700; fill:var(--c); paint-order:stroke; stroke:#fff; stroke-width:3px; }
+  .turnchart[data-focus="all"] .series { opacity:.85; }
+  .turnchart[data-focus="sa"] .series.sa, .turnchart[data-focus="sb"] .series.sb, .turnchart[data-focus="ra"] .series.ra, .turnchart[data-focus="rb"] .series.rb { opacity:1; }
+  .turnchart[data-focus$="a"] .series.a { --c:#7a12e0; }
+  .turnchart[data-focus$="b"] .series.b { --c:#f5005f; }
+  .turnchart[data-focus="sa"] .series.sa polyline, .turnchart[data-focus="sb"] .series.sb polyline, .turnchart[data-focus="ra"] .series.ra polyline, .turnchart[data-focus="rb"] .series.rb polyline { stroke-width:3.5; }
+  .turnchart[data-focus="sa"] .chart .series.sa text, .turnchart[data-focus="sb"] .chart .series.sb text, .turnchart[data-focus="ra"] .chart .series.ra text, .turnchart[data-focus="rb"] .chart .series.rb text { display:inline; }
+  .turnchart[data-focus^="s"] .axis-rank, .turnchart[data-focus^="r"] .axis-score text { opacity:.4; }
+  .gain-scroll { overflow-x:auto; }
+  .gain-scroll .chart { min-width:560px; }
   table.cmp { width:100%; border-collapse:collapse; font-size:13px; }
   table.cmp th, table.cmp td { padding:7px 8px; border-bottom:1px solid var(--line); text-align:left; cursor:default; }
   table.cmp th { color:var(--muted); font-weight:600; }
@@ -438,6 +459,7 @@ const RACE_PRESET = {
   OkaSho: { name: "Oka Sho (GI)", track: "turf", distance: "mile", distance_m: 1600, venue: "Hanshin", turns: 8, fans_required: 4500 },
   TeioSho: { name: "Teio Sho (GI)", track: "dirt", distance: "medium", distance_m: 2000, venue: "Ooi", turns: 12, fans_required: 12000 },
   AobaSho: { name: "Aoba Sho (GII)", track: "turf", distance: "medium", distance_m: 2400, venue: "Tokyo", turns: 12, fans_required: 1800 },
+  TennoShoAutumn: { name: "Tenno Sho (Autumn) (GI)", track: "turf", distance: "medium", distance_m: 2000, venue: "Tokyo", turns: 12, fans_required: 20000 },
   Debut: { name: "Debut", track: "Turf", distance: "mile", distance_m: 1600, venue: "Special", turns: 8, fans_required: 0 },
 };
 
@@ -452,13 +474,14 @@ function mulberry32(a) {
 
 // One shared pool of completed races, so team wins, member history and compare always agree.
 // RACE_DETAILS mirrors GET /race-history/{race_id}: { race, participants, turns, actions }
-const FIELD_SIZE = 8; // invented; real field size depends on who joins the room
+const FIELD_SIZE = 8; // entrants per mock race (invented; real size depends on who joins the room)
+const MAX_RANK = 18; // a race holds at most 18 runners
 const STYLE_KEYS = ["front", "pace", "late", "end_style"];
 const MOB_NAMES = ["Mejiro McQueen", "Gold Ship", "Vodka", "Daiwa Scarlet", "Rice Shower", "Symboli Rudolf", "Maruzensky", "Grass Wonder"];
 function bestKey(obj, keys) { return keys.reduce((a, k) => (obj[k] > obj[a] ? k : a), keys[0]); }
 function buildRaces() {
   const rng = mulberry32(20261215);
-  const keys = Object.keys(RACE_PRESET);
+  const keys = Object.keys(RACE_PRESET).filter((k) => k !== "TennoShoAutumn"); // log races only
   const date = new Date("2026-12-13T12:00:00Z");
   const out = [];
   for (let i = 0; i < 48; i++) {
@@ -509,7 +532,27 @@ function buildRaces() {
   }
   return out; // newest first
 }
-const RACE_DETAILS = buildRaces();
+// ---- real results parsed from file/RaceLog/race_result_log_{0,1}.txt ----
+// The Onyx Psyche || เนะ🦋 runner is shown as member mock-1 (Special Week). Dates are assumed; logs have no stamina.
+// runners: [participant_id, uma_name, running_style, score_after per turn, position per turn]
+const LOG_RACES = [
+  {"id":"log-race-0","finished_at":"2026-12-15T12:00:00.000Z","runners":[["mock-1","Onyx Psyche || เนะ🦋","pace",[60,97,134,184,261,318,384,444,507,592,686,1211],[2,4,3,4,4,4,5,5,6,8,8,1]],["log0-2","Shindo Runrun Lv.4","pace",[57,96,124,206,264,340,430,507,592,690,780,1060],[4,5,5,3,3,3,3,3,3,4,6,2]],["log0-3","Sarasate Opera Lv.4","pace",[33,62,123,173,237,301,408,492,564,667,947,1059],[9,10,6,6,5,5,4,4,4,6,1,3]],["log0-4","Hexa Canyon Lv.4","late",[52,79,106,140,171,222,318,406,498,578,725,1008],[6,6,7,7,7,7,7,7,7,9,7,4]],["log0-5","Faster than Ray Lv.4","front",[64,135,260,353,443,516,608,693,805,887,912,990],[1,2,1,1,1,1,1,1,1,1,3,5]],["log0-6","Senbonzakura ❙ แคท 🌸","end_style",[34,67,94,120,164,194,246,310,399,498,590,950],[8,8,10,10,9,10,10,10,9,10,10,6]],["log0-7","Apple Cider Lv.4","front",[59,140,252,299,394,451,537,606,715,802,920,947],[3,1,2,2,2,2,2,2,2,2,2,7]],["log0-8","Dominant Power Lv.4","late",[57,99,130,179,236,266,333,425,527,603,675,923],[5,3,4,5,6,6,6,6,5,7,9,8]],["log0-9","Waltz of Shadow Lv.4","end_style",[37,75,99,129,162,197,276,332,408,747,880,908],[7,7,8,9,10,9,8,9,8,3,4,9]],["log0-10","Sunfish Ray Lv.4","end_style",[32,64,98,131,169,207,271,335,390,672,793,839],[10,9,9,8,8,8,9,8,10,5,5,10]]],"acts":[[1,"skill"],[12,"zone"],[12,"skill"],[12,"skill"],[12,"skill"],[12,"skill"]]},
+  {"id":"log-race-1","finished_at":"2026-12-14T12:00:00.000Z","runners":[["log1-1","Almond Eye Lv.3","pace",[52,97,159,232,321,372,463,558,620,749,1186,1308],[7,4,2,3,2,2,2,3,3,2,1,1]],["mock-1","Onyx Psyche || เนะ🦋","pace",[59,94,123,171,233,281,340,403,465,552,640,1154],[3,5,5,5,5,5,7,7,9,10,10,2]],["log1-3","Shindo Runrun Lv.4","pace",[62,115,152,222,293,362,452,522,608,708,790,1101],[1,2,4,4,4,4,3,4,4,4,3,3]],["log1-4","Apple Cider Lv.4","front",[61,140,234,288,383,469,570,663,771,853,961,987],[2,1,1,1,1,1,1,1,1,1,2,4]],["log1-5","Faster than Ray Lv.4","front",[58,112,157,236,305,365,431,589,676,744,768,841],[4,3,3,2,3,3,4,2,2,3,4,5]],["log1-6","Sunfish Ray Lv.4","end_style",[26,56,80,113,144,176,247,320,396,635,735,840],[10,10,10,10,10,10,10,10,10,6,6,6]],["log1-7","Dominant Power Lv.4","late",[55,87,117,161,225,271,367,449,571,653,745,821],[6,6,7,7,6,7,5,5,5,5,5,7]],["log1-8","Sarasate Opera Lv.4","pace",[36,70,120,168,222,273,360,433,513,608,687,782],[8,9,6,6,7,6,6,6,6,8,8,8]],["log1-9","Hexa Canyon Lv.4","late",[55,85,116,152,204,243,314,381,480,569,685,767],[5,7,8,8,8,8,8,9,7,9,9,9]],["log1-10","Waltz of Shadow Lv.4","end_style",[33,75,100,131,161,193,293,395,478,622,722,759],[9,8,9,9,9,9,9,8,8,7,7,10]]],"acts":[[1,"skill"],[12,"zone"],[12,"skill"],[12,"skill"],[12,"skill"],[12,"skill"]]},
+];
+function logRace({ id, finished_at, runners, acts }) {
+  const stage_key = "TennoShoAutumn", preset = RACE_PRESET[stage_key];
+  const race = { race_id: id, stage_key, stage_name: preset.name, track: preset.track, distance: preset.distance, total_turns: preset.turns, record_type: "practice", finished_at };
+  const participants = runners.map(([participant_id, uma_name, running_style, scores], k) => {
+    const mine = participant_id === "mock-1";
+    return { participant_id, uma_id: mine ? participant_id : null, uma_name, trainer_id: mine ? TRAINER_ID : null,
+      participant_type: mine ? "uma" : "mob", running_style, final_rank: k + 1, final_score: scores[scores.length - 1] };
+  });
+  const turns = runners.flatMap(([participant_id, , , scores, positions]) =>
+    scores.map((score_after, i) => ({ race_id: id, participant_id, turn_number: i + 1, position: positions[i], score_after })));
+  const actions = acts.map(([turn_number, action_type]) => ({ race_id: id, participant_id: "mock-1", turn_number, action_type, action_data: {} }));
+  return { race, participants, turns, actions };
+}
+const RACE_DETAILS = [...LOG_RACES.map(logRace), ...buildRaces()];
 const raceDetail = (id) => RACE_DETAILS.find((d) => d.race.race_id === id);
 // GET /trainer/{id}/race-history and GET /player/{id}/race-history: flat rows, one per participant
 const historyRows = (column, value) => RACE_DETAILS.flatMap((d) => d.participants.filter((p) => p[column] === value).map((p) => ({ ...d.race, ...p })));
@@ -889,8 +932,8 @@ function radarSvg(m) {
 }
 
 function placeGrid(W, H, L, Rr, T, B) {
-  const y = (p) => T + ((p - 1) / (FIELD_SIZE - 1)) * (H - T - B);
-  const lines = Array.from({ length: FIELD_SIZE }, (_, i) => i + 1)
+  const y = (p) => T + ((p - 1) / (MAX_RANK - 1)) * (H - T - B);
+  const lines = Array.from({ length: MAX_RANK }, (_, i) => i + 1)
     .map((p) => `<line class="grid" x1="${L}" x2="${W - Rr}" y1="${y(p)}" y2="${y(p)}"/><text x="${L - 8}" y="${y(p) + 3}" text-anchor="end">${p}</text>`).join("");
   return { y, lines };
 }
@@ -898,7 +941,7 @@ const typeLabel = (r) => (r.record_type === "official" ? "ทางการ" : 
 
 function trendSvg(races) {
   const list = races.slice(0, 14).reverse(); // oldest -> newest
-  const W = 560, H = 190, L = 30, Rr = 14, T = 12, B = 26;
+  const W = 560, H = 320, L = 30, Rr = 14, T = 12, B = 26;
   const { y, lines } = placeGrid(W, H, L, Rr, T, B);
   const x = (i) => (list.length === 1 ? (L + W - Rr) / 2 : L + (i * (W - L - Rr)) / (list.length - 1));
   const line = list.map((r, i) => `${x(i).toFixed(1)},${y(r.final_rank).toFixed(1)}`).join(" ");
@@ -910,30 +953,70 @@ function trendSvg(races) {
 // one member's run, derived from GET /race-history/{race_id}
 function raceRun(raceId, memberId) {
   const d = raceDetail(raceId);
-  const turns = d.turns.filter((t) => t.participant_id === memberId);
+  const turns = d.turns.filter((t) => t.participant_id === memberId).sort((x, y) => x.turn_number - y.turn_number);
   const acts = d.actions.filter((a) => a.participant_id === memberId);
   const zone = acts.find((a) => a.action_type === "zone");
   return {
     ...d.race, ...d.participants.find((p) => p.participant_id === memberId),
     positions: turns.map((t) => t.position),
-    stamina_start: turns[0]?.stamina_before ?? 0,
-    stamina_end: turns[turns.length - 1]?.stamina_after ?? 0,
+    gains: turns.map((t, i) => t.score_after - (i ? turns[i - 1].score_after : 0)),
+    stamina_start: turns[0]?.stamina_before ?? null,
+    stamina_end: turns[turns.length - 1]?.stamina_after ?? null,
     skillsUsed: acts.filter((a) => a.action_type === "skill").length,
     zoneTurn: zone ? zone.turn_number : null,
   };
 }
 
-// x = race progress, so races with different turn counts can be overlaid
-function positionSvg(a, b) {
-  const W = 320, H = 190, L = 30, Rr = 16, T = 12, B = 26;
-  const { y, lines } = placeGrid(W, H, L, Rr, T, B);
-  const series = (r, color) => {
-    const x = (i) => L + (i * (W - L - Rr)) / Math.max(1, r.positions.length - 1);
-    return `<polyline points="${r.positions.map((p, i) => `${x(i).toFixed(1)},${y(p).toFixed(1)}`).join(" ")}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round"/>${r.positions.map((p, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(p).toFixed(1)}" r="3" fill="${color}"><title>เทิร์น ${i + 1}: อันดับ ${p}</title></circle>`).join("")}`;
+// four lines on one plot: score gained (left axis, solid) and position (right axis, dashed, 1 on top)
+const SERIES = [["sa", "คะแนน A"], ["sb", "คะแนน B"], ["ra", "ลำดับ A"], ["rb", "ลำดับ B"]];
+function turnSvg(a, b) {
+  const W = 720, H = 440, L = 44, Rr = 36, T = 28, BASE = 404;
+  const n = Math.max(a.gains.length, b.gains.length);
+  const slot = (W - L - Rr) / n;
+  const x = (i) => L + slot * (i + 0.5);
+  const max = Math.max(1, ...a.gains, ...b.gains);
+  const step = [5, 10, 15, 20, 25, 30, 40, 50, 60, 80, 100, 150, 200].find((v) => v * (MAX_RANK - 1) >= max) || Math.ceil(max / (MAX_RANK - 1));
+  const top = step * (MAX_RANK - 1);
+  const yScore = (v) => BASE - (v / top) * (BASE - T);
+  const yRank = (p) => T + ((p - 1) / (MAX_RANK - 1)) * (BASE - T);
+  const scoreAxis = Array.from({ length: MAX_RANK }, (_, i) => i * step)
+    .map((v) => `<line class="grid" x1="${L}" x2="${W - Rr}" y1="${yScore(v)}" y2="${yScore(v)}"/><text x="${L - 8}" y="${yScore(v) + 3}" text-anchor="end">${v}</text>`).join("");
+  const rankAxis = Array.from({ length: MAX_RANK }, (_, i) => i + 1)
+    .map((p) => `<text x="${W - Rr + 8}" y="${yRank(p) + 3}">#${p}</text>`).join("");
+  const line = (key, values, y, fmtValue, below) => {
+    const at = (v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`;
+    return `<g class="series ${key} ${key[1]} ${key[0] === "r" ? "rank" : "score"}"><polyline points="${values.map(at).join(" ")}"/>${values.map((v, i) =>
+      `<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="4"/><text x="${x(i).toFixed(1)}" y="${(y(v) + (below ? 17 : -9)).toFixed(1)}" text-anchor="middle">${fmtValue(v)}</text>`).join("")}</g>`;
   };
-  const xl = ["เริ่ม", "กลางทาง", "เข้าเส้น"].map((t, i) => `<text x="${L + (i * (W - L - Rr)) / 2}" y="${H - 8}" text-anchor="${["start", "middle", "end"][i]}">${t}</text>`).join("");
-  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="ตำแหน่งในแต่ละเทิร์น">${lines}${series(a, "var(--uma-primary)")}${series(b, "#e0316f")}${xl}</svg>`;
+  const plus = (v) => `+${v}`, place = (v) => `#${v}`;
+  const hits = Array.from({ length: n }, (_, i) => {
+    const one = (r) => (r.gains[i] === undefined ? "-" : `+${r.gains[i]} (#${r.positions[i]})`);
+    return `<g><title>เทิร์น ${i + 1}\nA: ${one(a)}\nB: ${one(b)}</title><rect x="${x(i) - slot / 2}" y="0" width="${slot}" height="${BASE}" fill="transparent"/><text x="${x(i)}" y="${H - 8}" text-anchor="middle">${i + 1}</text></g>`;
+  }).join("");
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="คะแนนและลำดับในแต่ละเทิร์น">
+    <g class="axis-score">${scoreAxis}<text x="${L - 8}" y="10" text-anchor="end">คะแนน</text></g><g class="axis-rank">${rankAxis}<text x="${W}" y="10" text-anchor="end">ลำดับ</text></g>
+    ${line("sa", a.gains, yScore, plus, false)}${line("sb", b.gains, yScore, plus, true)}${line("ra", a.positions, yRank, place, false)}${line("rb", b.positions, yRank, place, true)}
+    <g class="hits">${hits}</g><text x="${L - 8}" y="${H - 8}" text-anchor="end">เทิร์น</text></svg>`;
 }
+function turnChartHtml(a, b) {
+  const tabs = [...SERIES, ["all", "ทั้งหมด"]].map(([key, label]) =>
+    `<button type="button" data-focus="${key}" class="${detail.focus === key ? "on" : ""}" aria-pressed="${detail.focus === key}">${key === "all" ? "" : `<i class="swatch ${key[1]} ${key[0] === "r" ? "rank" : ""}"></i>`}${label}</button>`).join("");
+  return `<div class="turnchart" data-focus="${detail.focus}"><div class="seg">${tabs}</div><div class="gain-scroll">${turnSvg(a, b)}</div></div>`;
+}
+// restyle in place so the chart keeps its horizontal scroll; the focused line is moved on top
+function focusSeries(chart, key) {
+  chart.dataset.focus = key;
+  chart.querySelectorAll("button[data-focus]").forEach((btn) => {
+    btn.classList.toggle("on", btn.dataset.focus === key);
+    btn.setAttribute("aria-pressed", btn.dataset.focus === key);
+  });
+  const hits = chart.querySelector(".hits");
+  [...SERIES.map(([k]) => k).filter((k) => k !== key), key].forEach((k) => {
+    const g = chart.querySelector(`.series.${k}`);
+    if (g) hits.parentNode.insertBefore(g, hits);
+  });
+}
+const signed = (v) => (v > 0 ? `+${v}` : v < 0 ? `−${-v}` : "0");
 
 function distributionHtml(races) {
   const n = races.length || 1;
@@ -953,7 +1036,7 @@ function conditionHtml(races) {
       if (!list.length) return "";
       const avg = list.reduce((a, r) => a + r.final_rank, 0) / list.length;
       const wins = list.filter((r) => r.final_rank === 1).length;
-      return `<div class="cond-row"><b>${label}</b><div><small>เฉลี่ย ${avg.toFixed(1)} · ${list.length} แข่ง · ชนะ ${wins}</small><div class="bar"><span style="width:${((FIELD_SIZE + 1 - avg) / FIELD_SIZE) * 100}%"></span></div></div></div>`;
+      return `<div class="cond-row"><b>${label}</b><div><small>เฉลี่ย ${avg.toFixed(1)} · ${list.length} แข่ง · ชนะ ${wins}</small><div class="bar"><span style="width:${((MAX_RANK + 1 - avg) / MAX_RANK) * 100}%"></span></div></div></div>`;
     }).join("");
     return `<div class="apt-group"><b>${title}</b>${rows || '<div class="empty">ไม่มีข้อมูล</div>'}</div>`;
   };
@@ -964,8 +1047,8 @@ function conditionHtml(races) {
 function compareHtml(a, b) {
   const better = (va, vb, lowerIsBetter) => (va === vb ? ["", ""] : (lowerIsBetter ? va < vb : va > vb) ? ["better", ""] : ["", "better"]);
   const row = (label, va, vb, cls = ["", ""]) => `<tr><th>${label}</th><td class="${cls[0]}">${va}</td><td class="${cls[1]}">${vb}</td></tr>`;
-  const staminaPct = (r) => (r.stamina_start ? Math.round((r.stamina_end / r.stamina_start) * 100) : 0);
-  const stamina = (r) => `${fmt(r.stamina_end)} / ${fmt(r.stamina_start)} (${staminaPct(r)}%)`;
+  const staminaPct = (r) => (r.stamina_start ? Math.round((r.stamina_end / r.stamina_start) * 100) : null);
+  const stamina = (r) => (r.stamina_start === null ? "-" : `${fmt(r.stamina_end)} / ${fmt(r.stamina_start)} (${staminaPct(r)}%)`);
   const table = `<table class="cmp">
     <thead><tr><th></th><th class="a">A</th><th class="b">B</th></tr></thead><tbody>
     ${row("รายการ", esc(a.stage_name), esc(b.stage_name))}
@@ -974,16 +1057,32 @@ function compareHtml(a, b) {
     ${row("ประเภท", typeLabel(a), typeLabel(b))}
     ${row("จำนวนเทิร์น", a.total_turns, b.total_turns)}
     ${row("อันดับ", `#${a.final_rank}`, `#${b.final_rank}`, better(a.final_rank, b.final_rank, true))}
-    ${row("คะแนน", fmt(a.final_score), fmt(b.final_score))}
-    ${row("Stamina เหลือ", stamina(a), stamina(b), better(staminaPct(a), staminaPct(b), false))}
+    ${row("คะแนน", fmt(a.final_score), fmt(b.final_score), a.total_turns === b.total_turns ? better(a.final_score, b.final_score, false) : undefined)}
+    ${row("Stamina เหลือ", stamina(a), stamina(b), staminaPct(a) === null || staminaPct(b) === null ? undefined : better(staminaPct(a), staminaPct(b), false))}
     ${row("สกิลที่ใช้", a.skillsUsed, b.skillsUsed)}
     ${row("Zone ใช้ตอนเทิร์น", a.zoneTurn ?? "-", b.zoneTurn ?? "-")}
     </tbody></table>`;
-  const dp = b.final_rank - a.final_rank;
-  const note = dp === 0 ? "อันดับเท่ากันทั้งสองรายการ" : `${dp > 0 ? "A" : "B"} ได้อันดับดีกว่า ${Math.abs(dp)} อันดับ`;
-  const noteT = a.total_turns === b.total_turns ? "" : " · จำนวนเทิร์นต่างกัน จึงเทียบคะแนนตรง ๆ ไม่ได้";
+  const diffs = a.gains.slice(0, b.gains.length).map((v, i) => v - b.gains[i]);
+  const aWins = diffs.filter((d) => d > 0).length, bWins = diffs.filter((d) => d < 0).length;
+  const net = diffs.reduce((s, d) => s + d, 0);
+  const note = `A ได้มากกว่า ${aWins} เทิร์น · B ได้มากกว่า ${bWins} เทิร์น (จาก ${diffs.length}) · ผลต่างรวม A−B ${signed(net)}`;
+  const noteT = a.total_turns === b.total_turns ? "" : " · จำนวนเทิร์นต่างกัน เทียบเฉพาะเทิร์นที่มีทั้งคู่";
+  const label = (r) => `${esc(r.stage_name)} · ${raceDate(r)}`;
+  const place = (v) => (v === undefined ? "-" : `#${v}`);
+  const turnRows = Array.from({ length: Math.max(a.gains.length, b.gains.length) }, (_, i) => {
+    const va = a.gains[i], vb = b.gains[i], pa = a.positions[i], pb = b.positions[i];
+    const both = va !== undefined && vb !== undefined;
+    const [ga, gb] = both ? better(va, vb, false) : ["", ""];
+    const [ra, rb] = both ? better(pa, pb, true) : ["", ""];
+    return `<tr><th>${i + 1}</th><td class="${ga}">${va === undefined ? "-" : "+" + va}</td><td class="${ra}">${place(pa)}</td><td class="${gb}">${vb === undefined ? "-" : "+" + vb}</td><td class="${rb}">${place(pb)}</td><td>${both ? signed(va - vb) : "-"}</td></tr>`;
+  }).join("");
+  const turnTable = `<table class="cmp turns">
+    <thead><tr><th rowspan="2">เทิร์น</th><th class="a" colspan="2">A</th><th class="b" colspan="2">B</th><th rowspan="2">A−B</th></tr>
+      <tr><th>คะแนน</th><th>ลำดับ</th><th>คะแนน</th><th>ลำดับ</th></tr></thead><tbody>${turnRows}</tbody>
+    <tfoot><tr><th>รวม</th><th>${fmt(a.final_score)}</th><th>#${a.final_rank}</th><th>${fmt(b.final_score)}</th><th>#${b.final_rank}</th><th>${signed(a.final_score - b.final_score)}</th></tr></tfoot></table>`;
   return `<div class="cmp-grid"><div>${table}<div class="cmp-note">${note}${noteT}</div></div>
-    <div><div class="legend"><span><i style="background:var(--uma-primary)"></i>A · ${esc(a.stage_name)}</span><span><i style="background:#e0316f"></i>B · ${esc(b.stage_name)}</span></div>${positionSvg(a, b)}<small class="muted">อันดับของสาวม้าเมื่อจบแต่ละเทิร์น (1 = นำ)</small></div></div>`;
+    <div><div class="legend"><span><i style="background:var(--cmp-a)"></i>A · ${label(a)}</span><span><i style="background:var(--cmp-b)"></i>B · ${label(b)}</span></div>${turnChartHtml(a, b)}<small class="muted">เส้นทึบ = คะแนนที่ได้เพิ่มในเทิร์น (แกนซ้าย) · เส้นประ = ลำดับ (แกนขวา)</small>
+    </div><div><b style="font-size:13px">คะแนนและลำดับในแต่ละเทิร์น</b>${turnTable}</div></div>`;
 }
 
 function raceRowHtml(r) {
@@ -1084,10 +1183,12 @@ function renderMemberDetail() {
       <h3>เปรียบเทียบการแข่ง 2 รายการ</h3>
       ${pa && pb ? compareHtml(pa, pb) : '<div class="empty">เลือกรายการแข่ง 2 รายการจากประวัติด้านบน</div>'}
     </section>`;
+  const chart = $("memberBody").querySelector(".turnchart");
+  if (chart) focusSeries(chart, detail.focus);
 }
 
 function openMemberModal(id) {
-  detail = { id, filter: "all", picks: [] };
+  detail = { id, filter: "all", picks: [], focus: "sa" };
   renderMemberDetail();
   $("memberModal").classList.remove("hidden");
   $("memberBody").scrollTop = 0;
@@ -1098,6 +1199,11 @@ function closeMemberModal() { $("memberModal").classList.add("hidden"); detail =
 $("memberModal").addEventListener("mousedown", (e) => { if (e.target === $("memberModal")) closeMemberModal(); });
 $("memberModal").addEventListener("click", (e) => {
   if (e.target.closest("[data-close-member]")) return closeMemberModal();
+  const tab = e.target.closest("button[data-focus]");
+  if (tab) {
+    detail.focus = tab.dataset.focus;
+    return focusSeries(tab.closest(".turnchart"), detail.focus);
+  }
   const f = e.target.closest("[data-dfilter]");
   if (f) {
     const top = $("memberBody").scrollTop;
