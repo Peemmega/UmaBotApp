@@ -19,6 +19,7 @@ import SkillLoadoutPanel from "../../components/SkillLoadoutPanel";
 import ProfileSkillLibrary from "../../components/ProfileSkillLibrary";
 import ProfileRaceStats from "../../components/ProfileRaceStats";
 import BasicProfileEditor from "../../components/BasicProfileEditor";
+import ProfileTitles from "../../components/ProfileTitles";
 import "../../styles/profilePage.css";
 
 const fansIcon = `${BOT_API_BASE}/app/assets/icons/fans.png`;
@@ -398,6 +399,7 @@ export default function ProfilePage({
             <button type="button" className={activeProfilePage === "overview" ? "is-active" : ""} onClick={() => setActiveProfilePage("overview")}>ข้อมูลพื้นฐาน</button>
             {isTrainer && <button type="button" className={activeProfilePage === "stats" ? "is-active" : ""} onClick={() => setActiveProfilePage("stats")}>ค่าสถานะ</button>}
             {isTrainer && <button type="button" className={activeProfilePage === "team" ? "is-active" : ""} onClick={() => setActiveProfilePage("team")}>ทีม</button>}
+            {!readOnly && <button type="button" className={activeProfilePage === "title" ? "is-active" : ""} onClick={() => setActiveProfilePage("title")}>Title</button>}
           </nav>
         </StaggerItem>
 
@@ -408,6 +410,8 @@ export default function ProfilePage({
             </div>
           </StaggerItem>
         </>}
+
+        {!readOnly && activeProfilePage === "title" && <ProfileTitles userId={userId} />}
 
         {isTrainer && activeProfilePage === "stats" && <div className="profile-stats-page">
             <div className="profile-data-panel">
@@ -606,10 +610,12 @@ export default function ProfilePage({
               <button type="button" className={activeProfilePage === "stats" ? "is-active" : ""} aria-current={activeProfilePage === "stats" ? "page" : undefined} onClick={() => setActiveProfilePage("stats")}>ค่าสถานะ</button>
               <button type="button" className={activeProfilePage === "skills" ? "is-active" : ""} aria-current={activeProfilePage === "skills" ? "page" : undefined} onClick={() => setActiveProfilePage("skills")}>สกิล</button>
               <button type="button" className={activeProfilePage === "history" ? "is-active" : ""} aria-current={activeProfilePage === "history" ? "page" : undefined} onClick={() => setActiveProfilePage("history")}>สถิติ</button>
+              {!readOnly && <button type="button" className={activeProfilePage === "title" ? "is-active" : ""} aria-current={activeProfilePage === "title" ? "page" : undefined} onClick={() => setActiveProfilePage("title")}>Title</button>}
             </nav>
           </StaggerItem>
 
           {activeProfilePage === "overview" ? <BasicProfileEditor userId={userId} readOnly={readOnly} /> : null}
+          {!readOnly && activeProfilePage === "title" ? <ProfileTitles userId={userId} /> : null}
 
           {activeProfilePage === "stats" && <div className="profile-stats-page">
           <div className="profile-data-panel">

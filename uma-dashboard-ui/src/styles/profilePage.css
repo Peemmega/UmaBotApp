@@ -997,3 +997,13 @@
   .edit-stat-row { grid-template-columns: 43px minmax(0, 1fr); }
   .edit-stat-row .edit-stat-effects, .edit-stat-row .edit-stat-controls { grid-column: 1 / -1; }
 }
+
+/* Tab count differs by role, so size the columns from the buttons present. */
+.profile-redesign .profile-section-nav,
+.role-profile .profile-section-nav,
+.role-profile-npc .profile-section-nav {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(max-content, 1fr);
+  overflow-x: auto;
+}

@@ -1,0 +1,38 @@
+.profile-titles {
+  padding: clamp(17px, 2.3vw, 28px);
+  border: 1px solid var(--profile-border);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, .97);
+}
+
+.profile-titles p { margin: 0; }
+.profile-titles-list + p { margin-top: 12px; }
+.profile-titles-list { display: grid; gap: 10px; }
+
+.profile-title-option {
+  --title-color: #8a8f98;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  border: 2px solid color-mix(in srgb, var(--title-color) 35%, #fff);
+  border-left: 8px solid var(--title-color);
+  border-radius: 12px;
+  background: #fff;
+  color: #222;
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.profile-title-option.is-active {
+  border-color: var(--title-color);
+  background: color-mix(in srgb, var(--title-color) 14%, #fff);
+  cursor: default;
+}
+
+.profile-title-option:disabled:not(.is-active) { opacity: .6; cursor: wait; }
+.profile-title-option:focus-visible { outline: 3px solid var(--title-color); outline-offset: 2px; }

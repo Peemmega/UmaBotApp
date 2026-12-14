@@ -21,6 +21,7 @@ from psycopg2.extras import RealDictCursor
 from psycopg2 import OperationalError
 from urllib.parse import urlencode
 from services.trainer_profile_sync import update_own_trainer_values
+from services.title_proxy import set_own_active_title
 
 load_dotenv()
 
@@ -387,6 +388,11 @@ async def update_own_trainer_aptitudes(request: Request):
 @app.post("/api/profile/stats")
 async def update_own_trainer_stats(request: Request):
     return await update_own_trainer_values(request, "stats", frontend_url=FRONTEND_URL, bot_api_base=BOT_API_BASE)
+
+
+@app.post("/api/titles/active")
+async def update_own_active_title(request: Request):
+    return await set_own_active_title(request, frontend_url=FRONTEND_URL, bot_api_base=BOT_API_BASE)
 
 
 @app.post("/api/auth/logout")

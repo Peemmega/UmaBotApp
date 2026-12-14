@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trainer Team Prototype</title>
+<style>
+  :root {
+    /* values copied from academyUi.css (.profile-theme-trainer) */
+    --uma-primary:#88609d; --uma-primary-dark:#68457b; --uma-bg:#f8f6f9; --uma-bg-soft:#f1eaf5;
+    --uma-ink:#382e3e; --uma-muted:#7c7381; --uma-pink:#ff4783; --uma-sky:#63b7df; --uma-gold:#efbd4f;
+    --bg:var(--uma-bg); --card:#fff; --soft:var(--uma-bg-soft);
+    --line:color-mix(in srgb, var(--uma-ink) 10%, #fff);
+    --line-strong:color-mix(in srgb, var(--uma-primary) 32%, #fff);
+    --text:var(--uma-ink); --muted:var(--uma-muted); --accent:var(--uma-primary);
+    --ok:#39782d; --warn:#9a6b00; --bad:#e0316f;
+    --gradient:linear-gradient(120deg, var(--uma-primary), var(--uma-primary-dark));
+    --shadow-card:0 12px 30px #2033240d;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:"Noto Sans Thai",system-ui,sans-serif; font-size:14px; }
+  main { max-width:1100px; margin:0 auto; padding:24px; display:grid; grid-template-columns:minmax(0,1fr); gap:16px; }
+  section { min-width:0; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; box-shadow:var(--shadow-card); }
+  h2 { margin:0 0 12px; font-size:16px; }
+  button, select, input { font:inherit; color:var(--text); background:#fff; border:1px solid var(--line); border-radius:10px; padding:7px 12px; }
+  button { cursor:pointer; }
+  button:hover { border-color:var(--line-strong); }
+  button:focus-visible, select:focus-visible, input:focus-visible { outline:none; box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 24%, transparent); }
+  button.primary { background:var(--gradient); color:#fff; border-color:transparent; font-weight:700; }
+  button:disabled { opacity:.4; cursor:not-allowed; }
+  .muted { color:var(--muted); }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .spacer { flex:1; }
+  .badge { display:inline-block; padding:2px 8px; border-radius:999px; background:var(--soft); font-size:12px; }
+
+  /* identity */
+  .identity { display:flex; gap:16px; align-items:center; }
+  .emblem { width:64px; height:64px; border-radius:14px; background:var(--gradient); display:grid; place-items:center; font-size:28px; }
+  .identity h1 { margin:0; font-size:22px; }
+  .identity .motto { color:var(--muted); font-style:italic; }
+
+  .rank-box { display:flex; align-items:center; gap:10px; min-width:230px; }
+  button.rank-box { background:transparent; border:1px solid transparent; padding:6px 8px; text-align:left; border-radius:12px; }
+  button.rank-box:hover { background:var(--soft); border-color:var(--line-strong); }
+  .rank-box img { object-fit:contain; }
+  .modal-backdrop { position:fixed; inset:0; background:#382e3e66; display:grid; place-items:center; padding:16px; z-index:20; }
+  .modal { background:#fff; border-radius:16px; box-shadow:0 24px 90px #382e3e40; width:min(640px,100%); max-height:92vh; display:flex; flex-direction:column; }
+  .modal header { display:flex; justify-content:space-between; align-items:center; padding:20px 24px 8px; }
+  .modal header h2 { margin:0; font-size:20px; }
+  .modal .sub { padding:0 24px 14px; color:var(--muted); font-size:14px; }
+  .rank-list { overflow:auto; padding:0 18px 20px; display:grid; gap:8px; }
+  .rank-row { display:grid; grid-template-columns:72px 1fr auto; gap:16px; align-items:center; padding:8px 16px; font-size:15px; border:1px solid var(--line); border-radius:10px; }
+  .rank-row img { width:72px; height:72px; object-fit:contain; }
+  .rank-row b { font-size:17px; }
+  .rank-row .req { text-align:right; font-variant-numeric:tabular-nums; }
+  .rank-row.reached { background:var(--soft); }
+  .rank-row.current { border-color:var(--accent); box-shadow:0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent); background:var(--soft); }
+  .rank-row small { color:var(--muted); display:block; }
+  .rank-info { flex:1; display:grid; gap:4px; }
+
+  /* summary */
+  .stats { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
+  .stat { background:var(--soft); border-radius:10px; padding:12px; }
+  .stat b { color:var(--uma-primary-dark); }
+  .stat b { display:block; font-size:20px; margin-top:4px; }
+
+  /* composition */
+  .bar { height:10px; background:var(--soft); border-radius:6px; overflow:hidden; }
+  .bar > span { display:block; height:100%; background:var(--gradient); }
+
+  /* staff */
+  .staff-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:12px; }
+  .staff { display:flex; gap:12px; align-items:center; background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px; }
+  .staff.owner { background:var(--soft); border-color:var(--line-strong); }
+  .staff .avatar { width:52px; height:52px; }
+  .staff .info { flex:1; min-width:0; }
+  .staff .info b { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .role-badge { display:inline-block; margin-top:2px; padding:2px 8px; border-radius:999px; font-size:12px; font-weight:700; background:var(--soft); color:var(--uma-primary-dark); }
+  .staff.owner .role-badge { background:var(--gradient); color:#fff; }
+
+  /* wins */
+  .official-tag { background:color-mix(in srgb, var(--uma-primary) 14%, #fff); color:var(--uma-primary-dark); font-weight:700; }
+  .carousel { position:relative; min-width:0; --carousel-gap:12px; }
+  .carousel-track { display:flex; gap:var(--carousel-gap); overflow-x:auto; scroll-snap-type:x mandatory; scroll-behavior:smooth; padding:4px 2px 10px; scrollbar-width:none; }
+  .carousel-track::-webkit-scrollbar { display:none; }
+  .carousel-track:focus-visible { outline:none; box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 24%, transparent); border-radius:12px; }
+  .carousel-btn { position:absolute; top:calc(50% - 20px); z-index:2; width:40px; height:40px; border-radius:50%; padding:0; font-size:22px; line-height:1; background:#fff; box-shadow:var(--shadow-card); }
+  .carousel-btn.prev { left:-8px; }
+  .carousel-btn.next { right:-8px; }
+  .carousel-btn:disabled { opacity:0; pointer-events:none; }
+  .race-card { flex:0 0 calc((100% - 4 * var(--carousel-gap)) / 5); scroll-snap-align:start; background:#fff; border:1px solid var(--line); border-radius:12px; overflow:hidden; display:flex; flex-direction:column; transition:border-color .18s ease, box-shadow .18s ease; }
+  .race-card:hover { border-color:var(--line-strong); box-shadow:var(--shadow-card); }
+  .race-art { position:relative; aspect-ratio:2/1; background:var(--soft); } /* thumbnails are 512x256 */
+  .race-art img { width:100%; height:100%; object-fit:contain; display:block; }
+  .race-grade { position:absolute; top:8px; left:8px; background:var(--gradient); color:#fff; font-weight:700; font-size:12px; padding:2px 10px; border-radius:999px; }
+  .race-body { min-width:0; padding:10px 12px 8px; display:grid; gap:2px; }
+  .race-body h3 { margin:0; font-size:15px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .race-meta, .race-winner b { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .race-meta { color:var(--uma-primary-dark); font-size:13px; font-weight:600; }
+  .race-winner { display:flex; gap:8px; align-items:center; padding:8px 12px; margin-top:auto; border-top:1px solid var(--line); background:var(--soft); }
+  .race-winner .avatar { width:32px; height:32px; font-size:16px; }
+  .race-winner .who { flex:1; min-width:0; }
+  .race-winner .who small { display:block; color:var(--muted); }
+  .race-winner .trophy { font-size:18px; }
+  @media (max-width:900px) { .race-card { flex-basis:calc((100% - 2 * var(--carousel-gap)) / 3); } }
+  @media (max-width:600px) { .race-card { flex-basis:calc((100% - var(--carousel-gap)) / 2); } }
+  .modal.wide { width:min(1000px,100%); }
+  .history-grid { overflow:auto; padding:0 18px 20px; display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:12px; }
+  .history-grid .race-card { flex:none; }
+
+  /* member detail modal */
+  .modal.xwide { width:min(1120px,100%); max-height:94vh; }
+  .member-head { display:flex; gap:16px; align-items:center; padding:18px 24px 12px; border-bottom:1px solid var(--line); }
+  .member-head .avatar { width:68px; height:68px; }
+  .member-head h2 { margin:0; font-size:22px; }
+  .member-head .meta { display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; }
+  .member-head .spacer { flex:1; }
+  .member-head .fans { text-align:right; }
+  .member-head .fans b { display:block; font-size:20px; color:var(--uma-primary-dark); }
+  .member-body { overflow:auto; padding:16px 24px 24px; display:grid; gap:16px; }
+  .dgrid { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:16px; }
+  .dgrid.even { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+  @media (max-width:860px) { .dgrid, .dgrid.even { grid-template-columns:minmax(0,1fr); } }
+  .dsec { border:1px solid var(--line); border-radius:12px; padding:14px 16px; background:#fff; min-width:0; }
+  .dsec h3 { margin:0 0 10px; font-size:15px; display:flex; align-items:center; gap:8px; }
+  .dsec h3 small { font-weight:500; color:var(--muted); font-size:12px; }
+  /* ---- profile-page look (from profilePage.css / density.css) ---- */
+  .dsec.panel { padding:18px 20px 20px; border-radius:14px; display:flex; flex-direction:column; gap:14px; }
+  .panel-head { display:grid; gap:2px; }
+  .panel-head .kicker { color:var(--uma-primary-dark); font-size:11px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; line-height:1.2; }
+  .panel-head h3 { margin:0; font-size:18px; font-weight:700; line-height:1.3; color:var(--uma-ink); }
+  .stat-overview { display:grid; grid-template-columns:200px minmax(0,1fr); gap:18px; align-items:center; }
+  .stat-radar { width:100%; max-width:200px; justify-self:center; overflow:visible; }
+  .stat-radar-outline { fill:#fff; stroke:color-mix(in srgb, var(--uma-primary-dark) 53%, #000); stroke-width:1.6; stroke-linejoin:round; }
+  .stat-radar-ring { fill:none; stroke:color-mix(in srgb, var(--uma-primary) 25%, #fff); stroke-width:1; }
+  .stat-radar-area { fill:color-mix(in srgb, var(--uma-primary) 72%, transparent); stroke:var(--uma-primary-dark); stroke-width:1.6; stroke-linejoin:round; }
+  .stat-radar-total { fill:#fff; stroke:color-mix(in srgb, var(--uma-primary-dark) 43%, #000); stroke-width:4px; paint-order:stroke; font-size:44px; font-weight:700; }
+  .stat-overview-list { display:grid; gap:8px; margin:0; padding:0; list-style:none; }
+  .stat-overview-row { display:grid; grid-template-columns:38px minmax(0,1fr) auto 34px; align-items:center; gap:11px; padding:7px 14px 7px 9px; border:1px solid color-mix(in srgb, var(--uma-primary) 23%, #fff); border-radius:10px; background:#fff; }
+  .stat-overview-icon { display:grid; place-items:center; width:38px; height:38px; border-radius:11px; }
+  .stat-overview-icon img { width:25px; height:25px; }
+  .stat-overview-body { display:grid; gap:5px; min-width:0; }
+  .stat-overview-name { font-size:14px; font-weight:600; line-height:1.1; color:color-mix(in srgb, var(--uma-primary-dark) 60%, #000); }
+  .stat-overview-bar { display:block; height:5px; border-radius:999px; background:color-mix(in srgb, var(--uma-primary) 15%, #fff); overflow:hidden; }
+  .stat-overview-bar i { display:block; height:100%; border-radius:inherit; }
+  .stat-overview-row .grade-image { height:28px; width:auto; }
+  .stat-overview-value { font-size:20px; font-weight:700; line-height:1; text-align:right; color:#754321; }
+  .apt-groups { display:grid; gap:10px; }
+  .apt-group { display:grid; gap:8px; padding:10px 12px; border:1px solid var(--line-strong); border-radius:10px; background:color-mix(in srgb, var(--uma-bg-soft) 55%, #fff); }
+  .apt-group-title { display:flex; align-items:center; gap:8px; color:var(--uma-primary-dark); font-size:13px; font-weight:700; }
+  .apt-group-title::after { content:""; flex:1; height:1px; background:var(--line-strong); }
+  .apt-group-items { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
+  .apt-group[data-count="2"] .apt-group-items { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .aptitude-item { display:flex; align-items:center; justify-content:space-between; gap:4px; min-height:40px; padding:4px 8px; border:1px solid var(--line-strong); border-radius:10px; background:#fff; }
+  .aptitude-label-group { display:flex; align-items:center; gap:7px; min-width:0; }
+  .aptitude-icon { display:grid; flex:none; place-items:center; width:22px; height:22px; border-radius:8px; background:color-mix(in srgb, var(--uma-primary) 11%, #fff); font-size:13px; line-height:1; }
+  .apt-group[data-count="4"] .aptitude-icon { display:none; }
+  .aptitude-name { font-size:13px; font-weight:600; }
+  .aptitude-grade-image { height:24px; width:auto; }
+  @media (max-width:700px) { .stat-overview { grid-template-columns:1fr; } .apt-group-items { grid-template-columns:repeat(2,minmax(0,1fr)); } .apt-group[data-count="4"] .aptitude-icon { display:grid; } }
+  .skill-loadout-list { display:grid; gap:7px; }
+  .skill-loadout-item { display:flex; align-items:center; gap:10px; min-height:53px; padding:7px 10px; border:1px solid color-mix(in srgb, var(--uma-primary) 26%, #fff); border-radius:10px; background:color-mix(in srgb, var(--uma-primary) 7%, #fff); }
+  .skill-loadout-slot { display:grid; place-items:center; flex:none; width:30px; height:30px; border-radius:9px; background:color-mix(in srgb, var(--uma-primary) 87%, #000); color:#fff; font-weight:700; }
+  .skill-icon-box { display:grid; place-items:center; flex:none; width:44px; height:44px; border-radius:12px; background:var(--uma-bg-soft); box-shadow:0 1px 3px #1f2a2214; font-size:22px; }
+  .skill-loadout-name { flex:1; min-width:0; color:var(--uma-ink); font-weight:700; font-size:13px; }
+  .skill-loadout-name small { display:block; color:var(--muted); font-weight:500; font-size:11px; }
+  .skill-loadout-cd { flex:none; background:var(--uma-bg-soft); color:var(--uma-primary-dark); border-radius:10px; padding:5px 8px; font-size:12px; font-weight:700; }
+  .zone-image-frame { width:100%; height:200px; overflow:hidden; background:#ddd; border-radius:10px; }
+  .zone-main-image { width:100%; height:100%; object-fit:cover; display:block; }
+  .zone-name-row h4 { margin:0; color:#815758; font-size:20px; font-weight:600; line-height:1.4; }
+  .zone-divider { height:5px; border-radius:999px; background:#b79ba3; margin:2px 0 4px; }
+  .zone-summary { color:#815758; font-size:16px; font-weight:700; line-height:1.65; }
+  .kpis { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:8px; }
+  @media (max-width:860px) { .kpis { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+  .kpi { background:var(--soft); border-radius:10px; padding:8px 10px; }
+  .kpi span { display:block; font-size:12px; color:var(--muted); }
+  .kpi b { font-size:18px; color:var(--uma-primary-dark); }
+  .seg { display:inline-flex; border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  .seg button { border:0; border-radius:0; background:#fff; padding:5px 12px; font-size:13px; }
+  .seg button.on { background:var(--gradient); color:#fff; font-weight:700; }
+  .chart { width:100%; height:auto; display:block; }
+  .chart text { font-size:10px; fill:var(--muted); }
+  .chart .grid { stroke:var(--line); stroke-width:1; }
+  .dist-row { display:grid; grid-template-columns:54px 1fr 30px; gap:8px; align-items:center; margin:6px 0; font-size:13px; }
+  .dist-row .bar { height:12px; }
+  .cond-row { display:grid; grid-template-columns:64px 1fr; gap:10px; align-items:center; margin:6px 0; font-size:13px; }
+  .cond-row small { color:var(--muted); display:block; }
+  .cond-row .bar { height:10px; margin-top:3px; }
+  .race-list { display:grid; gap:6px; }
+  .rrow { display:grid; grid-template-columns:22px minmax(0,1fr) 90px 44px 70px; gap:10px; align-items:center; padding:6px 10px; border:1px solid var(--line); border-radius:10px; cursor:pointer; }
+  .rrow.head { padding-block:0; border-color:transparent; cursor:default; color:var(--muted); font-size:12px; }
+  .rrow .date { font-size:13px; font-variant-numeric:tabular-nums; }
+  .rrow .rank { justify-self:center; }
+  .rrow .score { text-align:right; font-weight:700; font-variant-numeric:tabular-nums; }
+  .rrow.picked { border-color:var(--accent); background:var(--soft); }
+  .rrow .nm { min-width:0; }
+  .rrow .nm b { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .type-badge { font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; background:var(--soft); color:var(--uma-primary-dark); }
+  .type-badge.practice { background:#f1f1f1; color:#777; }
+  .place { display:grid; place-items:center; width:34px; height:34px; border-radius:50%; font-weight:800; background:#eee; color:#555; }
+  .place.p1 { background:var(--uma-gold); color:#4a3500; }
+  .place.p2 { background:#cfd5db; color:#37424d; }
+  .place.p3 { background:#d9a577; color:#4a2b0e; }
+  .cmp-grid { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:16px; }
+  @media (max-width:860px) { .cmp-grid { grid-template-columns:minmax(0,1fr); } }
+  table.cmp { width:100%; border-collapse:collapse; font-size:13px; }
+  table.cmp th, table.cmp td { padding:7px 8px; border-bottom:1px solid var(--line); text-align:left; cursor:default; }
+  table.cmp th { color:var(--muted); font-weight:600; }
+  table.cmp th.a { color:var(--uma-primary-dark); }
+  table.cmp th.b { color:#d6336c; }
+  table.cmp td.better { font-weight:800; color:#2b7a1f; background:color-mix(in srgb, #65b846 12%, #fff); }
+  .cmp-note { margin-top:8px; padding:8px 10px; border-radius:10px; background:var(--soft); font-size:13px; }
+  .legend { display:flex; gap:14px; flex-wrap:wrap; font-size:12px; margin-bottom:4px; }
+  .legend i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; }
+  .empty { color:var(--muted); padding:8px 0; }
+
+  /* toolbar */
+  .toolbar input[type=search] { min-width:220px; }
+
+  /* cards */
+  .member-list { display:grid; gap:10px; }
+  .member-row { display:grid; grid-template-columns:minmax(0,25fr) minmax(0,40fr) minmax(0,35fr); gap:16px; align-items:center; background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px 16px; transition:border-color .18s ease, box-shadow .18s ease; }
+  .member-row { cursor:pointer; }
+  .member-row:focus-visible { outline:none; box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 24%, transparent); }
+  .member-row:hover { border-color:var(--line-strong); box-shadow:var(--shadow-card); }
+  .member-row .id { display:flex; gap:12px; align-items:center; min-width:0; }
+  .member-row .id .name { font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .member-row .col-title { display:block; font-size:11px; font-weight:700; letter-spacing:.04em; color:var(--muted); margin-bottom:6px; }
+  .chips { display:flex; flex-wrap:nowrap; gap:6px; align-items:flex-end; }
+  .apt-item { display:grid; gap:2px; }
+  .apt-item small { font-size:10px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); padding-left:6px; }
+  .chip { display:inline-flex; align-items:center; gap:4px; padding:3px 7px 3px 5px; border-radius:999px; background:var(--soft); font-weight:700; font-size:13px; white-space:nowrap; }
+  .chip .chip-icon { width:18px; height:18px; object-fit:contain; }
+  .chip .chip-label { font-weight:600; color:var(--uma-primary-dark); }
+  .chip .grade { height:20px; width:auto; }
+  @media (max-width:1040px) { .member-row { grid-template-columns:minmax(0,1fr); } .chips { flex-wrap:wrap; } }
+  .member { background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px; display:grid; gap:8px; position:relative; }
+  .member:hover { border-color:var(--line-strong); box-shadow:var(--shadow-card); }
+  .member .head { display:flex; gap:10px; align-items:center; }
+  .avatar img { width:100%; height:100%; border-radius:50%; object-fit:cover; object-position:top; }
+  .avatar { overflow:hidden; width:44px; height:44px; border-radius:50%; background:color-mix(in srgb, var(--accent) 22%, #fff); display:grid; place-items:center; font-size:20px; flex:none; }
+  .member .name { font-weight:600; }
+  .member .tags { display:flex; gap:6px; flex-wrap:wrap; }
+
+  button.profile-link { background:transparent; border:0; padding:0; color:var(--uma-primary); font-size:12px; font-weight:700; justify-self:start; }
+  button.profile-link:hover { text-decoration:underline; }
+
+  /* table */
+  table { width:100%; border-collapse:collapse; }
+  th, td { text-align:left; padding:8px; border-bottom:1px solid var(--line); }
+  th { cursor:pointer; color:var(--muted); font-weight:600; user-select:none; }
+  th.active { color:var(--text); }
+
+
+  /* invitations */
+  .invite-row { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--line); }
+  .api-tag { display:inline-block; padding:2px 8px; border-radius:999px; border:1px dashed var(--warn); color:var(--warn); font-size:11px; font-weight:700; white-space:nowrap; }
+  .hidden { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+
+  <!-- 5. Team identity -->
+  <section class="identity">
+    <div class="emblem">🏇</div>
+    <div style="flex:1">
+      <h1 id="teamName">Starlight Stable</h1>
+      <div class="motto">"Every step, a new record."</div>
+      <span class="api-tag" title="ยังไม่มีใน backend">ชื่อทีม · คำขวัญ · Rank: ต้องเพิ่ม API</span>
+    </div>
+    <button type="button" class="rank-box" id="rankBtn" title="ดูเกณฑ์ Rank ทั้งหมด" aria-haspopup="dialog">
+      <img id="rankIcon" alt="" width="72" height="72">
+      <div class="rank-info">
+        <b id="rankLabel"></b>
+        <div class="bar"><span id="rankProgress" style="width:0%"></span></div>
+        <small class="muted" id="rankNext"></small>
+      </div>
+    </button>
+    <button id="editTeam">แก้ไขทีม</button>
+  </section>
+
+  <!-- 1. Summary strip -->
+  <section>
+    <div class="stats">
+      <div class="stat"><span class="muted">สมาชิก</span><b id="sCount">-</b></div>
+      <div class="stat"><span class="muted">แฟนคลับรวม</span><b id="sFans">-</b></div>
+    </div>
+  </section>
+
+  <!-- Trainer staff -->
+  <section>
+    <div class="row" style="margin-bottom:12px">
+      <h2 style="margin:0">ทีมงาน Trainer</h2>
+      <span class="api-tag" title="ยังไม่มีใน backend">ต้องเพิ่ม API</span>
+      <span class="spacer"></span>
+      <button id="addAssistant">+ เพิ่มผู้ช่วย</button>
+    </div>
+    <div id="staffList" class="staff-grid"></div>
+  </section>
+
+  <!-- 4 + 2 + 8 + 9: Roster -->
+  <section>
+    <div class="row toolbar" style="margin-bottom:12px">
+      <h2 style="margin:0">สมาชิก</h2>
+      <span class="badge" id="memberCount"></span>
+      <span class="api-tag" title="ยังไม่มีใน backend">วันเข้าร่วม: ต้องเพิ่ม field ใน API</span>
+      <span class="spacer"></span>
+      <input type="search" id="search" placeholder="ค้นหาสมาชิก...">
+      <select id="sort">
+        <option value="joined">วันเข้าร่วม</option>
+        <option value="username">ชื่อ</option>
+        <option value="fans">แฟนคลับ</option>
+      </select>
+      <button id="viewToggle">สลับเป็นตาราง</button>
+      <button id="exportCsv">Export CSV</button>
+      <button class="primary" id="inviteBtn">+ เชิญเข้าทีม</button>
+    </div>
+
+    <div id="cardView" class="member-list"></div>
+    <div id="tableView" class="hidden" style="overflow-x:auto">
+      <table>
+        <thead><tr id="tableHead"></tr></thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Team wins by course -->
+  <section>
+    <div class="row" style="margin-bottom:12px">
+      <h2 style="margin:0">สนามที่ทีมชนะมาแล้ว</h2>
+      <span class="badge" id="winsBadge"></span>
+      <span class="spacer"></span>
+      <span class="badge official-tag">นับเฉพาะรายการทางการ (Official)</span>
+      <button type="button" id="winsHistoryBtn">ดูประวัติเต็ม</button>
+    </div>
+    <div class="carousel">
+      <button type="button" class="carousel-btn prev" id="winsPrev" aria-label="ก่อนหน้า">‹</button>
+      <div id="winsList" class="carousel-track" tabindex="0" aria-label="รายการที่ทีมชนะ"></div>
+      <button type="button" class="carousel-btn next" id="winsNext" aria-label="ถัดไป">›</button>
+    </div>
+  </section>
+
+  <!-- 4. Pending invitations -->
+  <section>
+    <h2>คำเชิญที่รอตอบรับ <span class="api-tag" title="ยังไม่มีใน backend">ต้องเพิ่ม API: list / cancel</span></h2>
+    <div id="invites"></div>
+  </section>
+</main>
+
+<div class="modal-backdrop hidden" id="rankModal" role="presentation">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="rankModalTitle">
+    <header>
+      <h2 id="rankModalTitle">เกณฑ์ Team Rank</h2>
+      <button type="button" id="rankModalClose" aria-label="ปิด">×</button>
+    </header>
+    <div class="sub" id="rankModalSub"></div>
+    <div class="rank-list" id="rankList"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="historyModal" role="presentation">
+  <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="historyModalTitle">
+    <header>
+      <h2 id="historyModalTitle">ประวัติชัยชนะทั้งหมด</h2>
+      <button type="button" id="historyModalClose" aria-label="ปิด">×</button>
+    </header>
+    <div class="sub" id="historyModalSub"></div>
+    <div class="history-grid" id="historyGrid"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="memberModal" role="presentation">
+  <div class="modal xwide" role="dialog" aria-modal="true" aria-labelledby="memberModalTitle">
+    <header class="member-head" id="memberHead"></header>
+    <div class="member-body" id="memberBody"></div>
+  </div>
+</div>
+
+<script>
+// ---- mock data (prototype only) ----
+// Shapes follow UmaDnDBot/api_server.py so each block can be swapped for a fetch.
+// Fields marked [NEW API] do not exist in the backend yet.
+const MOB_AVATAR_DIR = "file:///D:/UmaCommuBot/UmaBotApp/uma-dashboard-ui/public/mobs/";
+const TRAINER_ID = "mock-trainer";
+
+// GET /player/{user_id}  (flat stats + aptitudes, skill_slot_1..4, zone)
+// Stats/aptitudes start from the legend presets in mob_presets.py; aptitudes and fans are invented.
+function player(user_id, username, avatar, fans, joined_at, st, ap, skills, zone) {
+  const [speed, stamina, power, gut, wit] = st;
+  const [turf, dirt, sprint, mile, medium, long, front, pace, late, end_style] = ap;
+  const [skill_slot_1 = null, skill_slot_2 = null, skill_slot_3 = null, skill_slot_4 = null] = skills;
+  return { user_id, username, profile_image_url: MOB_AVATAR_DIR + avatar, fans,
+    joined_at, // [NEW API] trainer_teams.joined_at is stored but not returned
+    speed, stamina, power, gut, wit, turf, dirt, sprint, mile, medium, long, front, pace, late, end_style,
+    skill_slot_1, skill_slot_2, skill_slot_3, skill_slot_4, zone };
+}
+const zoneOf = (name, points, build) => ({ name, image_url: null, points, build });
+const PLAYERS = [
+  player("mock-1", "Special Week", "special_week.webp", 42500, "2026-01-03", [6, 5, 4, 3, 3], [8, 3, 4, 7, 8, 6, 5, 8, 4, 2], ["acc_007", "acc_010", "vel_001", "vel_007"], zoneOf("Shooting Star", 5, { flat: 1, add_dkh: 4 })),
+  player("mock-2", "Silent Suzuka", "silent_suzuka.webp", 31800, "2026-02-14", [8, 6, 6, 1, 2], [8, 4, 6, 8, 7, 4, 8, 6, 3, 2], ["acc_008", "utl_001", "vel_013", "rec_005"], zoneOf("I'm Not Giving up the Lead!", 5, { race_speed: 3, modify_current_speed: 2 })),
+  player("mock-3", "Oguri Cap", "oguri_cap.webp", 26400, "2026-03-01", [5, 4, 6, 1, 4], [6, 8, 4, 7, 8, 5, 3, 5, 8, 4], ["acc_003", "unique_003", "vel_011", "vel_007"], zoneOf("Grey Phantom", 5, { add_dkh: 3, modify_current_speed: 2 })),
+  player("mock-4", "Tamamo Cross", "tamamo_cross.webp", 11200, "2026-04-22", [4, 4, 7, 3, 1], [8, 5, 3, 7, 8, 6, 2, 4, 8, 5], ["acc_003", "rec_010", "vel_016", "vel_031"], zoneOf("Now That's White Lightning!", 5, { add_dkh: 2, cap_floor: 3 })),
+  player("mock-5", "Tokai Teio", "tokai_teio.png", 17900, "2026-05-09", [3, 4, 6, 3, 4], [8, 4, 5, 8, 7, 6, 4, 8, 5, 3], ["unique_013", "vel_021", "vel_016", "rec_001"], zoneOf("Certain Victory", 5, { add_dkh: 3, cap_floor: 2 })),
+  // newly recruited: starter loadout (DEFAULT_PLAYER_SKILL_SLOTS), no zone yet, fans still at default 1
+  player("mock-6", "Haru Urara", "rookie_end.webp", 1, "2026-12-01", [2, 2, 1, 3, 1], [3, 7, 6, 5, 2, 1, 1, 3, 6, 4], ["rec_010", "rec_011", "vel_023", "vel_024"], zoneOf("Default Zone", 5, {})),
+];
+const playerById = (id) => PLAYERS.find((p) => p.user_id === id);
+
+// GET /trainer/{trainer_user_id}/team
+const teamResponse = {
+  members: PLAYERS.map((p) => ({ user_id: p.user_id, username: p.username, image_url: p.profile_image_url, fans: p.fans })),
+  fans: PLAYERS.reduce((a, p) => a + p.fans, 0),
+};
+// roster = team response merged with each member's GET /player/{id}
+let members = teamResponse.members.map((m, order) => ({ ...playerById(m.user_id), ...m, order }));
+
+// Skill catalog (utils/skill/skill_presets.py): [name, cooldown, cost]
+const SKILL_INFO = {
+  acc_003: ["On Your Left!", 8, 80], acc_007: ["Neck and Neck", 8, 80], acc_008: ["Runaway", 99, 80], acc_010: ["Nimble Navigator", 8, 60],
+  rec_001: ["Swinging Maestro", 8, 50], rec_005: ["Breath of Fresh Air", 8, 50], rec_010: ["Corner Recovery", 8, 50], rec_011: ["Straightaway Recovery", 8, 50],
+  unique_003: ["Triumphant Pulse", 8, 100], unique_013: ["Radiant Star", 8, 120], utl_001: ["Concentration", 20, 40],
+  vel_001: ["Professor of Curvature", 8, 80], vel_007: ["Beeline Burst", 8, 80], vel_011: ["In Body and Mind", 8, 80], vel_013: ["Tail Nine", 8, 60],
+  vel_016: ["Homestretch Haste", 20, 60], vel_021: ["Unstoppable", 8, 80], vel_023: ["Corner Adept", 8, 60], vel_024: ["Straightaway Adept", 8, 60], vel_031: ["Outer Swell", 8, 60],
+};
+
+// Race presets (utils/race/presets/*.py). turns = len(path), fans_required = fans.required
+const RACE_PRESET = {
+  JapanCup: { name: "Japan Cup (GI)", track: "turf", distance: "medium", distance_m: 2400, venue: "Tokyo", turns: 12, fans_required: 25000 },
+  ArimaKinen: { name: "Arima Kinen (GI)", track: "turf", distance: "long", distance_m: 2500, venue: "Nakayama", turns: 16, fans_required: 25000 },
+  MileChampionship: { name: "Mile Championship (GI)", track: "turf", distance: "mile", distance_m: 1600, venue: "Kyoto", turns: 8, fans_required: 15000 },
+  TennoShoSpring: { name: "Tenno Sho (Spring) (GI)", track: "turf", distance: "long", distance_m: 3200, venue: "Kyoto", turns: 16, fans_required: 20000 },
+  JapanDirtDerby: { name: "Japan Dirt Derby (GI)", track: "dirt", distance: "medium", distance_m: 2000, venue: "Ooi", turns: 12, fans_required: 4000 },
+  TakamatsunomiyaKinen: { name: "Takamatsunomiya Kinen (GI)", track: "turf", distance: "sprint", distance_m: 1200, venue: "Chukyo", turns: 8, fans_required: 15000 },
+  JapaneseDerby: { name: "Tokyo Yushun (Japanese Derby) (GI)", track: "turf", distance: "medium", distance_m: 2400, venue: "Tokyo", turns: 12, fans_required: 6000 },
+  SatsukiSho: { name: "Satsuki Sho (GI)", track: "turf", distance: "medium", distance_m: 2000, venue: "Nakayama", turns: 12, fans_required: 4500 },
+  OkaSho: { name: "Oka Sho (GI)", track: "turf", distance: "mile", distance_m: 1600, venue: "Hanshin", turns: 8, fans_required: 4500 },
+  TeioSho: { name: "Teio Sho (GI)", track: "dirt", distance: "medium", distance_m: 2000, venue: "Ooi", turns: 12, fans_required: 12000 },
+  AobaSho: { name: "Aoba Sho (GII)", track: "turf", distance: "medium", distance_m: 2400, venue: "Tokyo", turns: 12, fans_required: 1800 },
+  Debut: { name: "Debut", track: "Turf", distance: "mile", distance_m: 1600, venue: "Special", turns: 8, fans_required: 0 },
+};
+
+function mulberry32(a) {
+  return () => {
+    a |= 0; a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// One shared pool of completed races, so team wins, member history and compare always agree.
+// RACE_DETAILS mirrors GET /race-history/{race_id}: { race, participants, turns, actions }
+const FIELD_SIZE = 8; // invented; real field size depends on who joins the room
+const STYLE_KEYS = ["front", "pace", "late", "end_style"];
+const MOB_NAMES = ["Mejiro McQueen", "Gold Ship", "Vodka", "Daiwa Scarlet", "Rice Shower", "Symboli Rudolf", "Maruzensky", "Grass Wonder"];
+function bestKey(obj, keys) { return keys.reduce((a, k) => (obj[k] > obj[a] ? k : a), keys[0]); }
+function buildRaces() {
+  const rng = mulberry32(20261215);
+  const keys = Object.keys(RACE_PRESET);
+  const date = new Date("2026-12-13T12:00:00Z");
+  const out = [];
+  for (let i = 0; i < 48; i++) {
+    const stage_key = keys[i % keys.length];
+    const preset = RACE_PRESET[stage_key];
+    const race_id = `mock-race-${i + 1}`;
+    const record_type = i % 4 === 3 ? "practice" : "official";
+    const finished_at = date.toISOString();
+    // members who had already joined the team, one or two per race
+    // official registration rejects a trainee below fans_required (create_race_registration_request)
+    const joined = PLAYERS.filter((p) => p.joined_at <= finished_at.slice(0, 10)
+      && (record_type !== "official" || p.fans >= preset.fans_required));
+    const entrants = [];
+    for (let k = 0; k < Math.min(joined.length, 1 + (i % 2)); k++) entrants.push(joined[(i + k * 3) % joined.length]);
+    const field = entrants.map((p) => ({ participant_id: p.user_id, uma_id: p.user_id, uma_name: p.username, trainer_id: TRAINER_ID, participant_type: "uma",
+      running_style: bestKey(p, STYLE_KEYS),
+      power: (p.speed + p.power) / 2 + (p[preset.track.toLowerCase()] + p[preset.distance]) / 4, stamina: 800 + 100 * p.stamina }));
+    // some history includes a trainee who has since left the team
+    if (i % 12 === 6) field.push({ participant_id: "mock-left", uma_id: "mock-left", uma_name: "Mejiro Ramonu", trainer_id: TRAINER_ID, participant_type: "uma", running_style: "pace", power: 14, stamina: 1300 });
+    for (let k = 0; field.length < FIELD_SIZE; k++) {
+      const name = MOB_NAMES[(i + k) % MOB_NAMES.length];
+      field.push({ participant_id: `mob_${k}`, uma_id: null, uma_name: name, trainer_id: null, participant_type: "mob", running_style: STYLE_KEYS[k % 4], power: 6.5 + rng() * 2, stamina: 1200 });
+    }
+    const turns = [], actions = [];
+    const score = new Map(field.map((f) => [f.participant_id, 0]));
+    const stamina = new Map(field.map((f) => [f.participant_id, f.stamina]));
+    for (let turn_number = 1; turn_number <= preset.turns; turn_number++) {
+      field.forEach((f) => score.set(f.participant_id, score.get(f.participant_id) + Math.round(20 + f.power * 4 + rng() * 40)));
+      const order = [...field].sort((a, b) => score.get(b.participant_id) - score.get(a.participant_id));
+      field.forEach((f) => {
+        const stamina_before = stamina.get(f.participant_id);
+        const stamina_after = Math.max(0, stamina_before - Math.round(40 + rng() * 60));
+        stamina.set(f.participant_id, stamina_after);
+        turns.push({ race_id, participant_id: f.participant_id, turn_number, position: order.indexOf(f) + 1, score_after: score.get(f.participant_id), stamina_before, stamina_after });
+      });
+    }
+    entrants.forEach((p) => {
+      const slots = [p.skill_slot_1, p.skill_slot_2, p.skill_slot_3, p.skill_slot_4].filter(Boolean);
+      slots.filter(() => rng() < 0.65).forEach((skill_id) => actions.push({ race_id, participant_id: p.user_id, turn_number: 2 + Math.floor(rng() * (preset.turns - 2)), action_type: "skill", action_data: { skill_id } }));
+      if (Object.keys(p.zone.build).length && rng() < 0.8) actions.push({ race_id, participant_id: p.user_id, turn_number: preset.turns - Math.floor(rng() * 3), action_type: "zone", action_data: { zone_name: p.zone.name } });
+    });
+    const ranked = [...field].sort((a, b) => score.get(b.participant_id) - score.get(a.participant_id));
+    const race = { race_id, stage_key, stage_name: preset.name, track: preset.track, distance: preset.distance, total_turns: preset.turns, record_type, finished_at };
+    const participants = ranked.map((f, k) => ({ participant_id: f.participant_id, uma_id: f.uma_id, uma_name: f.uma_name, trainer_id: f.trainer_id,
+      participant_type: f.participant_type, running_style: f.running_style, final_rank: k + 1, final_score: score.get(f.participant_id) }));
+    out.push({ race, participants, turns, actions });
+    date.setUTCDate(date.getUTCDate() - (5 + Math.floor(rng() * 5)));
+  }
+  return out; // newest first
+}
+const RACE_DETAILS = buildRaces();
+const raceDetail = (id) => RACE_DETAILS.find((d) => d.race.race_id === id);
+// GET /trainer/{id}/race-history and GET /player/{id}/race-history: flat rows, one per participant
+const historyRows = (column, value) => RACE_DETAILS.flatMap((d) => d.participants.filter((p) => p[column] === value).map((p) => ({ ...d.race, ...p })));
+
+const GRADE_DIR = "file:///D:/UmaCommuBot/UmaBotApp/uma-dashboard-ui/src/assets/grades/";
+const ZONE_IMG = "file:///D:/UmaCommuBot/UmaBotApp/uma-dashboard-ui/src/assets/bg/Profile_Zone.webp";
+const STAT_ICON_DIR = "file:///D:/UmaCommuBot/UmaBotApp/uma-dashboard-ui/src/assets/icons/";
+const STAT_META = {
+  speed: ["Speed", "Speed.webp"], stamina: ["Stamina", "Stamina.webp"], power: ["Power", "Power.webp"],
+  gut: ["Guts", "Gut.webp"], wit: ["Wit", "Wit.webp"],
+};
+const APT_LABELS = { turf: "Turf", dirt: "Dirt", sprint: "Sprint", mile: "Mile", medium: "Medium", long: "Long", front: "Front", pace: "Pace", late: "Late", end_style: "End" };
+
+// same thresholds as statLetter() in src/utils/grade.js
+function statLetter(v) {
+  v = Number(v) || 0;
+  return v >= 12 ? "UG" : v >= 11 ? "SSp" : v >= 10 ? "SS" : v >= 9 ? "Sp" : v >= 8 ? "S" : v >= 7 ? "A" : v >= 6 ? "B" : v >= 5 ? "C" : v >= 4 ? "D" : v >= 3 ? "E" : v >= 2 ? "F" : "G";
+}
+const avatarInner = (m) => m ? `<img src="${m.image_url}" alt="">` : "🐴";
+const gradeImg = (v) => `<img class="grade" src="${GRADE_DIR}${statLetter(v)}.webp" alt="${statLetter(v)}">`;
+
+const STAT_ORDER = ["speed", "stamina", "power", "gut", "wit"];
+function allStats(m) {
+  return STAT_ORDER.map((k) => [k, m[k]]);
+}
+const APT_GROUPS = [
+  ["Track", ["turf", "dirt"]],
+  ["Distance", ["sprint", "mile", "medium", "long"]],
+  ["Style", ["front", "pace", "late", "end_style"]],
+];
+// best aptitude of each group; ties keep the first in group order
+function bestAptitudes(m) {
+  return APT_GROUPS.map(([group, keys]) => {
+    const best = bestKey(m, keys);
+    return [group, best, m[best]];
+  });
+}
+// [surface, distance, style] labels; the backend has no single "style" field
+const aptSummary = (m) => bestAptitudes(m).map(([, k]) => APT_LABELS[k]);
+const STAT_SHORT = { speed: "SPD", stamina: "STA", power: "PWR", gut: "GUT", wit: "WIT" };
+const statChip = ([k, v]) => `<span class="apt-item"><small>${STAT_SHORT[k]}</small><span class="chip" title="${STAT_META[k][0]} ${v} (${statLetter(v)})"><img class="chip-icon" src="${STAT_ICON_DIR}${STAT_META[k][1]}" alt="${STAT_META[k][0]}">${v}${gradeImg(v)}</span></span>`;
+const aptChip = ([group, k, v]) => `<span class="apt-item"><small>${group}</small><span class="chip" title="${group}: ${APT_LABELS[k]} ${v} (${statLetter(v)})"><span class="chip-label">${APT_LABELS[k]}</span>${v}${gradeImg(v)}</span></span>`;
+
+// [NEW API] team_invitations rows exist, but there is no list or cancel endpoint
+let invites = [
+  { id: 101, trainee_user_id: "mock-7", username: "Agnes Tachyon", status: "pending", created_at: "2026-12-08 10:12:00" },
+  { id: 102, trainee_user_id: "mock-8", username: "Mejiro Dober", status: "pending", created_at: "2026-12-10 18:40:00" },
+];
+
+// [NEW API] a team has exactly one trainer_user_id today; assistants are not modelled
+let staff = [
+  { id: 1, name: "Trainer (ฉัน)", role: "owner" },
+  { id: 2, name: "Aoi Kiryuin", role: "assistant" },
+];
+
+const RACE_IMAGE_DIR = "file:///D:/UmaCommuBot/UmaBotApp/uma-dashboard-ui/src/assets/race_thumnail/";
+// same rule as getRaceImage() in utils/raceSchedule.js
+const raceImage = (r) => RACE_IMAGE_DIR + (/\(GII\)/.test(r.stage_name) ? "G2_race.webp" : /\(GIII\)/.test(r.stage_name) ? "G3_race.webp" : r.stage_key + ".webp");
+// grade lives only inside stage_name, e.g. "Japan Cup (GI)"
+const raceGrade = (r) => ({ GI: "G1", GII: "G2", GIII: "G3" })[(r.stage_name.match(/\((GI{1,3})\)/) || [])[1]] || "";
+const raceTitle = (r) => r.stage_name.replace(/\s*\(GI{1,3}\)$/, "");
+const raceCourse = (r) => {
+  const p = RACE_PRESET[r.stage_key];
+  return `${p.venue} · ${/dirt/i.test(r.track) ? "Dirt" : "Turf"} ${p.distance_m}m`;
+};
+const raceDate = (r) => r.finished_at.slice(0, 10);
+
+let view = "cards";
+let sortKey = "joined";
+let sortDir = 1;
+let search = "";
+
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => Number(n).toLocaleString();
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+const RANK_ICON_DIR = "file:///D:/UmaCommuBot/UmaBotApp/uma-dashboard-ui/src/assets/rank_icon/";
+const RANKS = ["G","G+","F","F+","E","E+","D","D+","C","C+","B","B+","A","A+","S","S+","SS","SS+","UG"];
+// min total team fans for each rank (index matches utx_txt_rank_NN.png)
+const RANK_MIN = [0,10000,25000,50000,80000,120000,170000,230000,300000,380000,470000,570000,680000,800000,950000,1100000,1300000,1500000,2000000];
+
+function teamRank(totalFans) {
+  let i = 0;
+  while (i + 1 < RANK_MIN.length && totalFans >= RANK_MIN[i + 1]) i++;
+  const next = RANK_MIN[i + 1];
+  const progress = next ? (totalFans - RANK_MIN[i]) / (next - RANK_MIN[i]) : 1;
+  return { index: i, label: RANKS[i], next: next ? RANKS[i + 1] : null, remaining: next ? next - totalFans : 0, progress };
+}
+
+function renderSummary() {
+  const total = members.reduce((a, m) => a + m.fans, 0);
+  $("sCount").textContent = members.length;
+  $("sFans").textContent = fmt(total);
+  const r = teamRank(total);
+  $("rankIcon").src = RANK_ICON_DIR + "utx_txt_rank_" + String(r.index).padStart(2, "0") + ".png";
+  $("rankLabel").textContent = "Team Rank " + r.label;
+  $("rankProgress").style.width = Math.round(r.progress * 100) + "%";
+  $("rankNext").textContent = r.next ? `อีก ${fmt(r.remaining)} fans ถึง ${r.next}` : "Rank สูงสุดแล้ว";
+}
+
+function visibleMembers() {
+  const q = search.trim().toLowerCase();
+  return members
+    .filter((m) => m.username.toLowerCase().includes(q))
+    .sort((a, b) => {
+      let r = 0;
+      const col = ["surface", "distance", "style"].indexOf(sortKey);
+      if (sortKey === "username") r = a.username.localeCompare(b.username);
+      else if (sortKey === "fans") r = a.fans - b.fans;
+      else if (col >= 0) r = aptSummary(a)[col].localeCompare(aptSummary(b)[col]);
+      else r = a.order - b.order; // server returns members ordered by joined_at
+      return r * sortDir;
+    });
+}
+
+function renderCards() {
+  $("cardView").innerHTML = visibleMembers().map((m) => `
+    <article class="member-row" role="button" tabindex="0" data-act="profile" data-id="${m.user_id}" aria-label="เปิดโปรไฟล์ ${esc(m.username)}">
+      <div class="id">
+        <div class="avatar">${avatarInner(m)}</div>
+        <div style="min-width:0">
+          <div class="name">${esc(m.username)}</div>
+          <div class="muted">${fmt(m.fans)} fans</div>
+        </div>
+      </div>
+      <div class="col"><span class="col-title">STATS</span><div class="chips">${allStats(m).map(statChip).join("")}</div></div>
+      <div class="col"><span class="col-title">APTITUDE</span><div class="chips">${bestAptitudes(m).map(aptChip).join("")}</div></div>
+    </article>`).join("") || `<p class="muted">ไม่พบสมาชิก</p>`;
+}
+
+function renderTable() {
+  const cols = [["username", "ชื่อ"], ["fans", "แฟนคลับ"], ["style", "สายถนัดสุด"], ["surface", "พื้นถนัดสุด"], ["distance", "ระยะถนัดสุด"], ["joined", "เข้าร่วม"]];
+  $("tableHead").innerHTML = cols.map(([k, label]) =>
+    `<th data-sort="${k}" class="${sortKey === k ? "active" : ""}">${label}${sortKey === k ? (sortDir > 0 ? " ▲" : " ▼") : ""}</th>`
+  ).join("");
+  $("tableBody").innerHTML = visibleMembers().map((m) => `
+    <tr>
+      <td>${esc(m.username)}</td><td>${fmt(m.fans)}</td>${[2, 0, 1].map((i) => `<td>${aptSummary(m)[i]}</td>`).join("")}
+      <td>${m.joined_at}</td>
+    </tr>`).join("");
+}
+
+function renderStaff() {
+  const order = { owner: 0, assistant: 1 };
+  $("staffList").innerHTML = [...staff].sort((a, b) => order[a.role] - order[b.role]).map((t) => `
+    <div class="staff ${t.role}">
+      <div class="avatar">🎓</div>
+      <div class="info">
+        <b>${esc(t.name)}</b>
+        <span class="role-badge">${t.role === "owner" ? "เจ้าของทีม" : "ผู้ช่วย Trainer"}</span>
+      </div>
+      ${t.role === "assistant" ? `<button data-remove-staff="${t.id}" title="ถอดผู้ช่วย">✕</button>` : ""}
+    </div>`).join("");
+}
+
+const CAROUSEL_LIMIT = 10; // latest wins in the carousel, ~5 visible at once
+
+function officialWins() {
+  return historyRows("trainer_id", TRAINER_ID)
+    .filter((r) => r.final_rank === 1 && r.record_type === "official")
+    .sort((x, y) => y.finished_at.localeCompare(x.finished_at));
+}
+
+function raceCardHtml(w) {
+  const m = members.find((x) => x.user_id === w.uma_id);
+  return `<article class="race-card">
+    <div class="race-art">
+      <img src="${raceImage(w)}" alt="${esc(w.stage_name)}" loading="lazy">
+      ${raceGrade(w) ? `<span class="race-grade">${raceGrade(w)}</span>` : ""}
+    </div>
+    <div class="race-body">
+      <h3 title="${esc(w.stage_name)}">${esc(raceTitle(w))}</h3>
+      <div class="race-meta">${esc(raceCourse(w))}</div>
+      <small class="muted">${raceDate(w)}</small>
+    </div>
+    <div class="race-winner">
+      <div class="avatar">${avatarInner(m)}</div>
+      <div class="who"><small>${m ? "ผู้ชนะ" : "ผู้ชนะ (ออกจากทีมแล้ว)"}</small><b>${esc(w.uma_name)}</b></div>
+      <span class="trophy">🏆</span>
+    </div>
+  </article>`;
+}
+
+function renderWins() {
+  const all = officialWins();
+  const courses = new Set(all.map((w) => RACE_PRESET[w.stage_key].venue));
+  $("winsBadge").textContent = `${all.length} ชัยชนะ · ${courses.size} สนาม`;
+  $("winsList").innerHTML = all.slice(0, CAROUSEL_LIMIT).map(raceCardHtml).join("") || `<p class="muted">ยังไม่มีชัยชนะในรายการทางการ</p>`;
+  updateCarouselButtons();
+}
+
+function updateCarouselButtons() {
+  const t = $("winsList");
+  $("winsPrev").disabled = t.scrollLeft <= 2;
+  $("winsNext").disabled = t.scrollLeft + t.clientWidth >= t.scrollWidth - 2;
+}
+function scrollCarousel(dir) {
+  const t = $("winsList");
+  t.scrollBy({ left: dir * (t.clientWidth + 12), behavior: "smooth" });
+}
+
+function renderInvites() {
+  $("invites").innerHTML = invites.length ? invites.map((i) => `
+    <div class="invite-row">
+      <div><b>${esc(i.username)}</b> <span class="muted">· ส่งเมื่อ ${i.created_at.slice(0, 10)}</span></div>
+      <button data-cancel="${i.id}">ยกเลิกคำเชิญ</button>
+    </div>`).join("") : `<p class="muted">ไม่มีคำเชิญที่รอ</p>`;
+}
+
+function render() {
+  renderSummary();
+  renderStaff();
+  $("memberCount").textContent = members.length + " คน";
+  $("cardView").classList.toggle("hidden", view !== "cards");
+  $("tableView").classList.toggle("hidden", view !== "table");
+  $("viewToggle").textContent = view === "cards" ? "สลับเป็นตาราง" : "สลับเป็นรายการ";
+  if (view === "cards") renderCards(); else renderTable();
+  renderWins();
+  renderInvites();
+}
+
+// ---- events ----
+document.addEventListener("click", (e) => {
+  const t = e.target;
+  const row = t.closest('[data-act="profile"]');
+  if (row) {
+    return openMemberModal(row.dataset.id);
+  }
+  if (t.dataset.removeStaff) {
+    const id = +t.dataset.removeStaff; const t2 = staff.find((x) => x.id === id);
+    if (t2 && confirm(`ถอด ${t2.name} ออกจากผู้ช่วย?`)) staff = staff.filter((x) => x.id !== id);
+    return render();
+  }
+  if (t.dataset.cancel) { invites = invites.filter((i) => i.id !== +t.dataset.cancel); return render(); }
+  if (t.dataset.sort) {
+    const k = t.dataset.sort;
+    if (sortKey === k) sortDir *= -1; else { sortKey = k; sortDir = 1; }
+    return render();
+  }
+});
+
+$("cardView").addEventListener("keydown", (e) => {
+  const row = e.target.closest('[data-act="profile"]');
+  if (row && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); row.click(); }
+});
+$("search").addEventListener("input", (e) => { search = e.target.value; render(); });
+$("sort").addEventListener("change", (e) => { sortKey = e.target.value; sortDir = sortKey === "fans" ? -1 : 1; render(); });
+$("viewToggle").addEventListener("click", () => { view = view === "cards" ? "table" : "cards"; render(); });
+$("winsPrev").addEventListener("click", () => scrollCarousel(-1));
+$("winsNext").addEventListener("click", () => scrollCarousel(1));
+$("winsList").addEventListener("scroll", updateCarouselButtons, { passive: true });
+$("winsList").addEventListener("keydown", (e) => {
+  if (e.key === "ArrowRight") { e.preventDefault(); scrollCarousel(1); }
+  if (e.key === "ArrowLeft") { e.preventDefault(); scrollCarousel(-1); }
+});
+window.addEventListener("resize", updateCarouselButtons);
+$("addAssistant").addEventListener("click", () => alert("[prototype] เปิด modal เลือก trainer มาเป็นผู้ช่วย"));
+$("inviteBtn").addEventListener("click", () => alert("[prototype] เลือกจาก GET /trainer/{id}/available-trainees แล้ว POST /trainer/invitations"));
+$("editTeam").addEventListener("click", () => {
+  const name = prompt("ชื่อทีม", $("teamName").textContent);
+  if (name) $("teamName").textContent = name;
+});
+$("exportCsv").addEventListener("click", () => {
+  const rows = [["username", "fans", "best_style", "best_surface", "best_distance", "joined_at"]];
+  visibleMembers().forEach((m) => { const [surface, distance, style] = aptSummary(m); rows.push([m.username, m.fans, style, surface, distance, m.joined_at]); });
+  const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv" }));
+  a.download = "team.csv";
+  a.click();
+});
+
+function rankIconUrl(i) { return RANK_ICON_DIR + "utx_txt_rank_" + String(i).padStart(2, "0") + ".png"; }
+
+function openRankModal() {
+  const total = members.reduce((a, m) => a + m.fans, 0);
+  const cur = teamRank(total);
+  $("rankModalSub").textContent = `แฟนคลับรวมของทีม ${fmt(total)} fans · ตอนนี้ Rank ${cur.label}`;
+  $("rankList").innerHTML = RANKS.map((label, i) => {
+    const min = RANK_MIN[i];
+    const max = RANK_MIN[i + 1];
+    const cls = i === cur.index ? "current" : i < cur.index ? "reached" : "";
+    const range = max ? `${fmt(min)} – ${fmt(max - 1)}` : `${fmt(min)}+`;
+    return `<div class="rank-row ${cls}">
+      <img src="${rankIconUrl(i)}" alt="">
+      <div><b>Rank ${label}</b>${i === cur.index ? "<small>Rank ปัจจุบัน</small>" : i < cur.index ? "<small>ผ่านแล้ว</small>" : `<small>อีก ${fmt(min - total)} fans</small>`}</div>
+      <div class="req">${range}<small>fans</small></div>
+    </div>`;
+  }).join("");
+  $("rankModal").classList.remove("hidden");
+  $("rankModalClose").focus();
+  const row = $("rankList").querySelector(".current");
+  if (row) row.scrollIntoView({ block: "center" });
+}
+function closeRankModal() { $("rankModal").classList.add("hidden"); $("rankBtn").focus(); }
+
+$("rankBtn").addEventListener("click", openRankModal);
+$("rankModalClose").addEventListener("click", closeRankModal);
+$("rankModal").addEventListener("mousedown", (e) => { if (e.target === $("rankModal")) closeRankModal(); });
+function openHistoryModal() {
+  const all = officialWins();
+  $("historyModalSub").textContent = `${all.length} รายการ · เฉพาะรายการทางการ (Official) เรียงจากใหม่ไปเก่า`;
+  $("historyGrid").innerHTML = all.map(raceCardHtml).join("");
+  $("historyModal").classList.remove("hidden");
+  $("historyModalClose").focus();
+}
+function closeHistoryModal() { $("historyModal").classList.add("hidden"); $("winsHistoryBtn").focus(); }
+$("winsHistoryBtn").addEventListener("click", openHistoryModal);
+$("historyModalClose").addEventListener("click", closeHistoryModal);
+$("historyModal").addEventListener("mousedown", (e) => { if (e.target === $("historyModal")) closeHistoryModal(); });
+
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  if (!$("memberModal").classList.contains("hidden")) closeMemberModal();
+  else if (!$("historyModal").classList.contains("hidden")) closeHistoryModal();
+  else if (!$("rankModal").classList.contains("hidden")) closeRankModal();
+});
+
+// ================= member detail modal =================
+const SKILL_TYPE = { acc: ["⚡", "Acceleration"], vel: ["🚀", "Velocity"], rec: ["💚", "Recovery"], utl: ["🛠", "Utility"], unique: ["✨", "Unique"] };
+// per-level values from systemGuideRules.json -> zoneValue
+const ZV = { flat: 20, add_dkh: 1, cap_floor: 3, self_heal_stamina: 10, modify_current_speed: 1, race_speed: 2, reduce_block_penalty: 10 };
+const ZONE_TEXT = {
+  flat: (t) => `เพิ่มแต้มผลรวม +${t}`,
+  add_dkh: (t) => `เพิ่มจำนวนลูกเต๋า d/kh +${t}`,
+  cap_floor: (t) => `เพิ่มค่าทอยขั้นต่ำและสูงสุด +${t}`,
+  self_heal_stamina: (t) => `ฟื้นฟู Stamina +${t}%`,
+  modify_current_speed: (t) => `เร่งความเร็วปัจจุบัน ${t} ครั้ง`,
+  race_speed: (t) => `เพิ่มเพดานความเร็วสูงสุด +${t}`,
+  reduce_block_penalty: (t) => `ลดโทษ Blocked ${t}% สำหรับ Run ถัดไป`,
+};
+const zoneLines = (build) => Object.entries(build).filter(([, lv]) => lv > 0).map(([k, lv]) => ZONE_TEXT[k](ZV[k] * lv));
+
+const BUCKET_LABEL = { sprint: "Sprint", mile: "Mile", medium: "Medium", long: "Long" };
+
+let detail = null; // { id, filter: "all" | "official" | "practice", picks: [race_id, race_id] }
+const detailMember = () => members.find((x) => x.user_id === detail.id);
+const memberHistory = () => historyRows("uma_id", detail.id); // newest first
+const detailRaces = () => memberHistory().filter((r) => detail.filter === "all" || r.record_type === detail.filter);
+const HISTORY_LIMIT = 10;
+const latestRaces = () => detailRaces().slice(0, HISTORY_LIMIT);
+function normalizePicks() {
+  const ids = latestRaces().map((r) => r.race_id);
+  detail.picks = detail.picks.filter((id) => ids.includes(id));
+  for (const id of ids) {
+    if (detail.picks.length >= 2) break;
+    if (!detail.picks.includes(id)) detail.picks.push(id);
+  }
+}
+
+const STAT_UI = {
+  speed: ["Speed", "Speed.webp", "#1ea7fd", "#daf4ff"],
+  stamina: ["Stamina", "Stamina.webp", "#ff4a0a", "#ffe3e4"],
+  power: ["Power", "Power.webp", "#ffc72c", "#fff0cf"],
+  gut: ["Guts", "Gut.webp", "#ec407a", "#ffe1eb"],
+  wit: ["Wit", "Wit.webp", "#69e08c", "#d9f7f1"],
+};
+// same geometry as StatRadar.jsx
+function radarSvg(m) {
+  const SIZE = 340, C = 170, R = 112, ICON_R = 144, BADGE = 20, n = STAT_ORDER.length;
+  const highest = Math.max(...STAT_ORDER.map((k) => m[k]));
+  const safeMax = Math.min(12, Math.max(8, highest));
+  const pt = (i, r) => {
+    const a = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+    return [C + r * Math.cos(a), C + r * Math.sin(a)];
+  };
+  const pts = (radii) => radii.map((r, i) => pt(i, r).map((c) => c.toFixed(1)).join(",")).join(" ");
+  const rings = [1, 2 / 3, 1 / 3].map((q) => `<polygon class="${q === 1 ? "stat-radar-outline" : "stat-radar-ring"}" points="${pts(STAT_ORDER.map(() => R * q))}"/>`).join("");
+  const axes = STAT_ORDER.map((_, i) => { const [x, y] = pt(i, R); return `<line class="stat-radar-ring" x1="${C}" y1="${C}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/>`; }).join("");
+  const area = pts(STAT_ORDER.map((k) => R * Math.min(1, m[k] / safeMax)));
+  const badges = STAT_ORDER.map((k, i) => {
+    const [x, y] = pt(i, ICON_R);
+    return `<g><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${BADGE}" fill="${STAT_UI[k][2]}"/><image href="${STAT_ICON_DIR}${STAT_UI[k][1]}" x="${(x - 14).toFixed(1)}" y="${(y - 14).toFixed(1)}" width="28" height="28"/></g>`;
+  }).join("");
+  const total = STAT_ORDER.reduce((a, k) => a + m[k], 0);
+  return `<svg class="stat-radar" viewBox="0 0 ${SIZE} ${SIZE}" role="img" aria-label="ค่าสถานะรวม ${total}">${rings}${axes}<polygon class="stat-radar-area" points="${area}"/>${badges}<text class="stat-radar-total" x="${C}" y="${C}" text-anchor="middle" dominant-baseline="central">${total}</text></svg>`;
+}
+
+function placeGrid(W, H, L, Rr, T, B) {
+  const y = (p) => T + ((p - 1) / (FIELD_SIZE - 1)) * (H - T - B);
+  const lines = Array.from({ length: FIELD_SIZE }, (_, i) => i + 1)
+    .map((p) => `<line class="grid" x1="${L}" x2="${W - Rr}" y1="${y(p)}" y2="${y(p)}"/><text x="${L - 8}" y="${y(p) + 3}" text-anchor="end">${p}</text>`).join("");
+  return { y, lines };
+}
+const typeLabel = (r) => (r.record_type === "official" ? "ทางการ" : "ซ้อม");
+
+function trendSvg(races) {
+  const list = races.slice(0, 14).reverse(); // oldest -> newest
+  const W = 560, H = 190, L = 30, Rr = 14, T = 12, B = 26;
+  const { y, lines } = placeGrid(W, H, L, Rr, T, B);
+  const x = (i) => (list.length === 1 ? (L + W - Rr) / 2 : L + (i * (W - L - Rr)) / (list.length - 1));
+  const line = list.map((r, i) => `${x(i).toFixed(1)},${y(r.final_rank).toFixed(1)}`).join(" ");
+  const pts = list.map((r, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(r.final_rank).toFixed(1)}" r="5" fill="${r.record_type === "official" ? "var(--uma-primary)" : "#fff"}" stroke="var(--uma-primary)" stroke-width="2"><title>${raceDate(r)} · ${esc(r.stage_name)} · อันดับ ${r.final_rank} (${typeLabel(r)})</title></circle>`).join("");
+  const xl = list.map((r, i) => `<text x="${x(i).toFixed(1)}" y="${H - 8}" text-anchor="middle">${raceDate(r).slice(5)}</text>`).join("");
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="แนวโน้มอันดับ">${lines}<polyline points="${line}" fill="none" stroke="var(--uma-primary)" stroke-width="2" stroke-linejoin="round"/>${pts}${xl}</svg>`;
+}
+
+// one member's run, derived from GET /race-history/{race_id}
+function raceRun(raceId, memberId) {
+  const d = raceDetail(raceId);
+  const turns = d.turns.filter((t) => t.participant_id === memberId);
+  const acts = d.actions.filter((a) => a.participant_id === memberId);
+  const zone = acts.find((a) => a.action_type === "zone");
+  return {
+    ...d.race, ...d.participants.find((p) => p.participant_id === memberId),
+    positions: turns.map((t) => t.position),
+    stamina_start: turns[0]?.stamina_before ?? 0,
+    stamina_end: turns[turns.length - 1]?.stamina_after ?? 0,
+    skillsUsed: acts.filter((a) => a.action_type === "skill").length,
+    zoneTurn: zone ? zone.turn_number : null,
+  };
+}
+
+// x = race progress, so races with different turn counts can be overlaid
+function positionSvg(a, b) {
+  const W = 320, H = 190, L = 30, Rr = 16, T = 12, B = 26;
+  const { y, lines } = placeGrid(W, H, L, Rr, T, B);
+  const series = (r, color) => {
+    const x = (i) => L + (i * (W - L - Rr)) / Math.max(1, r.positions.length - 1);
+    return `<polyline points="${r.positions.map((p, i) => `${x(i).toFixed(1)},${y(p).toFixed(1)}`).join(" ")}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round"/>${r.positions.map((p, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(p).toFixed(1)}" r="3" fill="${color}"><title>เทิร์น ${i + 1}: อันดับ ${p}</title></circle>`).join("")}`;
+  };
+  const xl = ["เริ่ม", "กลางทาง", "เข้าเส้น"].map((t, i) => `<text x="${L + (i * (W - L - Rr)) / 2}" y="${H - 8}" text-anchor="${["start", "middle", "end"][i]}">${t}</text>`).join("");
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="ตำแหน่งในแต่ละเทิร์น">${lines}${series(a, "var(--uma-primary)")}${series(b, "#e0316f")}${xl}</svg>`;
+}
+
+function distributionHtml(races) {
+  const n = races.length || 1;
+  const rows = [
+    ["1st", races.filter((r) => r.final_rank === 1).length, "var(--uma-gold)"],
+    ["2nd", races.filter((r) => r.final_rank === 2).length, "#b9c1c9"],
+    ["3rd", races.filter((r) => r.final_rank === 3).length, "#d9a577"],
+    ["4th+", races.filter((r) => r.final_rank >= 4).length, "color-mix(in srgb, var(--uma-primary) 40%, #fff)"],
+  ];
+  return rows.map(([l, c, col]) => `<div class="dist-row"><span>${l}</span><div class="bar"><span style="width:${(c / n) * 100}%;background:${col}"></span></div><b>${c}</b></div>`).join("");
+}
+
+function conditionHtml(races) {
+  const group = (title, keyOf, labels) => {
+    const rows = labels.map(([key, label]) => {
+      const list = races.filter((r) => keyOf(r) === key);
+      if (!list.length) return "";
+      const avg = list.reduce((a, r) => a + r.final_rank, 0) / list.length;
+      const wins = list.filter((r) => r.final_rank === 1).length;
+      return `<div class="cond-row"><b>${label}</b><div><small>เฉลี่ย ${avg.toFixed(1)} · ${list.length} แข่ง · ชนะ ${wins}</small><div class="bar"><span style="width:${((FIELD_SIZE + 1 - avg) / FIELD_SIZE) * 100}%"></span></div></div></div>`;
+    }).join("");
+    return `<div class="apt-group"><b>${title}</b>${rows || '<div class="empty">ไม่มีข้อมูล</div>'}</div>`;
+  };
+  return group("ตามพื้น", (r) => r.track.toLowerCase(), [["turf", "Turf"], ["dirt", "Dirt"]]) +
+    group("ตามระยะ", (r) => r.distance, Object.entries(BUCKET_LABEL));
+}
+
+function compareHtml(a, b) {
+  const better = (va, vb, lowerIsBetter) => (va === vb ? ["", ""] : (lowerIsBetter ? va < vb : va > vb) ? ["better", ""] : ["", "better"]);
+  const row = (label, va, vb, cls = ["", ""]) => `<tr><th>${label}</th><td class="${cls[0]}">${va}</td><td class="${cls[1]}">${vb}</td></tr>`;
+  const staminaPct = (r) => (r.stamina_start ? Math.round((r.stamina_end / r.stamina_start) * 100) : 0);
+  const stamina = (r) => `${fmt(r.stamina_end)} / ${fmt(r.stamina_start)} (${staminaPct(r)}%)`;
+  const table = `<table class="cmp">
+    <thead><tr><th></th><th class="a">A</th><th class="b">B</th></tr></thead><tbody>
+    ${row("รายการ", esc(a.stage_name), esc(b.stage_name))}
+    ${row("สนาม", raceCourse(a), raceCourse(b))}
+    ${row("วันที่", raceDate(a), raceDate(b))}
+    ${row("ประเภท", typeLabel(a), typeLabel(b))}
+    ${row("จำนวนเทิร์น", a.total_turns, b.total_turns)}
+    ${row("อันดับ", `#${a.final_rank}`, `#${b.final_rank}`, better(a.final_rank, b.final_rank, true))}
+    ${row("คะแนน", fmt(a.final_score), fmt(b.final_score))}
+    ${row("Stamina เหลือ", stamina(a), stamina(b), better(staminaPct(a), staminaPct(b), false))}
+    ${row("สกิลที่ใช้", a.skillsUsed, b.skillsUsed)}
+    ${row("Zone ใช้ตอนเทิร์น", a.zoneTurn ?? "-", b.zoneTurn ?? "-")}
+    </tbody></table>`;
+  const dp = b.final_rank - a.final_rank;
+  const note = dp === 0 ? "อันดับเท่ากันทั้งสองรายการ" : `${dp > 0 ? "A" : "B"} ได้อันดับดีกว่า ${Math.abs(dp)} อันดับ`;
+  const noteT = a.total_turns === b.total_turns ? "" : " · จำนวนเทิร์นต่างกัน จึงเทียบคะแนนตรง ๆ ไม่ได้";
+  return `<div class="cmp-grid"><div>${table}<div class="cmp-note">${note}${noteT}</div></div>
+    <div><div class="legend"><span><i style="background:var(--uma-primary)"></i>A · ${esc(a.stage_name)}</span><span><i style="background:#e0316f"></i>B · ${esc(b.stage_name)}</span></div>${positionSvg(a, b)}<small class="muted">อันดับของสาวม้าเมื่อจบแต่ละเทิร์น (1 = นำ)</small></div></div>`;
+}
+
+function raceRowHtml(r) {
+  const picked = detail.picks.includes(r.race_id);
+  const place = r.final_rank <= 3 ? `p${r.final_rank}` : "";
+  return `<label class="rrow ${picked ? "picked" : ""}">
+    <input type="checkbox" data-pick="${r.race_id}" ${picked ? "checked" : ""} aria-label="เลือกเพื่อเปรียบเทียบ">
+    <span class="nm"><b>${esc(r.stage_name)}</b></span>
+    <span class="date">${raceDate(r)}</span>
+    <span class="place rank ${place}">${r.final_rank}</span>
+    <span class="score">${fmt(r.final_score)}</span>
+  </label>`;
+}
+
+function renderMemberDetail() {
+  const m = detailMember();
+  normalizePicks();
+  const races = detailRaces();
+  const wins = races.filter((r) => r.final_rank === 1).length;
+  const podium = races.filter((r) => r.final_rank <= 3).length;
+  const avg = races.length ? races.reduce((a, r) => a + r.final_rank, 0) / races.length : 0;
+  const best = races.length ? Math.min(...races.map((r) => r.final_rank)) : 0;
+  const official = races.filter((r) => r.record_type === "official").length;
+  const [pa, pb] = detail.picks.map((id) => raceRun(id, m.user_id));
+  const [surface, distance, style] = aptSummary(m);
+
+  $("memberHead").innerHTML = `
+    <div class="avatar">${avatarInner(m)}</div>
+    <div>
+      <h2 id="memberModalTitle">${esc(m.username)}</h2>
+      <div class="meta"><span class="badge">${style}</span><span class="badge">${surface}</span><span class="badge">${distance}</span><span class="badge">เข้าร่วม ${m.joined_at}</span></div>
+    </div>
+    <span class="spacer"></span>
+    <div class="fans"><span class="muted">แฟนคลับ</span><b>${fmt(m.fans)}</b></div>
+    <button type="button" data-close-member aria-label="ปิด">×</button>`;
+
+  const statRows = STAT_ORDER.map((k) => {
+    const v = m[k];
+    const [label, icon, color, soft] = STAT_UI[k];
+    return `<li class="stat-overview-row"><span class="stat-overview-icon" style="background:${soft}"><img src="${STAT_ICON_DIR}${icon}" alt=""></span><span class="stat-overview-body"><span class="stat-overview-name">${label}</span><span class="stat-overview-bar"><i style="width:${Math.min(100, (v / 12) * 100)}%;background:${color}"></i></span></span><img class="grade-image" src="${GRADE_DIR}${statLetter(v)}.webp" alt="${statLetter(v)}"><span class="stat-overview-value">${v}</span></li>`;
+  }).join("");
+  const APT_UI = {
+    turf: "🌿", dirt: "🟤", sprint: "🏁", mile: "🛣️", medium: "🛣️", long: "🛣️", front: "»", pace: "»", late: "»", end_style: "»",
+  };
+  const APT_TITLE = { Track: "สนาม", Distance: "ระยะทาง", Style: "แผนการวิ่ง" };
+  const aptGroup = ([group, keys]) => `<div class="apt-group" data-count="${keys.length}"><div class="apt-group-title">${APT_TITLE[group]}</div><div class="apt-group-items">${keys.map((k) => `<div class="aptitude-item"><span class="aptitude-label-group"><span class="aptitude-icon" aria-hidden="true">${APT_UI[k]}</span><span class="aptitude-name">${APT_LABELS[k]}</span></span><img class="aptitude-grade-image" src="${GRADE_DIR}${statLetter(m[k])}.webp" alt="${statLetter(m[k])}"></div>`).join("")}</div></div>`;
+  const skills = [1, 2, 3, 4].map((slot) => {
+    const id = m[`skill_slot_${slot}`];
+    if (!id) return `<div class="skill-loadout-item"><span class="skill-loadout-slot">${slot}</span><span class="muted">ยังไม่ได้ติดตั้งสกิล</span></div>`;
+    const [name, cd, cost] = SKILL_INFO[id];
+    const [ico, type] = SKILL_TYPE[id.split("_")[0]];
+    return `<div class="skill-loadout-item"><span class="skill-loadout-slot">${slot}</span><div class="skill-icon-box">${ico}</div><span class="skill-loadout-name">${name}<small>${type} · ${id} · Cost ${cost}</small></span><span class="skill-loadout-cd">CD ${cd}</span></div>`;
+  }).join("");
+  const zoneText = zoneLines(m.zone.build);
+  const filterBtn = (key, label) => `<button type="button" data-dfilter="${key}" class="${detail.filter === key ? "on" : ""}">${label}</button>`;
+
+  $("memberBody").innerHTML = `
+    <div class="dgrid even">
+      <section class="dsec panel"><header class="panel-head"><span class="kicker">แผ่นข้อมูลสมาชิก</span><h3>ค่าสถานะพื้นฐาน</h3></header>
+        <div class="stat-overview">${radarSvg(m)}<ul class="stat-overview-list">${statRows}</ul></div></section>
+      <section class="dsec panel"><header class="panel-head"><span class="kicker">ศักยภาพ</span><h3>ค่าความถนัด</h3></header>
+        <div class="apt-groups">${APT_GROUPS.map(aptGroup).join("")}</div></section>
+    </div>
+    <div class="dgrid even">
+      <section class="dsec panel"><header class="panel-head"><span class="kicker">Loadout</span><h3>ชุดสกิล</h3></header><div class="skill-loadout-list">${skills}</div></section>
+      <section class="dsec panel"><header class="panel-head"><span class="kicker">Zone</span><h3>โซน</h3></header>
+        <div class="zone-image-frame"><img class="zone-main-image" src="${m.zone.image_url || ZONE_IMG}" alt="${esc(m.zone.name)}"></div>
+        <div class="zone-name-row"><h4>${esc(m.zone.name)}</h4></div><div class="zone-divider"></div>
+        <div class="zone-summary">${(zoneText.length ? zoneText : ["ยังไม่ได้ตั้งค่าโซน"]).map((l) => `<div>${l}</div>`).join("")}</div></section>
+    </div>
+
+    <section class="dsec">
+      <div class="row" style="margin-bottom:10px"><h3 style="margin:0">สถิติการแข่ง</h3><span class="spacer"></span>
+        <div class="seg">${filterBtn("all", "ทั้งหมด")}${filterBtn("official", "ทางการ")}${filterBtn("practice", "ซ้อม")}</div></div>
+      ${races.length ? `
+      <div class="kpis">
+        <div class="kpi"><span>แข่งทั้งหมด</span><b>${races.length}</b></div>
+        <div class="kpi"><span>ชนะ</span><b>${wins}</b></div>
+        <div class="kpi"><span>ติดโพเดียม</span><b>${Math.round((podium / races.length) * 100)}%</b></div>
+        <div class="kpi"><span>อันดับเฉลี่ย</span><b>${avg.toFixed(1)}</b></div>
+        <div class="kpi"><span>อันดับดีที่สุด</span><b>#${best}</b></div>
+        <div class="kpi"><span>รายการทางการ</span><b>${official}</b></div>
+      </div>
+      <div class="dgrid" style="margin-top:14px">
+        <div><b style="font-size:13px">แนวโน้มอันดับ <small class="muted">(● ทางการ ○ ซ้อม)</small></b>${trendSvg(races)}</div>
+        <div><b style="font-size:13px">การกระจายผลการแข่ง</b>${distributionHtml(races)}</div>
+      </div>
+      <div style="margin-top:14px"><b style="font-size:13px">ผลเฉลี่ยตามพื้นและระยะ <small class="muted">(แถบยาว = อันดับดี)</small></b><div class="dgrid even" style="margin-top:6px">${conditionHtml(races)}</div></div>`
+      : `<div class="empty">ไม่มีรายการแข่งในตัวกรองนี้</div>`}
+    </section>
+
+    <section class="dsec">
+      <h3>ประวัติการแข่ง <small>${latestRaces().length} รายการล่าสุด · ติ๊กเลือก 2 รายการเพื่อเปรียบเทียบ</small></h3>
+      <div class="race-list">${races.length ? `<div class="rrow head"><span></span><span>ชื่อ</span><span>วันที่</span><span class="rank">ลำดับ</span><span class="score">คะแนน</span></div>` + latestRaces().map(raceRowHtml).join("") : '<div class="empty">ยังไม่มีประวัติการแข่งขัน</div>'}</div>
+    </section>
+
+    <section class="dsec">
+      <h3>เปรียบเทียบการแข่ง 2 รายการ</h3>
+      ${pa && pb ? compareHtml(pa, pb) : '<div class="empty">เลือกรายการแข่ง 2 รายการจากประวัติด้านบน</div>'}
+    </section>`;
+}
+
+function openMemberModal(id) {
+  detail = { id, filter: "all", picks: [] };
+  renderMemberDetail();
+  $("memberModal").classList.remove("hidden");
+  $("memberBody").scrollTop = 0;
+  $("memberHead").querySelector("[data-close-member]").focus();
+}
+function closeMemberModal() { $("memberModal").classList.add("hidden"); detail = null; }
+
+$("memberModal").addEventListener("mousedown", (e) => { if (e.target === $("memberModal")) closeMemberModal(); });
+$("memberModal").addEventListener("click", (e) => {
+  if (e.target.closest("[data-close-member]")) return closeMemberModal();
+  const f = e.target.closest("[data-dfilter]");
+  if (f) {
+    const top = $("memberBody").scrollTop;
+    detail.filter = f.dataset.dfilter;
+    detail.picks = [];
+    renderMemberDetail();
+    $("memberBody").scrollTop = top;
+  }
+});
+$("memberModal").addEventListener("change", (e) => {
+  const id = e.target.dataset && e.target.dataset.pick;
+  if (!id) return;
+  const top = $("memberBody").scrollTop;
+  if (e.target.checked) { detail.picks.push(id); if (detail.picks.length > 2) detail.picks.shift(); }
+  else detail.picks = detail.picks.filter((x) => x !== id);
+  renderMemberDetail();
+  $("memberBody").scrollTop = top;
+});
+
+render();
+</script>
+</body>
+</html>
