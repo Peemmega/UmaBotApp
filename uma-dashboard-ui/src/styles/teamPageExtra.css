@@ -43,3 +43,9 @@ body.modal-scroll-locked .team-layout *, body.modal-scroll-locked .team-layout *
 /* the prototype's button rules must not move the shared dialog's close button */
 .team-page.ui-dialog > button.ui-dialog-close { position: absolute; top: 14px; right: 14px; width: 42px; min-height: 42px; height: 42px; padding: 0; border-radius: 50%; }
 .team-page .tm-staff .tm-info { text-align: left; }
+
+/* white framed cards (the prototype got these from its bare `section` rule) */
+.team-page .tm-sheet-card, .team-page .tm-hero { min-width: 0; border: 1px solid var(--line); background: #fff; }
+.team-page .tm-sheet-card { border-radius: var(--uma-radius-lg, 20px); box-shadow: var(--uma-shadow-card); overflow: hidden; }
+.team-page .tm-hero { border-color: color-mix(in srgb, var(--uma-primary) 26%, #fff); }
+.team-page .tm-sheet-body { background: #fff; }
