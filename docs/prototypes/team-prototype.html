@@ -1399,13 +1399,10 @@ route();
   @keyframes fxFloat { 50% { transform:translateY(-6px); } }
   @keyframes fxTwinkle { 0%,100% { transform:scale(0) rotate(0); } 50% { transform:scale(1.2) rotate(90deg); } }
 
-  /* rank progress: a chibi runs at the head of the bar */
-  .fx-track { position:relative; min-width:0; padding:4px 0; }
-  .fx-track .bar { height:12px; }
-  .fx-track .bar > span { position:relative; background:repeating-linear-gradient(-45deg, rgba(255,255,255,.28) 0 8px, transparent 8px 16px), linear-gradient(90deg, #88609d, #ff4783); background-size:23px 100%, 100% 100%; animation:fxStripes .8s linear infinite; transition:width 1.6s var(--fx-ease); }
+  /* rank progress */
+  .rank-strip .bar { height:12px; }
+  .rank-strip .bar > span { position:relative; background:repeating-linear-gradient(-45deg, rgba(255,255,255,.28) 0 8px, transparent 8px 16px), linear-gradient(90deg, #88609d, #ff4783); background-size:23px 100%, 100% 100%; animation:fxStripes .8s linear infinite; transition:width 1.6s var(--fx-ease); }
   @keyframes fxStripes { to { background-position:23px 0, 0 0; } }
-  .fx-runner { position:absolute; bottom:-4px; width:66px; height:66px; margin-left:-36px; filter:drop-shadow(0 3px 3px #0003); object-fit:contain; transition:left 1.6s var(--fx-ease); animation:fxRun .42s ease-in-out infinite alternate; pointer-events:none; }
-  @keyframes fxRun { from { transform:translateY(0) rotate(-5deg); } to { transform:translateY(-5px) rotate(6deg); } }
 
   /* recent wins ticker */
   .ticker { display:flex; align-items:stretch; overflow:hidden; border-radius:12px; background:linear-gradient(100deg, #4a3259, #68457b 55%, #4a3259); color:#fff; box-shadow:0 10px 24px color-mix(in srgb, #68457b 28%, transparent); animation:fxRise .7s var(--fx-ease) backwards .2s; }
@@ -1576,18 +1573,10 @@ route();
     ticker.addEventListener("click", (e) => { if (e.target.closest("[data-ticker]")) window.location.hash = "#wins"; });
   }
 
-  // ---- rank progress runner ----
-  const bar = $("rankProgress").parentElement;
-  const track = el("div", "fx-track");
-  bar.before(track);
-  track.append(bar);
-  const runner = el("img", "fx-runner");
-  runner.src = ICONS + "uma-icon.webp";
-  runner.alt = "";
-  track.append(runner);
+  // ---- rank progress fills from empty ----
   const target = $("rankProgress").style.width;
-  $("rankProgress").style.width = runner.style.left = "0%";
-  setTimeout(() => { $("rankProgress").style.width = runner.style.left = target; }, 350);
+  $("rankProgress").style.width = "0%";
+  setTimeout(() => { $("rankProgress").style.width = target; }, 350);
 
   // ---- count up ----
   ["sCount", "sFans"].forEach((id) => {
