@@ -1,0 +1,59 @@
+/* Dialogs opened from mailbox items (team invitation, race registration). Colours follow the role theme. */
+body .ui-dialog.mail-dialog { width: min(100%, 440px); overflow-x: hidden; border: 1px solid var(--uma-border-strong); border-radius: 24px; text-align: center; }
+.mail-dialog-cover {
+  height: 132px;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--uma-primary) 22%, transparent), color-mix(in srgb, var(--uma-primary-dark) 45%, transparent)),
+    url("../assets/bg/TracenBG.webp") center 40% / cover;
+  clip-path: polygon(0 0, 100% 0, 100% 78%, 0 100%);
+}
+.mail-dialog-portrait {
+  position: relative; width: 116px; height: 116px; margin: -62px auto 0; padding: 4px; border-radius: 50%;
+  background: conic-gradient(from 200deg, var(--uma-primary), var(--uma-gold), var(--uma-pink), var(--uma-primary));
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--uma-primary-dark) 30%, transparent);
+  animation: mail-pop .5s cubic-bezier(.34, 1.56, .64, 1) .1s backwards;
+}
+.mail-dialog-portrait img { width: 100%; height: 100%; border: 4px solid #fff; border-radius: 50%; object-fit: cover; object-position: top; background: #fff; }
+.mail-dialog-portrait span { position: absolute; right: -2px; bottom: 4px; display: grid; place-items: center; width: 36px; height: 36px; border: 3px solid #fff; border-radius: 50%; background: var(--uma-primary-dark); color: #fff; animation: mail-pop .45s cubic-bezier(.34, 1.56, .64, 1) backwards; }
+
+.mail-dialog-body { padding: 14px 26px 22px; font-size: 14px; }
+.mail-dialog-body h2 { margin: 4px 0 6px; color: var(--uma-ink); font-size: 24px; font-weight: 800; line-height: 1.35; overflow-wrap: anywhere; }
+.mail-dialog-body p { margin: 0; color: var(--uma-muted); font-size: 14px; line-height: 1.7; }
+.mail-dialog-body p strong { color: var(--uma-primary-dark); }
+.mail-dialog-kicker { display: inline-block; padding: 3px 12px; border-radius: 999px; background: var(--uma-bg-soft); color: var(--uma-primary-dark); font-size: 14px; font-weight: 700; }
+
+.mail-dialog-pills { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.mail-dialog-pills span { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border: 1px solid var(--uma-border); border-radius: 999px; background: #fff; box-shadow: var(--uma-shadow-soft); color: var(--uma-ink); font-size: 14px; }
+.mail-dialog-pills img { width: 20px; height: 20px; object-fit: contain; }
+
+.mail-dialog-actions { display: flex; gap: 10px; margin-top: 20px; }
+.mail-dialog-actions > button { flex: 1; min-height: 46px; border-radius: 999px; }
+.mail-dialog-later { margin-top: 10px; padding: 6px 10px; border: 0; background: transparent; color: var(--uma-muted); font: inherit; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.mail-dialog-body p.mail-dialog-error { margin-top: 12px; color: #a52e44; font-weight: 700; }
+
+.mail-dialog-result { animation: mail-pop .4s cubic-bezier(.34, 1.56, .64, 1) backwards; }
+.mail-dialog-confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.mail-dialog-confetti i { position: absolute; top: -14px; width: 8px; height: 12px; border-radius: 2px; animation: mail-fall 1.8s ease-in forwards; }
+
+@keyframes mail-pop { from { opacity: 0; transform: scale(.6); } }
+@keyframes mail-fall { to { transform: translateY(420px) rotate(540deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .mail-dialog-portrait, .mail-dialog-portrait span, .mail-dialog-result { animation: none; }
+  .mail-dialog-confetti { display: none; }
+}
+
+/* race banner head */
+.mail-dialog-banner { position: relative; aspect-ratio: 2 / 1; background: var(--uma-bg-soft); }
+.mail-dialog-banner img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.mail-dialog-badge { position: absolute; left: 50%; bottom: -22px; display: grid; place-items: center; width: 44px; height: 44px; margin-left: -22px; border: 3px solid #fff; border-radius: 50%; background: var(--uma-primary-dark); color: #fff; animation: mail-pop .45s cubic-bezier(.34, 1.56, .64, 1) backwards; }
+.mail-dialog-banner + .mail-dialog-body { padding-top: 24px; }
+
+.mail-dialog-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 18px 0 0; padding: 0; border: 0; }
+.mail-dialog-choices legend { width: 100%; margin-bottom: 8px; color: var(--uma-muted); font-size: 14px; font-weight: 700; }
+.mail-dialog-choices label { display: grid; gap: 2px; padding: 12px 10px; border: 2px solid var(--uma-border); border-radius: 16px; cursor: pointer; transition: border-color .18s, background .18s; }
+.mail-dialog-choices label.is-selected { border-color: var(--uma-primary); background: var(--uma-bg-soft); }
+.mail-dialog-choices label:focus-within { box-shadow: var(--uma-focus-ring, 0 0 0 3px var(--uma-border-strong)); }
+.mail-dialog-choices input { position: absolute; opacity: 0; pointer-events: none; }
+.mail-dialog-choices strong { color: var(--uma-ink); font-size: 14px; }
+.mail-dialog-choices span { color: var(--uma-muted); font-size: 14px; line-height: 1.4; }
+@media (prefers-reduced-motion: reduce) { .mail-dialog-badge { animation: none; } }

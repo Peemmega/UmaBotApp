@@ -6,7 +6,7 @@ export const DIALOG_SELECTOR = [
   ".rename-modal", ".stats-modal", ".zone-edit-modal", ".profile-crop-modal",
   ".team-invite-modal", ".team-member-profile-modal", ".skill-equip-modal",
   ".skill-loadout-detail-modal", ".skill-preset-modal", ".character-profile-modal",
-  ".news-detail-modal", ".registration-confirm-modal", ".role-confirm-modal",
+  ".news-detail-modal", ".role-confirm-modal",
   ".tcg-zone-modal", ".tcg-deck-list-modal", ".race-winner-card",
 ].join(", ");
 
@@ -16,7 +16,7 @@ export const BACKDROP_SELECTOR = [
   ".team-member-profile-backdrop", ".skill-equip-backdrop",
   ".skill-loadout-detail-backdrop", ".skill-preset-backdrop",
   ".character-profile-backdrop", ".news-modal-backdrop",
-  ".registration-confirm-backdrop", ".role-confirm-backdrop",
+  ".role-confirm-backdrop",
   ".tcg-zone-modal-backdrop", ".tcg-deck-list-backdrop", ".race-winner-overlay",
 ].join(", ");
 
@@ -24,7 +24,7 @@ export const DIALOG_CLOSE_SELECTOR = [
   "[data-dialog-close]", ".rename-close-btn", ".zone-cancel-btn",
   ".mailbox-footer .mailbox-secondary-btn", ".skill-equip-close",
   ".skill-loadout-detail-close", ".character-profile-close", ".news-modal-close",
-  ".registration-confirm-close", ".race-room-close", ".race-history-close",
+  ".race-room-close", ".race-history-close",
   ".team-invite-close", ".team-member-profile-close", ".role-confirm-back",
   ".tcg-deck-list-close", 'button[aria-label^="Close"]', 'button[aria-label^="ปิด"]',
 ].join(", ");

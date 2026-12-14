@@ -6,7 +6,8 @@ import { AnimatePresence } from "framer-motion";
 import "../styles/dashboard.css";
 import "../styles/mailbox.css";
 
-import MailboxModal, { RaceRegistrationMailDialog } from "../components/MailboxModal";
+import MailboxModal from "../components/MailboxModal";
+import RaceRegistrationDialog from "../components/RaceRegistrationDialog";
 import TeamInvitationDialog from "../components/TeamInvitationDialog";
 import RenameModal from "../components/RenameModal";
 import PageTransition from "../components/PageTransition";
@@ -569,14 +570,12 @@ export default function DashboardPage({
       )}
 
       {registrationMail && (
-        <RaceRegistrationMailDialog
+        <RaceRegistrationDialog
           mail={registrationMail}
           userId={userId}
+          theme={activeProfileType}
           onClose={() => setRegistrationMail(null)}
-          onCompleted={async () => {
-            setRegistrationMail(null);
-            await loadUnreadCount();
-          }}
+          onCompleted={loadUnreadCount}
         />
       )}
 

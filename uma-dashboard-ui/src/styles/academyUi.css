@@ -351,7 +351,7 @@ button:disabled { cursor: not-allowed; }
 .ui-dialog-heading h2 { margin: 0; font-size: 24px; line-height: 1.5; }
 .ui-dialog-heading p { margin: 6px 0 0; font-size: 13px; color: var(--uma-muted); line-height: 1.7; }
 .ui-dialog-close,
-:is(.news-modal-close, .rename-close-btn, .character-profile-close, .team-invite-close, .team-member-profile-close, .registration-confirm-close, .race-room-close, .race-history-close, .skill-equip-close, .tcg-deck-list-close) {
+:is(.news-modal-close, .rename-close-btn, .character-profile-close, .team-invite-close, .team-member-profile-close, .race-room-close, .race-history-close, .skill-equip-close, .tcg-deck-list-close) {
   display: grid;
   place-items: center;
   width: 36px;
@@ -385,8 +385,6 @@ button:disabled { cursor: not-allowed; }
 .news-detail-facts > div { background: var(--uma-bg-soft); border-radius: 12px; font-size: 13px; }
 :is(.mailbox-header, .rename-header, .zone-edit-header, .team-invite-header, .skill-preset-header, .profile-crop-header) { background: var(--uma-gradient-panel); color: var(--uma-ink); border-bottom-color: var(--uma-border); }
 :is(.mailbox-header, .rename-header, .zone-edit-header, .team-invite-header, .skill-preset-header, .profile-crop-header) h2 { color: var(--uma-ink); }
-.registration-confirm-hero { background: var(--uma-gradient-panel); color: var(--uma-ink); }
-.registration-confirm-modal { border-color: var(--uma-border-strong); }
 .edit-stat-card, .mailbox-item { border-color: var(--uma-border); box-shadow: none; }
 .role-confirm-modal { color: var(--uma-ink); background: #fff; }
 

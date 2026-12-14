@@ -4,7 +4,7 @@ import { Button, Dialog } from "./ui";
 import { FANS_ICON, getInvitation, respondInvitation } from "../api/teamApi";
 import { DEFAULT_AVATAR_URL, toAbsoluteBotUrl } from "../utils/avatar";
 import { playSound } from "../utils/soundManager";
-import "../styles/teamInvitation.css";
+import "../styles/mailDialog.css";
 
 const CONFETTI = Array.from({ length: 28 }, (_, i) => ({
   left: `${(i * 37 + 5) % 100}%`,
@@ -44,9 +44,9 @@ export default function TeamInvitationDialog({ mail, userId, theme, onClose, onR
   const expired = info && info.status !== "pending" && !state.done;
 
   return (
-    <Dialog label="คำเชิญเข้าทีม" onClose={onClose} closeDisabled={Boolean(state.busy)} profileType={theme} className="team-invitation">
-      <div className="team-invitation-cover" aria-hidden="true" />
-      <div className={`team-invitation-portrait${state.done === "accepted" ? " is-accepted" : ""}`}>
+    <Dialog label="คำเชิญเข้าทีม" onClose={onClose} closeDisabled={Boolean(state.busy)} profileType={theme} className="mail-dialog">
+      <div className="mail-dialog-cover" aria-hidden="true" />
+      <div className={`mail-dialog-portrait${state.done === "accepted" ? " is-accepted" : ""}`}>
         <img
           src={toAbsoluteBotUrl(info?.trainer?.image_url) || DEFAULT_AVATAR_URL}
           alt=""
@@ -55,34 +55,34 @@ export default function TeamInvitationDialog({ mail, userId, theme, onClose, onR
         {state.done === "accepted" ? <span><Check size={20} strokeWidth={3.5} /></span> : null}
       </div>
 
-      <div className="team-invitation-body">
+      <div className="mail-dialog-body">
         {state.done ? (
-          <div className="team-invitation-result" role="status">
-            {state.done === "accepted" ? <div className="team-invitation-confetti" aria-hidden="true">{CONFETTI.map((style, i) => <i key={i} style={style} />)}</div> : null}
+          <div className="mail-dialog-result" role="status">
+            {state.done === "accepted" ? <div className="mail-dialog-confetti" aria-hidden="true">{CONFETTI.map((style, i) => <i key={i} style={style} />)}</div> : null}
             <h2>{state.done === "accepted" ? "ยินดีต้อนรับเข้าทีม!" : "ปฏิเสธคำเชิญแล้ว"}</h2>
             <p>{state.done === "accepted" ? `คุณเป็นสมาชิกของ ${teamName} แล้ว` : "ระบบแจ้งเทรนเนอร์ให้แล้ว"}</p>
-            <div className="team-invitation-actions">
+            <div className="mail-dialog-actions">
               <Button variant="secondary" onClick={onClose}>ปิด</Button>
               {state.done === "accepted" ? <Button onClick={onOpenTeam}>ไปหน้าทีม</Button> : null}
             </div>
           </div>
         ) : (
           <>
-            <span className="team-invitation-kicker">คำเชิญเข้าทีม</span>
+            <span className="mail-dialog-kicker">คำเชิญเข้าทีม</span>
             <h2>{info === null ? "กำลังโหลด..." : teamName}</h2>
             <p>{trainerName ? <><strong>{trainerName}</strong> เชิญคุณเข้าร่วมทีม</> : mail.message}</p>
 
             {info ? (
-              <div className="team-invitation-stats">
+              <div className="mail-dialog-pills">
                 <span><Users size={18} aria-hidden="true" />สมาชิก <b>{info.member_count}</b></span>
                 <span><img src={FANS_ICON} alt="" />แฟนคลับทีม <b>{Number(info.fans || 0).toLocaleString()}</b></span>
               </div>
             ) : null}
 
-            {state.error ? <p className="team-invitation-error" role="alert">{state.error}</p> : null}
-            {expired ? <p className="team-invitation-error">คำเชิญนี้ถูกตอบไปแล้ว</p> : null}
+            {state.error ? <p className="mail-dialog-error" role="alert">{state.error}</p> : null}
+            {expired ? <p className="mail-dialog-error">คำเชิญนี้ถูกตอบไปแล้ว</p> : null}
 
-            <div className="team-invitation-actions">
+            <div className="mail-dialog-actions">
               {expired ? <Button variant="secondary" onClick={onClose}>ปิด</Button> : (
                 <>
                   <Button variant="secondary" onClick={() => respond(false)} disabled={Boolean(state.busy) || info === null}>{state.busy === "decline" ? "กำลังบันทึก..." : "ปฏิเสธ"}</Button>
@@ -90,7 +90,7 @@ export default function TeamInvitationDialog({ mail, userId, theme, onClose, onR
                 </>
               )}
             </div>
-            {!expired ? <button type="button" className="team-invitation-later" onClick={onClose} disabled={Boolean(state.busy)}>ไว้ตัดสินใจทีหลัง</button> : null}
+            {!expired ? <button type="button" className="mail-dialog-later" onClick={onClose} disabled={Boolean(state.busy)}>ไว้ตัดสินใจทีหลัง</button> : null}
           </>
         )}
       </div>
