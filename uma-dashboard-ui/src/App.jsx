@@ -2,7 +2,6 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import { AnimatePresence } from "framer-motion";
 import LoginPage from "./pages/LoginPage";
 import LazyLoadingFallback from "./components/LazyLoadingFallback";
-import HorseshoeBackground from "./components/HorseshoeBackground";
 import { getAccountRole, getPlayer, selectAccountRole } from "./api/playerApi";
 import { APP_BASE_URL } from "./api/appConfig";
 import { getDiscordAvatarUrl, resolveSessionAvatar } from "./utils/avatar";
@@ -476,7 +475,6 @@ export default function App() {
 
   return (
     <>
-      <HorseshoeBackground />
 
       <AnimatePresence mode="wait">{pageContent}</AnimatePresence>
 
