@@ -3,7 +3,7 @@ import { Dialog } from "../ui";
 import ProfileStatsSheet from "../ProfileStatsSheet";
 import SkillLoadoutPanel from "../SkillLoadoutPanel";
 import ZonePanel from "../ZonePanel";
-import { getAvailableTrainees, inviteTrainee, renameTeam } from "../../api/teamApi";
+import { FANS_ICON, getAvailableTrainees, inviteTrainee, renameTeam } from "../../api/teamApi";
 import { aptitudeIcons } from "../../data/aptitudeIcons";
 import { TEAM_RANKS, rankIcon, rankMin, teamRank } from "../../data/teamRank";
 import { toAbsoluteBotUrl } from "../../utils/avatar";
@@ -99,18 +99,21 @@ export function InviteDialog({ trainerId, theme, onClose, onInvited }) {
   const shown = list.trainees.filter((t) => (t.username || "").toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()));
 
   return (
-    <Dialog title="เชิญเข้าทีม" onClose={onClose} closeDisabled={Boolean(state.busy)} profileType={theme} className="team-page team-dialog">
+    <Dialog title="เชิญเข้าทีม" description={list.status === "ready" ? `สาวม้าที่ยังไม่มีทีม ${list.trainees.length} คน` : "เลือกสาวม้าที่ยังไม่มีทีม"} onClose={onClose} closeDisabled={Boolean(state.busy)} profileType={theme} className="team-page team-dialog">
       <Body>
         <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="ค้นหาชื่อสาวม้า..." aria-label="ค้นหาชื่อสาวม้า" />
         {state.error ? <p className={c("error")} role="alert">{state.error}</p> : null}
         {shown.length ? (
           <div className={c("invite-grid")}>
-            {shown.map((trainee) => (
-              <article key={trainee.user_id}>
-                <div className={c("avatar")}><img src={avatarUrl(trainee.image_url)} alt="" onError={onAvatarError} /></div>
-                <b>{trainee.username}</b>
-                <small className={c("muted")}>{fmt(trainee.fans)} fans</small>
-                <button type="button" onClick={() => invite(trainee)} disabled={Boolean(state.busy)}>{state.busy === trainee.user_id ? "กำลังส่ง..." : "เชิญ"}</button>
+            {shown.map((trainee, index) => (
+              <article key={trainee.user_id} className={c("invite-card")} style={{ animationDelay: `${Math.min(index, 8) * 60}ms` }}>
+                <div className={c("invite-cover")} aria-hidden="true" />
+                <div className={c("invite-portrait")}><img src={avatarUrl(trainee.image_url)} alt="" loading="lazy" onError={onAvatarError} /></div>
+                <b title={trainee.username}>{trainee.username}</b>
+                <span className={c("invite-fans")}><img src={FANS_ICON} alt="แฟนคลับ" />{fmt(trainee.fans)}</span>
+                <button type="button" className={c("primary invite-button")} onClick={() => invite(trainee)} disabled={Boolean(state.busy)}>
+                  {state.busy === trainee.user_id ? "กำลังส่ง..." : "+ เชิญเข้าทีม"}
+                </button>
               </article>
             ))}
           </div>

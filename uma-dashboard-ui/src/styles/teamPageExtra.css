@@ -16,15 +16,31 @@ body .ui-dialog.team-dialog-wide { width: min(100%, 1120px); }
 .team-page .tm-rename-form { display: flex; gap: 10px; flex-wrap: wrap; }
 .team-page .tm-rename-form input { flex: 1; min-width: 180px; }
 .team-page .tm-error { margin: 0; color: #c0264f; font-weight: 600; }
-.team-page .tm-invite-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
-.team-page .tm-invite-grid article { display: grid; justify-items: center; gap: 6px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; text-align: center; }
-.team-page .tm-invite-grid .tm-avatar { width: 64px; height: 64px; }
+/* invite cards: academy cover, ringed portrait, one full-width action */
+.team-page .tm-invite-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 14px; }
+.team-page .tm-invite-card { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 0 12px 14px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--uma-primary) 22%, #fff); border-radius: 18px; background: linear-gradient(180deg, #fff 45%, color-mix(in srgb, var(--uma-primary) 9%, #fff)); box-shadow: 0 6px 18px color-mix(in srgb, var(--uma-primary-dark) 10%, transparent); text-align: center; animation: tm-invite-in .45s var(--fx-spring) backwards; transition: translate .28s var(--fx-spring), box-shadow .28s, border-color .2s; }
+.team-page .tm-invite-cover { align-self: stretch; height: 74px; margin: 0 -12px; background: linear-gradient(160deg, color-mix(in srgb, var(--uma-primary) 72%, transparent), color-mix(in srgb, var(--uma-primary-dark) 40%, transparent)), url("../assets/bg/TracenBG.webp") center 38% / cover; clip-path: polygon(0 0, 100% 0, 100% 72%, 0 100%); }
+.team-page .tm-invite-portrait { width: 96px; height: 96px; margin-top: -48px; padding: 4px; border-radius: 50%; background: conic-gradient(from 200deg, var(--uma-primary), var(--uma-gold), var(--uma-pink), var(--uma-primary)); box-shadow: 0 6px 16px color-mix(in srgb, var(--uma-primary-dark) 30%, transparent); z-index: 1; }
+.team-page .tm-invite-portrait img { width: 100%; height: 100%; border: 3px solid #fff; border-radius: 50%; object-fit: cover; object-position: top; background: #fff; transition: scale .4s var(--fx-spring), rotate .4s var(--fx-spring); }
+.team-page .tm-invite-card b { width: 100%; margin-top: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--uma-ink); font-size: 16px; font-weight: 800; }
+.team-page .tm-invite-fans { display: inline-flex; align-items: center; gap: 6px; margin: 6px 0 12px; padding: 3px 14px 3px 10px; border: 1px solid rgba(123, 79, 145, .16); border-radius: 999px; background: #fff; box-shadow: 0 3px 8px rgba(79, 80, 145, .14); color: #7c3f15; font-size: 14px; font-weight: 800; }
+.team-page .tm-invite-fans img { width: 20px; height: 20px; object-fit: contain; }
+.team-page button.tm-invite-button { width: 100%; min-height: 40px; margin-top: auto; overflow: hidden; border-radius: 999px; }
+.team-page button.tm-invite-button::after { content: ""; position: absolute; top: 0; bottom: 0; left: -40px; width: 26px; transform: skewX(-20deg); background: rgba(255, 255, 255, .45); pointer-events: none; }
+@media (hover: hover) {
+  .team-page .tm-invite-card:hover { translate: 0 -6px; border-color: var(--uma-primary); box-shadow: 0 18px 32px color-mix(in srgb, var(--uma-primary-dark) 24%, transparent); }
+  .team-page .tm-invite-card:hover .tm-invite-portrait img { scale: 1.08; rotate: -4deg; }
+  .team-page .tm-invite-card:hover button.tm-invite-button::after { left: 110%; transition: left .6s ease; }
+}
+@keyframes tm-invite-in { from { opacity: 0; transform: translateY(18px) scale(.9); } }
 
 @media (max-width: 600px) {
   .team-page .tm-dialog-body { padding: 14px 12px 18px; }
   .team-page .tm-rrow { grid-template-columns: 22px minmax(0, 1fr) 40px 56px; }
   .team-page .tm-rrow .tm-date { display: none; }
   .team-page .tm-rrow.tm-head span:nth-child(3) { display: none; }
+  .team-page .tm-invite-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .team-page .tm-invite-portrait { width: 80px; height: 80px; margin-top: -40px; }
 }
 /* phones and the Capacitor app: drop the always-running effects */
 @media (max-width: 600px), (pointer: coarse) {
