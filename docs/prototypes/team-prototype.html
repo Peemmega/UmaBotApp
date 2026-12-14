@@ -183,9 +183,6 @@
   .chart .grid { stroke:var(--line); stroke-width:1; }
   .dist-row { display:grid; grid-template-columns:54px 1fr 30px; gap:8px; align-items:center; margin:6px 0; font-size:13px; }
   .dist-row .bar { height:12px; }
-  .cond-row { display:grid; grid-template-columns:64px 1fr; gap:10px; align-items:center; margin:6px 0; font-size:13px; }
-  .cond-row small { color:var(--muted); display:block; }
-  .cond-row .bar { height:10px; margin-top:3px; }
   .race-list { display:grid; gap:6px; }
   .rrow { display:grid; grid-template-columns:22px minmax(0,1fr) 90px 44px 70px; gap:10px; align-items:center; padding:6px 10px; border:1px solid var(--line); border-radius:10px; cursor:pointer; }
   .rrow.head { padding-block:0; border-color:transparent; cursor:default; color:var(--muted); font-size:12px; }
@@ -886,8 +883,6 @@ const ZONE_TEXT = {
 };
 const zoneLines = (build) => Object.entries(build).filter(([, lv]) => lv > 0).map(([k, lv]) => ZONE_TEXT[k](ZV[k] * lv));
 
-const BUCKET_LABEL = { sprint: "Sprint", mile: "Mile", medium: "Medium", long: "Long" };
-
 let detail = null; // { id, filter: "all" | "official" | "practice", picks: [race_id, race_id] }
 const detailMember = () => members.find((x) => x.user_id === detail.id);
 const memberHistory = () => historyRows("uma_id", detail.id); // newest first
@@ -1029,21 +1024,6 @@ function distributionHtml(races) {
   return rows.map(([l, c, col]) => `<div class="dist-row"><span>${l}</span><div class="bar"><span style="width:${(c / n) * 100}%;background:${col}"></span></div><b>${c}</b></div>`).join("");
 }
 
-function conditionHtml(races) {
-  const group = (title, keyOf, labels) => {
-    const rows = labels.map(([key, label]) => {
-      const list = races.filter((r) => keyOf(r) === key);
-      if (!list.length) return "";
-      const avg = list.reduce((a, r) => a + r.final_rank, 0) / list.length;
-      const wins = list.filter((r) => r.final_rank === 1).length;
-      return `<div class="cond-row"><b>${label}</b><div><small>เฉลี่ย ${avg.toFixed(1)} · ${list.length} แข่ง · ชนะ ${wins}</small><div class="bar"><span style="width:${((MAX_RANK + 1 - avg) / MAX_RANK) * 100}%"></span></div></div></div>`;
-    }).join("");
-    return `<div class="apt-group"><b>${title}</b>${rows || '<div class="empty">ไม่มีข้อมูล</div>'}</div>`;
-  };
-  return group("ตามพื้น", (r) => r.track.toLowerCase(), [["turf", "Turf"], ["dirt", "Dirt"]]) +
-    group("ตามระยะ", (r) => r.distance, Object.entries(BUCKET_LABEL));
-}
-
 function compareHtml(a, b) {
   const better = (va, vb, lowerIsBetter) => (va === vb ? ["", ""] : (lowerIsBetter ? va < vb : va > vb) ? ["better", ""] : ["", "better"]);
   const row = (label, va, vb, cls = ["", ""]) => `<tr><th>${label}</th><td class="${cls[0]}">${va}</td><td class="${cls[1]}">${vb}</td></tr>`;
@@ -1170,7 +1150,7 @@ function renderMemberDetail() {
         <div><b style="font-size:13px">แนวโน้มอันดับ <small class="muted">(● ทางการ ○ ซ้อม)</small></b>${trendSvg(races)}</div>
         <div><b style="font-size:13px">การกระจายผลการแข่ง</b>${distributionHtml(races)}</div>
       </div>
-      <div style="margin-top:14px"><b style="font-size:13px">ผลเฉลี่ยตามพื้นและระยะ <small class="muted">(แถบยาว = อันดับดี)</small></b><div class="dgrid even" style="margin-top:6px">${conditionHtml(races)}</div></div>`
+      `
       : `<div class="empty">ไม่มีรายการแข่งในตัวกรองนี้</div>`}
     </section>
 

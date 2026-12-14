@@ -506,3 +506,8 @@ button:disabled { cursor: not-allowed; }
   [data-ui-reveal] { opacity: 1 !important; transform: none !important; }
   .news-listing-card.is-clickable:hover, .home-primary-action:hover { transform: none; }
 }
+
+/* Data Books sub-navigation: characters, skills, races. */
+.data-books-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.data-books-tabs button { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 8px 18px; border: 1px solid var(--uma-primary); border-radius: 8px; background: #fff; color: var(--uma-primary-dark); font-weight: 600; cursor: pointer; }
+.data-books-tabs button.is-active { background: var(--uma-primary); color: #fff; }

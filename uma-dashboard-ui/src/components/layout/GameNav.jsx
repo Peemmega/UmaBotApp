@@ -7,16 +7,12 @@ export default function GameNav({
   activePage,
   onChangePage,
   items = gameNavItems,
-  profileType = "trainee",
 }) {
   const barId = useId();
   const reducedMotion = useReducedMotion();
-  const baseItems = items.filter(
+  const visibleItems = items.filter(
     (item) => item.key !== "tcg" && item.key !== "race"
   );
-  const visibleItems = profileType === "trainee" || profileType === "trainer"
-    ? baseItems
-    : baseItems.filter((item) => item.key !== "skills");
 
   return (
     <nav className="sidebar game-nav" aria-label="เมนูหลัก">

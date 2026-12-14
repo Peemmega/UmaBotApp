@@ -1,12 +1,17 @@
-import { BookOpen, CalendarDays, Calculator, Flag, Sparkles, Trophy, UserRound, UsersRound, House } from "lucide-react";
+import { BookOpen, LibraryBig, CalendarDays, Calculator, Flag, Sparkles, Trophy, UserRound, UsersRound, House } from "lucide-react";
+
+export const dataBookTabs = [
+  { key: "chars", label: "ตัวละคร", Icon: UsersRound },
+  { key: "skills", label: "สกิล", Icon: Sparkles },
+  { key: "races", label: "รายการแข่ง", Icon: Trophy },
+];
 
 export const gameNavItems = [
   { key: "home", label: "หน้าแรก", Icon: House },
   { key: "profile", label: "โปรไฟล์", Icon: UserRound },
-  { key: "chars", label: "ตัวละคร", Icon: UsersRound },
-  { key: "races", label: "รายการแข่ง", Icon: Trophy },
+  // Opens the first Data Books tab; the other tabs keep their own page keys and URLs.
+  { key: "chars", label: "Data Books", Icon: LibraryBig },
   { key: "news", label: "กิจกรรม", Icon: CalendarDays },
-  { key: "skills", label: "สกิล", Icon: Sparkles },
   { key: "race", label: "ห้องซ้อมวิ่ง", Icon: Flag },
   { key: "tools", label: "เครื่องมือ", Icon: Calculator },
   { key: "room-bookings", label: "จองห้องแข่ง", Icon: CalendarDays },

@@ -8,7 +8,7 @@ import MailboxModal, { RaceRegistrationMailDialog } from "../components/MailboxM
 import RenameModal from "../components/RenameModal";
 import PageTransition from "../components/PageTransition";
 import { mountBackgroundMusic } from "../utils/musicManager";
-import { AppShell, GameNav, TopBar } from "../components/layout";
+import { AppShell, DataBooksTabs, GameNav, TopBar } from "../components/layout";
 import { resolveRaceAvatar } from "../utils/avatar";
 import LazyLoadingFallback from "../components/LazyLoadingFallback";
 import { BOT_API_BASE, uploadPresetProfileImage } from "../api/playerApi";
@@ -49,6 +49,7 @@ const VALID_PAGES = [
   "race-replay",
   "news",
 ];
+const DATA_BOOK_PAGES = ["chars", "skills", "races"];
 const ignoreProfileUpdate = () => {};
 
 function getNewsRouteFromPath() {
@@ -577,6 +578,12 @@ export default function DashboardPage({
     </>
   );
 
+  const isDataBookPage = DATA_BOOK_PAGES.includes(activePage);
+  const navPage = isDataBookPage || activePage === "race-replay" ? "chars"
+    : activePage === "system-guide" ? "home"
+    : activePage === "news-detail" ? "news"
+    : activePage;
+
   return (
     <AppShell
       profileType={activeProfileType}
@@ -588,11 +595,12 @@ export default function DashboardPage({
           onLogout={onLogout}
           notificationPermission={notificationPermission}
           onEnableNotifications={enableNotifications}
-          nav={<GameNav activePage={activePage === "system-guide" ? "home" : activePage === "race-replay" ? "races" : activePage === "news-detail" ? "news" : activePage} onChangePage={changePage} profileType={activeProfileType} />}
+          nav={<GameNav activePage={navPage} onChangePage={changePage} />}
         />
       }
       modals={modals}
     >
+      {isDataBookPage && <DataBooksTabs activePage={activePage} onChangePage={changePage} profileType={activeProfileType} />}
       <AnimatePresence mode="wait">
         <PageTransition key={activePage === "system-guide" ? `${activePage}/${systemTopic}` : activePage}>
           <Suspense fallback={<LazyLoadingFallback />}>
