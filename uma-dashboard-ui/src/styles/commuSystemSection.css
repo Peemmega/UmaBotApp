@@ -1,5 +1,6 @@
 .commu-system { position: relative; isolation: isolate; margin-top: 60px; padding: 48px 22px 36px; color: var(--uma-ink); scroll-margin-top: calc(var(--ui-topbar-height, 90px) + 20px); }
-.commu-system::before { content: ""; position: absolute; z-index: -1; inset: 0 calc((100% - 100vw) / 2); background: linear-gradient(180deg, color-mix(in srgb, var(--uma-bg-soft) 92%, transparent), color-mix(in srgb, var(--uma-bg-soft) 78%, transparent) 65%, color-mix(in srgb, var(--uma-bg-soft) 95%, transparent)), url("../assets/bg/Gameplay_BG.webp") center / cover; }
+/* A soft theme tint that fades into the page backdrop at both ends. */
+.commu-system::before { content: ""; position: absolute; z-index: -1; inset: 0 calc((100% - 100vw) / 2); background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--uma-bg-soft) 72%, transparent) 22%, color-mix(in srgb, var(--uma-bg-soft) 72%, transparent) 78%, transparent); }
 .commu-system-heading { text-align: center; margin: 0 auto 16px; max-width: 660px; }
 .commu-system-heading h2 { margin: 0 0 9px; font-size: clamp(32px, 4vw, 48px); font-weight: 700; line-height: 1.2; letter-spacing: -.035em; }
 .commu-system-heading p { margin: 0; color: var(--uma-muted); font-size: 14px; line-height: 1.8; }
