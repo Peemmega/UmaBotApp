@@ -34,19 +34,11 @@
   .badge { display:inline-block; padding:2px 8px; border-radius:999px; background:var(--soft); font-size:12px; }
 
   /* identity */
-  .identity { display:flex; gap:16px; align-items:center; }
-  .emblem { width:64px; height:64px; border-radius:14px; background:var(--gradient); display:grid; place-items:center; font-size:28px; }
-  .identity h1 { margin:0; font-size:22px; }
-  .identity .motto { color:var(--muted); font-style:italic; }
 
-  .rank-box { display:flex; align-items:center; gap:10px; min-width:230px; }
-  button.rank-box { background:transparent; border:1px solid transparent; padding:6px 8px; text-align:left; border-radius:12px; }
-  button.rank-box:hover { background:var(--soft); border-color:var(--line-strong); }
-  .rank-box img { object-fit:contain; }
   .modal-backdrop { position:fixed; inset:0; background:#382e3e66; display:grid; place-items:center; padding:16px; z-index:20; }
   .modal { background:#fff; border-radius:16px; box-shadow:0 24px 90px #382e3e40; width:min(640px,100%); max-height:92vh; display:flex; flex-direction:column; }
-  .modal header { display:flex; justify-content:space-between; align-items:center; padding:20px 24px 8px; }
-  .modal header h2 { margin:0; font-size:20px; }
+  .modal > header { display:flex; justify-content:space-between; align-items:center; padding:20px 24px 8px; }
+  .modal > header h2 { margin:0; font-size:20px; }
   .modal .sub { padding:0 24px 14px; color:var(--muted); font-size:14px; }
   .rank-list { overflow:auto; padding:0 18px 20px; display:grid; gap:8px; }
   .rank-row { display:grid; grid-template-columns:72px 1fr auto; gap:16px; align-items:center; padding:8px 16px; font-size:15px; border:1px solid var(--line); border-radius:10px; }
@@ -56,13 +48,7 @@
   .rank-row.reached { background:var(--soft); }
   .rank-row.current { border-color:var(--accent); box-shadow:0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent); background:var(--soft); }
   .rank-row small { color:var(--muted); display:block; }
-  .rank-info { flex:1; display:grid; gap:4px; }
 
-  /* summary */
-  .stats { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
-  .stat { background:var(--soft); border-radius:10px; padding:12px; }
-  .stat b { color:var(--uma-primary-dark); }
-  .stat b { display:block; font-size:20px; margin-top:4px; }
 
   /* composition */
   .bar { height:10px; background:var(--soft); border-radius:6px; overflow:hidden; }
@@ -105,8 +91,6 @@
   @media (max-width:900px) { .race-card { flex-basis:calc((100% - 2 * var(--carousel-gap)) / 3); } }
   @media (max-width:600px) { .race-card { flex-basis:calc((100% - var(--carousel-gap)) / 2); } }
   .modal.wide { width:min(1000px,100%); }
-  .history-grid { overflow:auto; padding:0 18px 20px; display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:12px; }
-  .history-grid .race-card { flex:none; }
 
   /* member detail modal */
   .modal.xwide { width:min(1120px,100%); max-height:94vh; }
@@ -164,7 +148,8 @@
   .skill-icon-box { display:grid; place-items:center; flex:none; width:44px; height:44px; border-radius:12px; background:var(--uma-bg-soft); box-shadow:0 1px 3px #1f2a2214; font-size:22px; }
   .skill-loadout-name { flex:1; min-width:0; color:var(--uma-ink); font-weight:700; font-size:13px; }
   .skill-loadout-name small { display:block; color:var(--muted); font-weight:500; font-size:11px; }
-  .skill-loadout-cd { flex:none; background:var(--uma-bg-soft); color:var(--uma-primary-dark); border-radius:10px; padding:5px 8px; font-size:12px; font-weight:700; }
+  .skill-loadout-cd img { width:18px; height:18px; }
+  .skill-loadout-cd { display:flex; align-items:center; gap:5px; flex:none; background:var(--uma-bg-soft); color:var(--uma-primary-dark); border-radius:10px; padding:5px 8px; font-size:12px; font-weight:700; }
   .zone-image-frame { width:100%; height:200px; overflow:hidden; background:#ddd; border-radius:10px; }
   .zone-main-image { width:100%; height:100%; object-fit:cover; display:block; }
   .zone-name-row h4 { margin:0; color:#815758; font-size:20px; font-weight:600; line-height:1.4; }
@@ -270,100 +255,253 @@
   th.active { color:var(--text); }
 
 
-  /* invitations */
-  .invite-row { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--line); }
   .api-tag { display:inline-block; padding:2px 8px; border-radius:999px; border:1px dashed var(--warn); color:var(--warn); font-size:11px; font-weight:700; white-space:nowrap; }
   .hidden { display:none !important; }
+
+  /* ===== academy theme (academyUi.css, dashboard.css, profilePage.css) ===== */
+  @font-face { font-family:"Noto Sans Thai"; src:url("file:///D:/UmaCommuBot/UmaBotApp/uma-dashboard-ui/src/assets/fonts/NotoSansThai-VariableFont_wdth,wght.ttf") format("truetype"); font-weight:100 900; }
+  :root {
+    --uma-surface:#fff;
+    --uma-border:color-mix(in srgb, var(--uma-ink) 10%, #fff);
+    --uma-border-strong:color-mix(in srgb, var(--uma-primary) 32%, #fff);
+    --uma-gradient-primary:linear-gradient(120deg, var(--uma-primary), var(--uma-primary-dark));
+    --uma-gradient-panel:linear-gradient(120deg, var(--uma-bg-soft), #fff);
+    --uma-shadow-soft:0 4px 16px #20332406;
+    --uma-shadow-card:0 12px 30px #2033240d;
+    --uma-shadow-pop:0 24px 90px #18251f30;
+    --uma-radius-sm:10px; --uma-radius-md:16px; --uma-radius-lg:20px;
+  }
+  body { line-height:1.5; }
+  main { max-width:1320px; gap:18px; position:relative; z-index:1; }
+
+  /* floating horseshoes (HorseshoeBackground.jsx) */
+  .horseshoe-bg { position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:0; }
+  .horseshoe-bg img { position:absolute; width:60px; height:60px; opacity:0; animation:horseshoeFloat 8s ease-in-out infinite; }
+  @keyframes horseshoeFloat {
+    0% { transform:translate(-40px,40px) rotate(-180deg); opacity:0; }
+    40% { opacity:.3; }
+    80% { opacity:.18; }
+    100% { transform:translate(-80px,-80px) rotate(180deg); opacity:0; }
+  }
+  @media (prefers-reduced-motion:reduce) { .horseshoe-bg { display:none; } .carousel-track { scroll-behavior:auto; } }
+
+  /* controls */
+  button, select, input { min-height:42px; border-color:var(--uma-border-strong); border-radius:var(--uma-radius-sm); font-size:13px; font-weight:600; transition:background .18s ease, border-color .18s ease, box-shadow .18s ease; }
+  button:hover:not(:disabled) { box-shadow:var(--uma-shadow-soft); }
+  button.primary { background:var(--uma-gradient-primary); }
+  button.primary:hover:not(:disabled) { background:var(--uma-primary-dark); }
+  input[type=search] { font-size:14px; font-weight:500; }
+  input[type=checkbox] { min-height:0; accent-color:var(--uma-primary); }
+  .seg button, .turnchart .seg button { min-height:34px; }
+  .badge { border:1px solid var(--uma-border); border-radius:8px 3px 15px 8px; padding:4px 10px; font-weight:700; }
+
+  /* hero (.profile-hero) */
+  section.hero { position:relative; isolation:isolate; overflow:hidden; padding:96px 24px 22px; border-radius:22px; border-color:color-mix(in srgb, var(--uma-primary) 26%, #fff);
+    background:linear-gradient(180deg, #fff, color-mix(in srgb, var(--uma-primary) 9%, #fff)); box-shadow:0 18px 38px color-mix(in srgb, var(--uma-primary-dark) 12%, transparent); }
+  .hero-art { position:absolute; z-index:-1; inset:0 0 auto; height:210px;
+    background:linear-gradient(180deg, rgba(255,255,255,.04) 45%, color-mix(in srgb, var(--uma-primary) 8%, #fff) 100%), url("file:///D:/UmaCommuBot/UmaBotApp/uma-dashboard-ui/src/assets/bg/TracenBG.webp") center 43% / cover; }
+  .hero-info { border:1px solid rgba(255,255,255,.82); border-radius:var(--uma-radius-lg); background:rgba(255,255,255,.92); box-shadow:0 10px 30px color-mix(in srgb, var(--uma-primary-dark) 11%, transparent); }
+  .rank-emblem img { display:block; width:100%; height:100%; object-fit:contain; }
+  .hero-info { min-width:0; display:grid; grid-template-columns:130px minmax(0,1fr); gap:22px; align-items:center; padding:16px 22px 18px; }
+  .hero-main { min-width:0; }
+  .hero button.rank-emblem { width:130px; height:130px; padding:0; border:0; border-radius:16px; background:transparent; box-shadow:none; }
+  .hero button.rank-emblem:hover:not(:disabled) { box-shadow:none; filter:brightness(1.06) drop-shadow(0 4px 8px color-mix(in srgb, var(--uma-primary-dark) 35%, transparent)); }
+  .hero-head { display:flex; gap:12px; align-items:flex-start; justify-content:space-between; }
+  .hero-title { min-width:0; }
+  .hero-info h1 { margin:0 0 12px; font-size:clamp(22px, 2.6vw, 30px); font-weight:700; line-height:1.3; overflow-wrap:anywhere; }
+  .rank-strip { display:grid; grid-template-columns:auto minmax(80px,1fr) auto; gap:6px 14px; align-items:center; margin-top:14px; }
+  .rank-strip b { font-size:16px; }
+  .rank-strip small { font-weight:500; font-size:12px; }
+  .resources { display:flex; gap:10px; flex-wrap:wrap; }
+  .resource-pill { display:flex; align-items:center; gap:14px; min-height:46px; padding:3px 18px 3px 12px; border-radius:999px; background:#fff; border:1px solid rgba(123,79,145,.16); box-shadow:0 4px 10px rgba(79,80,145,.16); color:#7c3f15; font-weight:700; }
+  .resource-pill img { width:30px; height:30px; object-fit:contain; }
+  .resource-pill .label { display:flex; align-items:center; gap:8px; }
+  .resource-pill b { font-size:20px; }
+
+  /* section tabs (.profile-section-nav) */
+  .section-nav { position:sticky; top:8px; z-index:10; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; padding:7px; border:1px solid color-mix(in srgb, var(--uma-primary) 25%, #fff); border-radius:10px; background:rgba(255,255,255,.94); backdrop-filter:blur(8px); box-shadow:0 7px 22px color-mix(in srgb, var(--uma-primary-dark) 11%, transparent); }
+  .section-nav button { border:0; border-radius:8px; background:transparent; color:color-mix(in srgb, var(--uma-primary) 73%, #000); font-size:14px; font-weight:700; white-space:nowrap; }
+  .section-nav button.is-active, .section-nav button:hover:not(:disabled) { background:var(--uma-gradient-primary); color:#fff; }
+
+  /* sheet card + title banner */
+  section.sheet-card { padding:0; overflow:hidden; border-radius:var(--uma-radius-lg); border-color:var(--uma-border); box-shadow:var(--uma-shadow-soft); scroll-margin-top:76px; }
+  .title-banner { display:flex; gap:10px; align-items:center; flex-wrap:wrap; min-height:68px; padding:12px 20px; background:var(--uma-gradient-panel); border-bottom:1px solid var(--uma-border); }
+  .title-banner h2 { margin:0; font-size:20px; font-weight:700; line-height:1.3; }
+  .sheet-body { padding:20px; }
+  .roster-toolbar { display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap; margin-bottom:16px; }
+  .roster-toolbar input[type=search] { flex:1; min-width:200px; }
+  .sort-field { display:grid; gap:4px; color:var(--uma-muted); font-size:12px; font-weight:700; }
+
+  /* staff + roster cards */
+  .staff { border-radius:var(--uma-radius-sm); border-color:var(--uma-border); }
+  .staff .avatar img { object-position:center; }
+  .member-row { position:relative; overflow:hidden; border-radius:var(--uma-radius-sm); border-color:var(--uma-border); }
+  .member-row::before { content:""; position:absolute; inset:0 auto 0 0; width:4px; background:var(--uma-gradient-primary); opacity:0; transition:opacity .18s ease; }
+  .member-row:hover::before, .member-row:focus-visible::before { opacity:1; }
+  .member-row:hover { border-color:color-mix(in srgb, var(--uma-primary) 52%, #fff); box-shadow:var(--uma-shadow-card); }
+  .member-row .id .avatar { width:58px; height:58px; border:3px solid #fff; box-shadow:0 2px 8px #1f2a2226; }
+  .member-row .id .name { font-size:16px; }
+  .member-fans { display:flex; align-items:center; gap:5px; color:#7c3f15; font-weight:700; }
+  .member-fans img { width:18px; height:18px; }
+  .chip { background:#fff; border:1px solid color-mix(in srgb, var(--uma-primary) 23%, #fff); }
+  th { font-size:13px; }
+  thead th { background:var(--uma-bg-soft); }
+  .history-grid .race-card { flex:none; }
+  .race-card { border-radius:var(--uma-radius-md); box-shadow:var(--uma-shadow-soft); }
+  .race-card:hover { box-shadow:var(--uma-shadow-card); }
+  .race-grade { background:var(--uma-gradient-primary); }
+  .carousel-btn { min-height:0; }
+
+  /* dialogs (.ui-dialog) */
+  .modal-backdrop { background:#18251f66; backdrop-filter:blur(3px); }
+  .modal { overflow:hidden; border:1px solid var(--uma-border); border-radius:var(--uma-radius-lg); box-shadow:var(--uma-shadow-pop); }
+  .modal > header { padding:18px 22px; background:var(--uma-gradient-panel); border-bottom:1px solid var(--uma-border); }
+  .modal > header > button { flex:none; width:42px; height:42px; padding:0; border-radius:50%; font-size:20px; line-height:1; }
+  .modal > .sub { padding-top:14px; }
+  .panel-head { justify-items:start; }
+  .skill-icon-box img, .skill-icon-img { width:36px; height:36px; object-fit:contain; }
+
+  /* win history page (Pagination.css) */
+  .history-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; align-items:stretch; }
+  @media (max-width:1100px) { .history-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+  @media (max-width:700px) { .history-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  @media (max-width:420px) { .history-grid { grid-template-columns:minmax(0,1fr); } }
+  .pagination { display:flex; align-items:center; justify-content:center; gap:12px; padding-top:18px; }
+  .pagination button { min-width:92px; color:var(--uma-primary-dark); font-weight:800; }
+  .pagination span { min-width:90px; text-align:center; font-weight:800; }
+
+  /* developer notes: append ?notes to the URL to see what still needs backend work */
+  body:not(.show-notes) .api-tag { display:none; }
+
+
+  @media (max-width:600px) {
+    main { padding:12px; }
+    .hero-info { grid-template-columns:minmax(0,1fr); gap:10px; }
+    .hero button.rank-emblem { width:88px; height:88px; }
+    .rank-strip { grid-template-columns:auto minmax(0,1fr); }
+    .rank-strip small { grid-column:1 / -1; }
+    section.hero { padding:70px 14px 16px; }
+    .sheet-body { padding:14px; }
+    .title-banner { padding:12px 14px; }
+  }
 </style>
 </head>
 <body>
-<main>
+  <div class="horseshoe-bg" id="horseshoes" aria-hidden="true"></div>
+<main id="teamView">
 
   <!-- 5. Team identity -->
-  <section class="identity">
-    <div class="emblem">🏇</div>
-    <div style="flex:1">
-      <h1 id="teamName">Starlight Stable</h1>
-      <div class="motto">"Every step, a new record."</div>
-      <span class="api-tag" title="ยังไม่มีใน backend">ชื่อทีม · คำขวัญ · Rank: ต้องเพิ่ม API</span>
-    </div>
-    <button type="button" class="rank-box" id="rankBtn" title="ดูเกณฑ์ Rank ทั้งหมด" aria-haspopup="dialog">
-      <img id="rankIcon" alt="" width="72" height="72">
-      <div class="rank-info">
-        <b id="rankLabel"></b>
-        <div class="bar"><span id="rankProgress" style="width:0%"></span></div>
-        <small class="muted" id="rankNext"></small>
+  <section class="hero">
+    <div class="hero-art" aria-hidden="true"></div>
+    <div class="hero-body">
+      <div class="hero-info">
+        <button type="button" class="rank-emblem" id="rankBtn" title="ดูเกณฑ์ Rank ทั้งหมด" aria-label="ดูเกณฑ์ Rank ทั้งหมด" aria-haspopup="dialog">
+          <img id="rankIcon" alt="">
+        </button>
+        <div class="hero-main">
+        <div class="hero-head">
+          <div class="hero-title">
+            <h1 id="teamName">Starlight Stable</h1>
+          </div>
+          <button id="editTeam">แก้ไขทีม</button>
+        </div>
+        <div class="resources">
+          <div class="resource-pill"><span class="label">สมาชิก</span><b id="sCount">-</b></div>
+          <div class="resource-pill"><span class="label"><img src="file:///D:/UmaCommuBot/UmaDnDBot/assets/icons/fans.png" alt="">แฟนคลับทีม</span><b id="sFans">-</b></div>
+        </div>
+        <div class="rank-strip">
+          <b id="rankLabel"></b>
+          <div class="bar"><span id="rankProgress" style="width:0%"></span></div>
+          <small class="muted" id="rankNext"></small>
+        </div>
+        <span class="api-tag" title="ยังไม่มีใน backend">ชื่อทีม · Rank: ต้องเพิ่ม API</span>
+        </div>
       </div>
-    </button>
-    <button id="editTeam">แก้ไขทีม</button>
+    </div>
   </section>
 
-  <!-- 1. Summary strip -->
-  <section>
-    <div class="stats">
-      <div class="stat"><span class="muted">สมาชิก</span><b id="sCount">-</b></div>
-      <div class="stat"><span class="muted">แฟนคลับรวม</span><b id="sFans">-</b></div>
-    </div>
-  </section>
+  <nav class="section-nav" aria-label="ส่วนต่าง ๆ ของหน้าทีม">
+    <button type="button" data-goto="sec-staff" class="is-active">ทีมงาน</button>
+    <button type="button" data-goto="sec-members">สมาชิก</button>
+    <button type="button" data-goto="sec-wins">ชัยชนะ</button>
+  </nav>
 
   <!-- Trainer staff -->
-  <section>
-    <div class="row" style="margin-bottom:12px">
-      <h2 style="margin:0">ทีมงาน Trainer</h2>
+  <section class="sheet-card" id="sec-staff">
+    <div class="title-banner">
+      <h2>ทีมงาน Trainer</h2>
       <span class="api-tag" title="ยังไม่มีใน backend">ต้องเพิ่ม API</span>
       <span class="spacer"></span>
       <button id="addAssistant">+ เพิ่มผู้ช่วย</button>
     </div>
-    <div id="staffList" class="staff-grid"></div>
+    <div class="sheet-body"><div id="staffList" class="staff-grid"></div></div>
   </section>
 
   <!-- 4 + 2 + 8 + 9: Roster -->
-  <section>
-    <div class="row toolbar" style="margin-bottom:12px">
-      <h2 style="margin:0">สมาชิก</h2>
+  <section class="sheet-card" id="sec-members">
+    <div class="title-banner">
+      <h2>สาวม้าในทีม</h2>
       <span class="badge" id="memberCount"></span>
       <span class="api-tag" title="ยังไม่มีใน backend">วันเข้าร่วม: ต้องเพิ่ม field ใน API</span>
       <span class="spacer"></span>
-      <input type="search" id="search" placeholder="ค้นหาสมาชิก...">
-      <select id="sort">
-        <option value="joined">วันเข้าร่วม</option>
-        <option value="username">ชื่อ</option>
-        <option value="fans">แฟนคลับ</option>
-      </select>
       <button id="viewToggle">สลับเป็นตาราง</button>
       <button id="exportCsv">Export CSV</button>
       <button class="primary" id="inviteBtn">+ เชิญเข้าทีม</button>
     </div>
-
-    <div id="cardView" class="member-list"></div>
-    <div id="tableView" class="hidden" style="overflow-x:auto">
-      <table>
-        <thead><tr id="tableHead"></tr></thead>
-        <tbody id="tableBody"></tbody>
-      </table>
+    <div class="sheet-body">
+      <div class="roster-toolbar">
+        <input type="search" id="search" placeholder="ค้นหาสมาชิกในทีม..." aria-label="ค้นหาสมาชิกในทีม">
+        <label class="sort-field">เรียงตาม
+          <select id="sort">
+            <option value="joined">วันที่เข้าร่วม</option>
+            <option value="username">ชื่อ</option>
+            <option value="fans">แฟนคลับ</option>
+          </select>
+        </label>
+      </div>
+      <div id="cardView" class="member-list"></div>
+      <div id="tableView" class="hidden" style="overflow-x:auto">
+        <table>
+          <thead><tr id="tableHead"></tr></thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
     </div>
   </section>
 
   <!-- Team wins by course -->
-  <section>
-    <div class="row" style="margin-bottom:12px">
-      <h2 style="margin:0">สนามที่ทีมชนะมาแล้ว</h2>
+  <section class="sheet-card" id="sec-wins">
+    <div class="title-banner">
+      <h2>สนามที่ทีมชนะมาแล้ว</h2>
       <span class="badge" id="winsBadge"></span>
       <span class="spacer"></span>
       <span class="badge official-tag">นับเฉพาะรายการทางการ (Official)</span>
       <button type="button" id="winsHistoryBtn">ดูประวัติเต็ม</button>
     </div>
-    <div class="carousel">
-      <button type="button" class="carousel-btn prev" id="winsPrev" aria-label="ก่อนหน้า">‹</button>
-      <div id="winsList" class="carousel-track" tabindex="0" aria-label="รายการที่ทีมชนะ"></div>
-      <button type="button" class="carousel-btn next" id="winsNext" aria-label="ถัดไป">›</button>
+    <div class="sheet-body">
+      <div class="carousel">
+        <button type="button" class="carousel-btn prev" id="winsPrev" aria-label="ก่อนหน้า">‹</button>
+        <div id="winsList" class="carousel-track" tabindex="0" aria-label="รายการที่ทีมชนะ"></div>
+        <button type="button" class="carousel-btn next" id="winsNext" aria-label="ถัดไป">›</button>
+      </div>
     </div>
   </section>
 
-  <!-- 4. Pending invitations -->
-  <section>
-    <h2>คำเชิญที่รอตอบรับ <span class="api-tag" title="ยังไม่มีใน backend">ต้องเพิ่ม API: list / cancel</span></h2>
-    <div id="invites"></div>
+</main>
+
+<main id="historyView" class="hidden">
+  <section class="sheet-card">
+    <div class="title-banner">
+      <button type="button" id="historyBack">← กลับหน้าทีม</button>
+      <h2>ประวัติชัยชนะทั้งหมด</h2>
+      <span class="spacer"></span>
+      <span class="badge official-tag">นับเฉพาะรายการทางการ (Official)</span>
+    </div>
+    <div class="sheet-body">
+      <p class="muted" id="historySub" style="margin:0 0 12px"></p>
+      <div class="history-grid" id="historyGrid"></div>
+      <nav class="pagination" id="historyPager" aria-label="แบ่งหน้าประวัติชัยชนะ"></nav>
+    </div>
   </section>
 </main>
 
@@ -375,17 +513,6 @@
     </header>
     <div class="sub" id="rankModalSub"></div>
     <div class="rank-list" id="rankList"></div>
-  </div>
-</div>
-
-<div class="modal-backdrop hidden" id="historyModal" role="presentation">
-  <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="historyModalTitle">
-    <header>
-      <h2 id="historyModalTitle">ประวัติชัยชนะทั้งหมด</h2>
-      <button type="button" id="historyModalClose" aria-label="ปิด">×</button>
-    </header>
-    <div class="sub" id="historyModalSub"></div>
-    <div class="history-grid" id="historyGrid"></div>
   </div>
 </div>
 
@@ -442,6 +569,9 @@ const SKILL_INFO = {
   vel_001: ["Professor of Curvature", 8, 80], vel_007: ["Beeline Burst", 8, 80], vel_011: ["In Body and Mind", 8, 80], vel_013: ["Tail Nine", 8, 60],
   vel_016: ["Homestretch Haste", 20, 60], vel_021: ["Unstoppable", 8, 80], vel_023: ["Corner Adept", 8, 60], vel_024: ["Straightaway Adept", 8, 60], vel_031: ["Outer Swell", 8, 60],
 };
+
+// catalog icon -> assets/skill_icon file (utils/getSkillIcon.jsx)
+const SKILL_ICON = { acc_003: "Acceleration", acc_007: "Acceleration", acc_008: "Passive", acc_010: "acceleration_common", rec_001: "Recovery", rec_005: "Recovery", rec_010: "stamina_common", rec_011: "stamina_common", unique_003: "UniqueSkillVelocity", unique_013: "UniqueSkillVelocity", utl_001: "Concentration", vel_001: "Velocity", vel_007: "Velocity", vel_011: "Velocity", vel_013: "Velocity", vel_016: "velocity_common", vel_021: "Velocity", vel_023: "velocity_common", vel_024: "velocity_common", vel_031: "velocity_common" };
 
 // Race presets (utils/race/presets/*.py). turns = len(path), fans_required = fans.required
 const RACE_PRESET = {
@@ -593,11 +723,6 @@ const STAT_SHORT = { speed: "SPD", stamina: "STA", power: "PWR", gut: "GUT", wit
 const statChip = ([k, v]) => `<span class="apt-item"><small>${STAT_SHORT[k]}</small><span class="chip" title="${STAT_META[k][0]} ${v} (${statLetter(v)})"><img class="chip-icon" src="${STAT_ICON_DIR}${STAT_META[k][1]}" alt="${STAT_META[k][0]}">${v}${gradeImg(v)}</span></span>`;
 const aptChip = ([group, k, v]) => `<span class="apt-item"><small>${group}</small><span class="chip" title="${group}: ${APT_LABELS[k]} ${v} (${statLetter(v)})"><span class="chip-label">${APT_LABELS[k]}</span>${v}${gradeImg(v)}</span></span>`;
 
-// [NEW API] team_invitations rows exist, but there is no list or cancel endpoint
-let invites = [
-  { id: 101, trainee_user_id: "mock-7", username: "Agnes Tachyon", status: "pending", created_at: "2026-12-08 10:12:00" },
-  { id: 102, trainee_user_id: "mock-8", username: "Mejiro Dober", status: "pending", created_at: "2026-12-10 18:40:00" },
-];
 
 // [NEW API] a team has exactly one trainer_user_id today; assistants are not modelled
 let staff = [
@@ -605,6 +730,9 @@ let staff = [
   { id: 2, name: "Aoi Kiryuin", role: "assistant" },
 ];
 
+const FANS_ICON = "file:///D:/UmaCommuBot/UmaDnDBot/assets/icons/fans.png";
+// DEFAULT_AVATAR_URL from utils/avatar.js
+const DEFAULT_AVATAR = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#f4ead8"/><circle cx="64" cy="48" r="24" fill="#cfb08a"/><path d="M28 108c6-22 24-34 36-34s30 12 36 34" fill="#cfb08a"/></svg>`);
 const RACE_IMAGE_DIR = "file:///D:/UmaCommuBot/UmaBotApp/uma-dashboard-ui/src/assets/race_thumnail/";
 // same rule as getRaceImage() in utils/raceSchedule.js
 const raceImage = (r) => RACE_IMAGE_DIR + (/\(GII\)/.test(r.stage_name) ? "G2_race.webp" : /\(GIII\)/.test(r.stage_name) ? "G3_race.webp" : r.stage_key + ".webp");
@@ -672,7 +800,7 @@ function renderCards() {
         <div class="avatar">${avatarInner(m)}</div>
         <div style="min-width:0">
           <div class="name">${esc(m.username)}</div>
-          <div class="muted">${fmt(m.fans)} fans</div>
+          <div class="member-fans"><img src="${FANS_ICON}" alt="">${fmt(m.fans)}</div>
         </div>
       </div>
       <div class="col"><span class="col-title">STATS</span><div class="chips">${allStats(m).map(statChip).join("")}</div></div>
@@ -696,7 +824,7 @@ function renderStaff() {
   const order = { owner: 0, assistant: 1 };
   $("staffList").innerHTML = [...staff].sort((a, b) => order[a.role] - order[b.role]).map((t) => `
     <div class="staff ${t.role}">
-      <div class="avatar">🎓</div>
+      <div class="avatar"><img src="${DEFAULT_AVATAR}" alt=""></div>
       <div class="info">
         <b>${esc(t.name)}</b>
         <span class="role-badge">${t.role === "owner" ? "เจ้าของทีม" : "ผู้ช่วย Trainer"}</span>
@@ -711,6 +839,16 @@ function officialWins() {
   return historyRows("trainer_id", TRAINER_ID)
     .filter((r) => r.final_rank === 1 && r.record_type === "official")
     .sort((x, y) => y.finished_at.localeCompare(x.finished_at));
+}
+
+// [NEW API] /trainer/{id}/race-history takes limit/offset but cannot filter wins or return totals
+function fetchWins(page, pageSize) {
+  const all = officialWins();
+  return {
+    races: all.slice((page - 1) * pageSize, page * pageSize),
+    total: all.length,
+    venues: new Set(all.map((w) => RACE_PRESET[w.stage_key].venue)).size,
+  };
 }
 
 function raceCardHtml(w) {
@@ -734,10 +872,9 @@ function raceCardHtml(w) {
 }
 
 function renderWins() {
-  const all = officialWins();
-  const courses = new Set(all.map((w) => RACE_PRESET[w.stage_key].venue));
-  $("winsBadge").textContent = `${all.length} ชัยชนะ · ${courses.size} สนาม`;
-  $("winsList").innerHTML = all.slice(0, CAROUSEL_LIMIT).map(raceCardHtml).join("") || `<p class="muted">ยังไม่มีชัยชนะในรายการทางการ</p>`;
+  const { races, total, venues } = fetchWins(1, CAROUSEL_LIMIT);
+  $("winsBadge").textContent = `${total} ชัยชนะ · ${venues} สนาม`;
+  $("winsList").innerHTML = races.map(raceCardHtml).join("") || `<p class="muted">ยังไม่มีชัยชนะในรายการทางการ</p>`;
   updateCarouselButtons();
 }
 
@@ -751,13 +888,6 @@ function scrollCarousel(dir) {
   t.scrollBy({ left: dir * (t.clientWidth + 12), behavior: "smooth" });
 }
 
-function renderInvites() {
-  $("invites").innerHTML = invites.length ? invites.map((i) => `
-    <div class="invite-row">
-      <div><b>${esc(i.username)}</b> <span class="muted">· ส่งเมื่อ ${i.created_at.slice(0, 10)}</span></div>
-      <button data-cancel="${i.id}">ยกเลิกคำเชิญ</button>
-    </div>`).join("") : `<p class="muted">ไม่มีคำเชิญที่รอ</p>`;
-}
 
 function render() {
   renderSummary();
@@ -768,7 +898,6 @@ function render() {
   $("viewToggle").textContent = view === "cards" ? "สลับเป็นตาราง" : "สลับเป็นรายการ";
   if (view === "cards") renderCards(); else renderTable();
   renderWins();
-  renderInvites();
 }
 
 // ---- events ----
@@ -783,7 +912,6 @@ document.addEventListener("click", (e) => {
     if (t2 && confirm(`ถอด ${t2.name} ออกจากผู้ช่วย?`)) staff = staff.filter((x) => x.id !== id);
     return render();
   }
-  if (t.dataset.cancel) { invites = invites.filter((i) => i.id !== +t.dataset.cancel); return render(); }
   if (t.dataset.sort) {
     const k = t.dataset.sort;
     if (sortKey === k) sortDir *= -1; else { sortKey = k; sortDir = 1; }
@@ -849,22 +977,38 @@ function closeRankModal() { $("rankModal").classList.add("hidden"); $("rankBtn")
 $("rankBtn").addEventListener("click", openRankModal);
 $("rankModalClose").addEventListener("click", closeRankModal);
 $("rankModal").addEventListener("mousedown", (e) => { if (e.target === $("rankModal")) closeRankModal(); });
-function openHistoryModal() {
-  const all = officialWins();
-  $("historyModalSub").textContent = `${all.length} รายการ · เฉพาะรายการทางการ (Official) เรียงจากใหม่ไปเก่า`;
-  $("historyGrid").innerHTML = all.map(raceCardHtml).join("");
-  $("historyModal").classList.remove("hidden");
-  $("historyModalClose").focus();
+const HISTORY_PAGE_SIZE = 10;
+function renderHistoryPage(page) {
+  const pageCount = Math.max(1, Math.ceil(fetchWins(1, 0).total / HISTORY_PAGE_SIZE));
+  const current = Math.min(Math.max(page, 1), pageCount);
+  const { races, total } = fetchWins(current, HISTORY_PAGE_SIZE);
+  const from = total ? (current - 1) * HISTORY_PAGE_SIZE + 1 : 0;
+  $("historySub").textContent = `รายการที่ ${from}–${from ? from + races.length - 1 : 0} จาก ${total} · เรียงจากใหม่ไปเก่า`;
+  $("historyGrid").innerHTML = races.map(raceCardHtml).join("") || `<p class="muted">ยังไม่มีชัยชนะในรายการทางการ</p>`;
+  $("historyPager").innerHTML = pageCount <= 1 ? "" : `
+    <button type="button" data-page="${current - 1}" ${current === 1 ? "disabled" : ""}>ก่อนหน้า</button>
+    <span aria-live="polite">หน้า ${current} / ${pageCount}</span>
+    <button type="button" data-page="${current + 1}" ${current === pageCount ? "disabled" : ""}>ถัดไป</button>`;
 }
-function closeHistoryModal() { $("historyModal").classList.add("hidden"); $("winsHistoryBtn").focus(); }
-$("winsHistoryBtn").addEventListener("click", openHistoryModal);
-$("historyModalClose").addEventListener("click", closeHistoryModal);
-$("historyModal").addEventListener("mousedown", (e) => { if (e.target === $("historyModal")) closeHistoryModal(); });
+// the hash keeps the browser back button and reload working
+function route() {
+  const match = (window.location?.hash || "").match(/^#wins(?:\/(\d+))?$/);
+  $("teamView").classList.toggle("hidden", !!match);
+  $("historyView").classList.toggle("hidden", !match);
+  if (match) renderHistoryPage(+match[1] || 1);
+  else updateCarouselButtons();
+}
+window.addEventListener("hashchange", () => { route(); window.scrollTo?.(0, 0); });
+$("winsHistoryBtn").addEventListener("click", () => { window.location.hash = "#wins"; });
+$("historyBack").addEventListener("click", () => { window.location.hash = ""; });
+$("historyPager").addEventListener("click", (e) => {
+  const page = e.target.closest("[data-page]")?.dataset.page;
+  if (page) window.location.hash = `#wins/${page}`;
+});
 
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
   if (!$("memberModal").classList.contains("hidden")) closeMemberModal();
-  else if (!$("historyModal").classList.contains("hidden")) closeHistoryModal();
   else if (!$("rankModal").classList.contains("hidden")) closeRankModal();
 });
 
@@ -1112,9 +1256,9 @@ function renderMemberDetail() {
   const skills = [1, 2, 3, 4].map((slot) => {
     const id = m[`skill_slot_${slot}`];
     if (!id) return `<div class="skill-loadout-item"><span class="skill-loadout-slot">${slot}</span><span class="muted">ยังไม่ได้ติดตั้งสกิล</span></div>`;
-    const [name, cd, cost] = SKILL_INFO[id];
-    const [ico, type] = SKILL_TYPE[id.split("_")[0]];
-    return `<div class="skill-loadout-item"><span class="skill-loadout-slot">${slot}</span><div class="skill-icon-box">${ico}</div><span class="skill-loadout-name">${name}<small>${type} · ${id} · Cost ${cost}</small></span><span class="skill-loadout-cd">CD ${cd}</span></div>`;
+    const [name, , cost] = SKILL_INFO[id];
+    const [, type] = SKILL_TYPE[id.split("_")[0]];
+    return `<div class="skill-loadout-item"><span class="skill-loadout-slot">${slot}</span><div class="skill-icon-box"><img class="skill-icon-img" src="file:///D:/UmaCommuBot/UmaBotApp/uma-dashboard-ui/src/assets/skill_icon/${SKILL_ICON[id]}.webp" alt=""></div><span class="skill-loadout-name">${name}<small>${type} · ${id}</small></span><span class="skill-loadout-cd" title="Wit ที่ใช้"><img src="${STAT_ICON_DIR}Wit.webp" alt="Wit">${cost}</span></div>`;
   }).join("");
   const zoneText = zoneLines(m.zone.build);
   const filterBtn = (key, label) => `<button type="button" data-dfilter="${key}" class="${detail.filter === key ? "on" : ""}">${label}</button>`;
@@ -1203,7 +1347,367 @@ $("memberModal").addEventListener("change", (e) => {
   $("memberBody").scrollTop = top;
 });
 
+// section tabs + horseshoe background + developer notes
+if (/[?&]notes\b/.test(window.location?.search || "")) document.body.classList.add("show-notes");
+document.addEventListener("click", (e) => {
+  const tab = e.target.closest("[data-goto]");
+  if (!tab) return;
+  document.querySelectorAll("[data-goto]").forEach((b) => b.classList.toggle("is-active", b === tab));
+  $(tab.dataset.goto).scrollIntoView({ behavior: "smooth", block: "start" });
+});
+$("horseshoes").innerHTML = Array.from({ length: 12 }, (_, i) =>
+  `<img src="file:///D:/UmaCommuBot/UmaBotApp/uma-dashboard-ui/src/assets/icons/horseshoe.webp" alt="" style="left:${(i * 37 + 7) % 100}%;top:${(i * 53 + 11) % 100}%;animation-delay:${(i * 7) % 30 / 10}s">`).join("");
+
 render();
+route();
+</script>
+<style id="fx-style">
+  /* ===== motion layer: visual only, safe to delete (with #fx-script) ===== */
+  :root { --fx-ease:cubic-bezier(.22,1,.36,1); --fx-spring:cubic-bezier(.34,1.56,.64,1); }
+
+  /* page backdrop: slow drifting colour fields */
+  body::before, body::after { content:""; position:fixed; z-index:0; width:55vmax; height:55vmax; border-radius:50%; pointer-events:none; filter:blur(70px); opacity:.32; animation:fxDrift 22s ease-in-out infinite alternate; }
+  body::before { left:-18vmax; top:-14vmax; background:radial-gradient(circle, #c9a3e0, transparent 68%); }
+  body::after { right:-20vmax; bottom:-18vmax; background:radial-gradient(circle, #9fd4f2, transparent 68%); animation-delay:-11s; }
+  @keyframes fxDrift { to { transform:translate(9vmax,7vmax) scale(1.18); } }
+  .fx-progress { position:fixed; z-index:30; left:0; top:0; height:3px; width:100%; transform-origin:left; transform:scaleX(0); background:linear-gradient(90deg, #88609d, #ff4783, #efbd4f); }
+
+  /* hero */
+  .hero-art { transform-origin:50% 0; animation:fxKenBurns 18s ease-in-out infinite alternate; }
+  @keyframes fxKenBurns { from { scale:1; } to { scale:1.09; } }
+  .hero-petals { position:absolute; inset:0; z-index:-1; pointer-events:none; overflow:hidden; }
+  .hero-petals i { position:absolute; top:-20px; width:11px; height:8px; border-radius:11px 0 11px 0; background:linear-gradient(135deg,#ffd7e6,#ff9cc0); opacity:0; animation:fxPetal linear infinite; }
+  @keyframes fxPetal { 0% { opacity:0; transform:translate(0,0) rotate(0); } 12% { opacity:.95; } 100% { opacity:0; transform:translate(-90px,340px) rotate(420deg); } }
+  .hero-info { position:relative; overflow:hidden; backdrop-filter:blur(10px); animation:fxRise .8s var(--fx-ease) backwards; }
+  .hero-info::after { content:""; position:absolute; top:0; bottom:0; width:120px; left:-160px; transform:skewX(-20deg); background:linear-gradient(90deg, transparent, rgba(255,255,255,.85), transparent); animation:fxSheen 6.5s ease-in-out 1.2s infinite; pointer-events:none; }
+  @keyframes fxSheen { 0% { left:-160px; } 28%, 100% { left:115%; } }
+  .hero-info h1 { background:linear-gradient(100deg, #382e3e 30%, #88609d 45%, #ff4783 52%, #382e3e 68%); background-size:250% 100%; -webkit-background-clip:text; background-clip:text; color:transparent; animation:fxTitle 7s linear infinite; }
+  @keyframes fxTitle { from { background-position:100% 0; } to { background-position:-150% 0; } }
+  .hero .resource-pill { animation:fxPop .6s var(--fx-spring) backwards .35s; transition:transform .25s var(--fx-spring), box-shadow .25s; }
+  .hero .resource-pill + .resource-pill { animation-delay:.48s; }
+  .hero .resource-pill:hover { transform:translateY(-3px); box-shadow:0 10px 20px rgba(79,80,145,.22); }
+
+  /* rank medal */
+  .hero button.rank-emblem { position:relative; isolation:isolate; perspective:600px; animation:fxMedalIn 1s var(--fx-spring) backwards .15s; }
+  .rank-emblem::before { content:""; position:absolute; inset:-6px; z-index:-2; border-radius:50%; background:conic-gradient(from 0deg, transparent, #ff79a8 12%, transparent 24%, transparent 50%, #efbd4f 62%, transparent 74%); filter:blur(9px); animation:fxSpin 5s linear infinite; }
+  .rank-emblem::after { content:""; position:absolute; inset:14px; z-index:-1; border-radius:50%; background:radial-gradient(circle, #fff 40%, transparent 72%); animation:fxBreathe 3s ease-in-out infinite; }
+  .rank-emblem img { animation:fxFloat 3.6s ease-in-out infinite; }
+  .fx-spark { position:absolute; width:10px; height:10px; background:#efbd4f; clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%); animation:fxTwinkle 2.4s ease-in-out infinite; pointer-events:none; }
+  @keyframes fxMedalIn { from { opacity:0; transform:scale(.2) rotate(-200deg); } }
+  @keyframes fxSpin { to { transform:rotate(1turn); } }
+  @keyframes fxBreathe { 50% { transform:scale(1.18); opacity:.55; } }
+  @keyframes fxFloat { 50% { transform:translateY(-6px); } }
+  @keyframes fxTwinkle { 0%,100% { transform:scale(0) rotate(0); } 50% { transform:scale(1.2) rotate(90deg); } }
+
+  /* rank progress: a chibi runs at the head of the bar */
+  .fx-track { position:relative; min-width:0; padding:4px 0; }
+  .fx-track .bar { height:12px; }
+  .fx-track .bar > span { position:relative; background:repeating-linear-gradient(-45deg, rgba(255,255,255,.28) 0 8px, transparent 8px 16px), linear-gradient(90deg, #88609d, #ff4783); background-size:23px 100%, 100% 100%; animation:fxStripes .8s linear infinite; transition:width 1.6s var(--fx-ease); }
+  @keyframes fxStripes { to { background-position:23px 0, 0 0; } }
+  .fx-runner { position:absolute; bottom:-4px; width:66px; height:66px; margin-left:-36px; filter:drop-shadow(0 3px 3px #0003); object-fit:contain; transition:left 1.6s var(--fx-ease); animation:fxRun .42s ease-in-out infinite alternate; pointer-events:none; }
+  @keyframes fxRun { from { transform:translateY(0) rotate(-5deg); } to { transform:translateY(-5px) rotate(6deg); } }
+
+  /* recent wins ticker */
+  .ticker { display:flex; align-items:stretch; overflow:hidden; border-radius:12px; background:linear-gradient(100deg, #4a3259, #68457b 55%, #4a3259); color:#fff; box-shadow:0 10px 24px color-mix(in srgb, #68457b 28%, transparent); animation:fxRise .7s var(--fx-ease) backwards .2s; }
+  .ticker-tag { position:relative; z-index:1; display:flex; align-items:center; gap:6px; flex:none; padding:0 26px 0 16px; font-weight:800; font-size:12px; letter-spacing:.08em; color:#4a3500; background:linear-gradient(120deg, #ffe08a, #efbd4f); clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%); }
+  .ticker-window { flex:1; min-width:0; overflow:hidden; mask-image:linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
+  .ticker-track { display:flex; width:max-content; animation:fxMarquee 40s linear infinite; }
+  .ticker:hover .ticker-track { animation-play-state:paused; }
+  .ticker button { min-height:40px; border:0; border-radius:0; background:transparent; color:#fff; white-space:nowrap; padding:0 22px; font-weight:500; }
+  .ticker button b { color:#ffe08a; margin-left:8px; }
+  .ticker button:hover:not(:disabled) { background:rgba(255,255,255,.12); }
+  @keyframes fxMarquee { to { transform:translateX(-50%); } }
+
+  /* section tabs: sliding indicator */
+  .section-nav { isolation:isolate; }
+  .section-nav .fx-pill { position:absolute; z-index:-1; top:7px; bottom:7px; left:0; border-radius:8px; background:var(--uma-gradient-primary); box-shadow:0 6px 16px color-mix(in srgb, #68457b 40%, transparent); transition:transform .5s var(--fx-spring), width .5s var(--fx-spring); }
+  .section-nav button, .section-nav button.is-active, .section-nav button:hover:not(:disabled) { background:transparent; box-shadow:none; }
+  .section-nav button:hover:not(:disabled) { color:var(--uma-primary-dark); background:var(--uma-bg-soft); }
+  .section-nav button.is-active, .section-nav button.is-active:hover:not(:disabled) { color:#fff; background:transparent; }
+
+  /* title banners */
+  .title-banner { position:relative; overflow:hidden; isolation:isolate; }
+  .title-banner::after { content:""; position:absolute; z-index:-1; inset:0 0 0 auto; width:340px; background:repeating-linear-gradient(-55deg, color-mix(in srgb, #88609d 10%, transparent) 0 10px, transparent 10px 22px); mask-image:linear-gradient(90deg, transparent, #000); animation:fxSlide 3s linear infinite; }
+  @keyframes fxSlide { to { background-position:26.9px 0; } }
+  .title-banner h2 { display:flex; align-items:center; gap:10px; }
+  .title-banner h2::before { content:""; width:8px; height:22px; border-radius:3px; transform:skewX(-14deg); background:linear-gradient(180deg, #ff4783, #88609d); }
+
+  /* scroll reveal */
+  .fx-wait { opacity:0; transform:translateY(46px); }
+  .sheet-card { transition:opacity .7s var(--fx-ease), transform .7s var(--fx-ease); }
+  .fx-in:not(.fx-settled) .member-row { animation:fxFromLeft .65s var(--fx-ease) backwards; }
+  .fx-in:not(.fx-settled) .staff, .fx-in:not(.fx-settled) .race-card { animation:fxPop .6s var(--fx-spring) backwards; }
+  .fx-in:not(.fx-settled) .member-row .chip { animation:fxPop .5s var(--fx-spring) backwards; }
+  :is(.member-row,.staff,.race-card):nth-child(2) { animation-delay:.07s !important; }
+  :is(.member-row,.staff,.race-card):nth-child(3) { animation-delay:.14s !important; }
+  :is(.member-row,.staff,.race-card):nth-child(4) { animation-delay:.21s !important; }
+  :is(.member-row,.staff,.race-card):nth-child(5) { animation-delay:.28s !important; }
+  :is(.member-row,.staff,.race-card):nth-child(n+6) { animation-delay:.35s !important; }
+  .apt-item:nth-child(2) .chip { animation-delay:.3s; } .apt-item:nth-child(3) .chip { animation-delay:.36s; }
+  .apt-item:nth-child(4) .chip { animation-delay:.42s; } .apt-item:nth-child(5) .chip { animation-delay:.48s; }
+
+  /* member cards: lift + cursor spotlight */
+  .member-row { transition:transform .3s var(--fx-spring), box-shadow .3s, border-color .2s; }
+  .member-row::after { content:""; position:absolute; inset:0; pointer-events:none; opacity:0; transition:opacity .25s; background:radial-gradient(320px circle at var(--mx,50%) var(--my,50%), color-mix(in srgb, #b57ad6 22%, transparent), transparent 70%); }
+  .member-row:hover { transform:translateY(-4px) scale(1.006); box-shadow:0 16px 32px color-mix(in srgb, #68457b 18%, transparent); }
+  .member-row:hover::after { opacity:1; }
+  .member-row .id .avatar { transition:transform .45s var(--fx-spring); }
+  .member-row:hover .id .avatar { transform:scale(1.16) rotate(-6deg); }
+  .member-row .chip { transition:transform .25s var(--fx-spring); }
+  .member-row .chip:hover { transform:translateY(-4px) scale(1.1); }
+  .fx-ace { display:inline-block; margin-left:6px; padding:0 8px; border-radius:999px; font-size:10px; font-weight:900; letter-spacing:.1em; vertical-align:2px; color:#4a3500; background:linear-gradient(110deg,#efbd4f 30%,#fff3c4 50%,#efbd4f 70%); background-size:220% 100%; animation:fxShine 2.6s linear infinite; }
+  @keyframes fxShine { to { background-position:-220% 0; } }
+
+  /* race + staff cards: 3D tilt with holo sweep */
+  .race-card { position:relative; transform:perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(var(--lift,0px)); transition:transform .18s ease-out, box-shadow .25s, border-color .2s; }
+  .race-card:hover { --lift:-6px; box-shadow:0 20px 36px color-mix(in srgb, #68457b 28%, transparent); }
+  .race-card::after { content:""; position:absolute; inset:0; pointer-events:none; opacity:0; mix-blend-mode:soft-light; background:linear-gradient(115deg, transparent 25%, #ff9ad5 40%, #8fe3ff 50%, #fff3a0 60%, transparent 75%); background-size:260% 100%; background-position:var(--holo,50%) 0; transition:opacity .25s; }
+  .race-card:hover::after { opacity:1; }
+  .race-art { overflow:hidden; }
+  .race-art img { transition:transform .5s var(--fx-ease); }
+  .race-card:hover .race-art img { transform:scale(1.1); }
+  .race-grade { box-shadow:0 2px 8px #0003; }
+  .race-card:hover .trophy { display:inline-block; animation:fxWiggle .6s ease-in-out; }
+  @keyframes fxWiggle { 25% { transform:rotate(-18deg) scale(1.3); } 60% { transform:rotate(14deg) scale(1.25); } }
+  .staff { transition:transform .3s var(--fx-spring), box-shadow .3s; }
+  .staff:hover { transform:translateY(-4px); box-shadow:var(--uma-shadow-card); }
+
+  /* buttons */
+  button { position:relative; }
+  button:active:not(:disabled) { scale:.96; }
+  .fx-ripple { position:absolute; border-radius:50%; pointer-events:none; background:currentColor; opacity:.25; transform:scale(0); animation:fxRipple .6s ease-out forwards; }
+  @keyframes fxRipple { to { transform:scale(1); opacity:0; } }
+  button.primary { overflow:hidden; }
+  button.primary::after { content:""; position:absolute; top:0; bottom:0; width:30px; left:-50px; transform:skewX(-20deg); background:rgba(255,255,255,.45); animation:fxSheen 3.4s ease-in-out infinite; }
+  .carousel-btn { position:absolute; }
+
+  /* view switch */
+  #historyView:not(.hidden), #teamView.fx-return { animation:fxFromRight .5s var(--fx-ease); }
+  #historyView .race-card { animation:fxPop .55s var(--fx-spring) backwards; }
+  #historyView .race-card:nth-child(n+6) { animation-delay:.3s !important; }
+
+  /* dialogs */
+  .modal-backdrop:not(.hidden) { animation:fxFade .25s ease-out; }
+  .modal-backdrop:not(.hidden) > .modal { animation:fxModal .5s var(--fx-spring) backwards; }
+  .fx-enter .dsec { animation:fxRise .6s var(--fx-ease) backwards; }
+  .fx-enter .member-body > :nth-child(2) .dsec, .fx-enter .member-body > :nth-child(2) { animation-delay:.1s; }
+  .fx-enter .member-body > :nth-child(3) { animation-delay:.2s; }
+  .fx-enter .stat-overview-row { animation:fxFromLeft .5s var(--fx-ease) backwards .2s; }
+  .fx-enter .stat-overview-row:nth-child(2) { animation-delay:.26s; } .fx-enter .stat-overview-row:nth-child(3) { animation-delay:.32s; }
+  .fx-enter .stat-overview-row:nth-child(4) { animation-delay:.38s; } .fx-enter .stat-overview-row:nth-child(5) { animation-delay:.44s; }
+  .fx-enter .stat-overview-bar i, .fx-enter .dist-row .bar > span { transform-origin:left; animation:fxGrow 1s var(--fx-ease) backwards .45s; }
+  .fx-enter .stat-radar-area { transform-origin:170px 170px; animation:fxRadar 1s var(--fx-spring) backwards .3s; }
+  .fx-enter :is(.aptitude-item,.skill-loadout-item,.kpi) { animation:fxPop .5s var(--fx-spring) backwards .3s; }
+  .fx-enter .chart > polyline { stroke-dasharray:3000; animation:fxDraw 1.8s var(--fx-ease) backwards .4s; }
+  .fx-enter .rank-row { animation:fxFromLeft .45s var(--fx-ease) backwards; }
+  .rank-row.current { animation:fxPulse 1.8s ease-in-out infinite !important; }
+  .skill-loadout-item { transition:transform .25s var(--fx-spring), box-shadow .25s; }
+  .skill-loadout-item:hover { transform:translateX(6px); box-shadow:var(--uma-shadow-card); }
+  .zone-image-frame img { transition:transform 1.2s var(--fx-ease); }
+  .zone-image-frame:hover img { transform:scale(1.09); }
+
+  /* toast (Toast.jsx) + confetti */
+  .fx-toast { position:fixed; z-index:50; right:18px; bottom:18px; max-width:min(380px,calc(100vw - 36px)); padding:14px 18px; border-radius:14px; border-left:5px solid #ff4783; background:#fff; box-shadow:var(--uma-shadow-pop); font-weight:600; animation:fxFromRight .45s var(--fx-spring) backwards, fxOut .35s ease-in 3.2s forwards; }
+  .fx-confetti { position:fixed; z-index:60; width:8px; height:12px; pointer-events:none; animation:fxBurst 1.3s cubic-bezier(.15,.6,.4,1) forwards; }
+  @keyframes fxBurst { 0% { transform:translate(0,0) rotate(0); opacity:1; } 70% { opacity:1; } 100% { transform:translate(var(--dx),var(--dy)) rotate(var(--spin)); opacity:0; } }
+
+  @keyframes fxRise { from { opacity:0; transform:translateY(28px); } }
+  @keyframes fxPop { from { opacity:0; transform:scale(.6); } }
+  @keyframes fxFromLeft { from { opacity:0; transform:translateX(-44px); } }
+  @keyframes fxFromRight { from { opacity:0; transform:translateX(44px); } }
+  @keyframes fxFade { from { opacity:0; } }
+  @keyframes fxModal { from { opacity:0; transform:translateY(46px) scale(.9); } }
+  @keyframes fxGrow { from { transform:scaleX(0); } }
+  @keyframes fxRadar { from { transform:scale(0) rotate(-60deg); } }
+  @keyframes fxDraw { from { stroke-dashoffset:3000; } to { stroke-dashoffset:0; } }
+  @keyframes fxPulse { 50% { box-shadow:0 0 0 6px color-mix(in srgb, #88609d 24%, transparent); } }
+  @keyframes fxOut { to { opacity:0; transform:translateY(14px); } }
+
+  @media (prefers-reduced-motion:reduce) {
+    *, *::before, *::after { animation:none !important; transition:none !important; }
+    .fx-wait { opacity:1; transform:none; }
+    .hero-petals, .fx-spark { display:none; }
+    .hero-info h1 { color:var(--uma-ink); background:none; }
+  }
+</style>
+<script id="fx-script">
+(() => {
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const ICONS = "file:///D:/UmaCommuBot/UmaBotApp/uma-dashboard-ui/src/assets/icons/";
+  const el = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html) n.innerHTML = html; return n; };
+  const rand = (a, b) => a + Math.random() * (b - a);
+
+  // toast instead of browser alert()
+  window.alert = (text) => {
+    document.querySelector(".fx-toast")?.remove();
+    const t = el("div", "fx-toast");
+    t.setAttribute("role", "status");
+    t.textContent = text;
+    document.body.append(t);
+    setTimeout(() => t.remove(), 3700);
+  };
+
+  function burst(x, y) {
+    if (calm) return;
+    const colors = ["#88609d", "#ff4783", "#efbd4f", "#63b7df", "#65b846"];
+    for (let i = 0; i < 46; i++) {
+      const p = el("i", "fx-confetti");
+      p.style.cssText = `left:${x}px;top:${y}px;background:${colors[i % 5]};--dx:${rand(-220, 260)}px;--dy:${rand(-170, 240)}px;--spin:${rand(-720, 720)}deg`;
+      document.body.append(p);
+      setTimeout(() => p.remove(), 1400);
+    }
+  }
+
+  // ---- hero: petals, sparkles, ticker ----
+  const petals = el("div", "hero-petals");
+  petals.setAttribute("aria-hidden", "true");
+  petals.innerHTML = Array.from({ length: 16 }, (_, i) => `<i style="left:${(i * 61 + 13) % 100}%;animation-duration:${6 + (i % 5)}s;animation-delay:-${(i * 1.3) % 9}s"></i>`).join("");
+  $("rankBtn").closest(".hero").append(petals);
+  [[4, 14], [88, 24], [74, 90], [10, 78]].forEach(([x, y], i) => {
+    const s = el("i", "fx-spark");
+    s.style.cssText = `left:${x}%;top:${y}%;animation-delay:${i * .6}s`;
+    $("rankBtn").append(s);
+  });
+
+  const items = officialWins().slice(0, 8).map((w) => `<button type="button" data-ticker>${esc(raceTitle(w))}<b>${esc(w.uma_name)}</b></button>`).join("");
+  if (items) {
+    const ticker = el("div", "ticker", `<span class="ticker-tag">🏆 ชัยชนะล่าสุด</span><div class="ticker-window"><div class="ticker-track">${items}${items}</div></div>`);
+    $("rankBtn").closest(".hero").after(ticker);
+    ticker.addEventListener("click", (e) => { if (e.target.closest("[data-ticker]")) window.location.hash = "#wins"; });
+  }
+
+  // ---- rank progress runner ----
+  const bar = $("rankProgress").parentElement;
+  const track = el("div", "fx-track");
+  bar.before(track);
+  track.append(bar);
+  const runner = el("img", "fx-runner");
+  runner.src = ICONS + "uma-icon.webp";
+  runner.alt = "";
+  track.append(runner);
+  const target = $("rankProgress").style.width;
+  $("rankProgress").style.width = runner.style.left = "0%";
+  setTimeout(() => { $("rankProgress").style.width = runner.style.left = target; }, 350);
+
+  // ---- count up ----
+  ["sCount", "sFans"].forEach((id) => {
+    const node = $(id);
+    const end = Number(node.textContent.replace(/,/g, ""));
+    if (calm || !end) return;
+    let start;
+    const step = (now) => {
+      start ??= now;
+      const k = Math.min(1, (now - start) / 1400);
+      node.textContent = Math.round(end * (1 - (1 - k) ** 3)).toLocaleString();
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+
+  // ---- ACE badge on the member with the most fans (re-applied after re-render) ----
+  const ace = [...members].sort((a, b) => b.fans - a.fans)[0];
+  const markAce = () => {
+    const name = ace && $("cardView").querySelector(`[data-id="${ace.user_id}"] .name`);
+    if (name && !name.querySelector(".fx-ace")) name.append(el("span", "fx-ace", "ACE"));
+  };
+  new MutationObserver(markAce).observe($("cardView"), { childList: true });
+  markAce();
+
+  // ---- section tabs: sliding indicator + scroll spy ----
+  const nav = document.querySelector(".section-nav");
+  const tabs = [...nav.querySelectorAll("button")];
+  const pill = el("span", "fx-pill");
+  nav.append(pill);
+  const movePill = () => {
+    const on = nav.querySelector("button.is-active");
+    if (!on || !on.offsetWidth) return;
+    pill.style.width = on.offsetWidth + "px";
+    pill.style.transform = `translateX(${on.offsetLeft}px)`;
+  };
+  tabs.forEach((t) => new MutationObserver(movePill).observe(t, { attributes: true, attributeFilter: ["class"] }));
+  let spyPausedUntil = 0;
+  nav.addEventListener("click", () => { spyPausedUntil = Date.now() + 900; });
+
+  const progress = el("div", "fx-progress");
+  document.body.append(progress);
+  const onScroll = () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    progress.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
+    if (Date.now() < spyPausedUntil || $("teamView").classList.contains("hidden")) return;
+    let current = tabs[0];
+    tabs.forEach((t) => { if ($(t.dataset.goto).getBoundingClientRect().top < innerHeight * .4) current = t; });
+    if (max > 0 && scrollY >= max - 2) current = tabs[tabs.length - 1];
+    tabs.forEach((t) => t.classList.toggle("is-active", t === current));
+  };
+  addEventListener("scroll", onScroll, { passive: true });
+  addEventListener("resize", movePill);
+  addEventListener("hashchange", () => {
+    const home = !$("teamView").classList.contains("hidden");
+    $("teamView").classList.toggle("fx-return", home);
+    if (home) requestAnimationFrame(movePill);
+  });
+  document.fonts.ready.then(movePill);
+  movePill();
+
+  // ---- scroll reveal ----
+  if (!calm && "IntersectionObserver" in window) {
+    const reveal = new IntersectionObserver((entries) => entries.forEach(({ target: s, isIntersecting }) => {
+      if (!isIntersecting) return;
+      s.classList.remove("fx-wait");
+      s.classList.add("fx-in");
+      setTimeout(() => s.classList.add("fx-settled"), 1600); // later re-renders do not replay
+      reveal.unobserve(s);
+    }), { threshold: .08 });
+    document.querySelectorAll("#teamView .sheet-card").forEach((s) => { s.classList.add("fx-wait"); reveal.observe(s); });
+  }
+
+  // ---- dialogs: animate on open only, not on filter/compare re-renders ----
+  ["memberModal", "rankModal"].forEach((id) => {
+    const modal = $(id);
+    let open = !modal.classList.contains("hidden"), timer;
+    new MutationObserver(() => {
+      const now = !modal.classList.contains("hidden");
+      if (now === open) return;
+      open = now;
+      clearTimeout(timer);
+      modal.classList.toggle("fx-enter", now);
+      if (now) timer = setTimeout(() => modal.classList.remove("fx-enter"), 2400);
+    }).observe(modal, { attributes: true, attributeFilter: ["class"] });
+  });
+  $("rankBtn").addEventListener("click", () => { const r = $("rankBtn").getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2); });
+
+  // ---- pointer effects ----
+  document.addEventListener("pointermove", (e) => {
+    if (calm || e.pointerType === "touch") return;
+    const card = e.target.closest(".member-row, .race-card");
+    if (!card) return;
+    const r = card.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    card.style.setProperty("--mx", x * 100 + "%");
+    card.style.setProperty("--my", y * 100 + "%");
+    if (card.classList.contains("race-card")) {
+      card.style.setProperty("--ry", (x - .5) * 12 + "deg");
+      card.style.setProperty("--rx", (.5 - y) * 10 + "deg");
+      card.style.setProperty("--holo", x * 100 + "%");
+    }
+  });
+  document.addEventListener("pointerout", (e) => {
+    const card = e.target.closest(".race-card");
+    if (card && !card.contains(e.relatedTarget)) { card.style.removeProperty("--rx"); card.style.removeProperty("--ry"); }
+  });
+  document.addEventListener("pointerdown", (e) => {
+    const b = e.target.closest("button:not(.rank-emblem):not(.carousel-btn)");
+    if (calm || !b || b.disabled) return;
+    const r = b.getBoundingClientRect(), size = Math.max(r.width, r.height) * 2;
+    const dot = el("span", "fx-ripple");
+    dot.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX - r.left - size / 2}px;top:${e.clientY - r.top - size / 2}px`;
+    const clip = el("span");
+    clip.style.cssText = "position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none";
+    clip.append(dot);
+    b.append(clip);
+    setTimeout(() => clip.remove(), 650);
+  });
+})();
 </script>
 </body>
 </html>
