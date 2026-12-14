@@ -4,6 +4,7 @@ export const dataBookTabs = [
   { key: "chars", label: "ตัวละคร", Icon: UsersRound },
   { key: "skills", label: "สกิล", Icon: Sparkles },
   { key: "races", label: "รายการแข่ง", Icon: Trophy },
+  { key: "teams", label: "ทีม", Icon: Shield },
 ];
 
 export const gameNavItems = [

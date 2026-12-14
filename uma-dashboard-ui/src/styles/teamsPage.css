@@ -1,0 +1,54 @@
+/* Data Books → ทีม. Surfaces follow the role theme. */
+.teams-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; width: 100%; max-width: 1180px; margin: 0 auto; }
+.teams-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 0 28px 22px; }
+.teams-toolbar .ui-search-input { flex: 1; min-width: 220px; }
+.teams-toolbar label { display: flex; align-items: center; gap: 8px; color: var(--uma-muted); font-size: 14px; font-weight: 700; }
+.teams-toolbar select { min-height: 40px; padding: 6px 10px; border: 1px solid var(--uma-border-strong); border-radius: 10px; background: #fff; color: var(--uma-ink); font: inherit; }
+.teams-empty { margin: 0; padding: 32px 16px; color: var(--uma-muted); text-align: center; }
+
+.teams-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.teams-card { min-width: 0; }
+.teams-card > button {
+  position: relative; display: flex; flex-direction: column; align-items: center; width: 100%; height: 100%; padding: 0 16px 16px; overflow: hidden;
+  border: 1px solid var(--uma-border); border-radius: 20px; background: #fff; box-shadow: var(--uma-shadow-card); color: var(--uma-ink); font: inherit; text-align: center; cursor: pointer;
+  transition: translate .28s cubic-bezier(.34, 1.56, .64, 1), box-shadow .28s, border-color .2s;
+}
+.teams-card-cover {
+  align-self: stretch; height: 92px; margin: 0 -16px;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--uma-primary) 26%, transparent), color-mix(in srgb, var(--uma-primary-dark) 48%, transparent)),
+    url("../assets/bg/TracenBG.webp") center 40% / cover;
+  clip-path: polygon(0 0, 100% 0, 100% 76%, 0 100%);
+}
+.teams-card-rank { position: absolute; top: 8px; right: 10px; width: 56px; height: 56px; object-fit: contain; filter: drop-shadow(0 3px 6px #0004); }
+.teams-card-trainer { width: 84px; height: 84px; margin-top: -46px; padding: 4px; border-radius: 50%; background: conic-gradient(from 200deg, var(--uma-primary), var(--uma-gold), var(--uma-pink), var(--uma-primary)); box-shadow: 0 6px 16px color-mix(in srgb, var(--uma-primary-dark) 28%, transparent); z-index: 1; }
+.teams-card-trainer img { width: 100%; height: 100%; border: 3px solid #fff; border-radius: 50%; object-fit: cover; object-position: top; background: #fff; }
+.teams-card-name, .teams-card-owner { width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.teams-card-name { margin-top: 10px; font-size: 19px; font-weight: 800; }
+.teams-card-owner { color: var(--uma-muted); font-size: 14px; }
+.teams-card-stats { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.teams-card-stats > span { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border: 1px solid var(--uma-border); border-radius: 999px; background: #fff; box-shadow: var(--uma-shadow-soft); color: #7c3f15; font-size: 14px; font-weight: 800; }
+.teams-card-stats img { width: 18px; height: 18px; object-fit: contain; }
+.teams-card-members { display: flex; justify-content: center; align-items: center; min-height: 38px; margin-top: auto; padding-top: 14px; }
+.teams-card-members img, .teams-card-members b { width: 36px; height: 36px; margin-left: -8px; border: 2px solid #fff; border-radius: 50%; object-fit: cover; object-position: top; background: var(--uma-bg-soft); }
+.teams-card-members > :first-child { margin-left: 0; }
+.teams-card-members b { display: grid; place-items: center; color: var(--uma-primary-dark); font-size: 14px; }
+.teams-card-members em { color: var(--uma-muted); font-size: 14px; font-style: normal; }
+
+@media (hover: hover) {
+  .teams-card > button:hover { translate: 0 -6px; border-color: var(--uma-primary); box-shadow: 0 18px 34px color-mix(in srgb, var(--uma-primary-dark) 22%, transparent); }
+}
+
+body .ui-dialog.teams-dialog { width: min(100%, 520px); }
+.teams-roster { display: grid; gap: 8px; margin: 0; padding: 18px 22px 22px; list-style: none; }
+.teams-roster li { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 8px 12px; border: 1px solid var(--uma-border); border-radius: 14px; background: #fff; }
+.teams-roster li > img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; object-position: top; }
+.teams-roster strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.teams-roster span { display: inline-flex; align-items: center; gap: 6px; color: #7c3f15; font-weight: 800; }
+.teams-roster span img { width: 18px; height: 18px; object-fit: contain; }
+
+@media (max-width: 600px) {
+  .teams-toolbar { padding: 0 16px 16px; }
+  .teams-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { .teams-card > button { transition: none; } }

@@ -40,8 +40,10 @@ import { getNewsKind } from "../utils/newsItems";
 import { getRaceDetailPath, getRaceRouteFromPath as parseRaceRoute } from "../utils/raceRoutes";
 
 const TeamPage = lazy(() => import("./dashboard/TeamPage"));
+const TeamsPage = lazy(() => import("./dashboard/TeamsPage"));
 const VALID_PAGES = [
   "team",
+  "teams",
   "home",
   "profile",
   "chars",
@@ -55,7 +57,7 @@ const VALID_PAGES = [
   "race-replay",
   "news",
 ];
-const DATA_BOOK_PAGES = ["chars", "skills", "races"];
+const DATA_BOOK_PAGES = ["chars", "skills", "races", "teams"];
 const ignoreProfileUpdate = () => {};
 
 function getNewsRouteFromPath() {
@@ -363,6 +365,9 @@ export default function DashboardPage({
             window.history.replaceState({}, "", "/dashboard/chars");
           }}
         />;
+
+      case "teams":
+        return <TeamsPage theme={activeProfileType} />;
 
       case "races":
         return <RacesPage userId={userId} profileType={activeProfileType} raceId={raceRoute?.id} onOpenRace={openRaceDetail} onBack={closeRaceDetail} />;

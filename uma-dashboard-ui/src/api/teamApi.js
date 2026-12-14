@@ -13,6 +13,7 @@ async function request(path, options) {
 
 const send = (path, method, body) => request(path, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 
+export const getTeams = (signal) => request("/teams", { signal });
 export const getTeam = (trainerId, signal) => request(`/trainer/${id(trainerId)}/team`, { signal });
 export const getMyTrainer = (traineeId, signal) => request(`/trainee/${id(traineeId)}/trainer`, { signal });
 export const getTrainerPreset = (trainerId, signal) => request(`/profiles/preset/${id(trainerId)}?profile_type=trainer`, { signal });
