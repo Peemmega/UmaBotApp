@@ -9,10 +9,12 @@ import { avatarUrl, c, fmt, onAvatarError } from "./shared";
 const SHORT = { speed: "SPD", stamina: "STA", power: "PWR", gut: "GUT", wit: "WIT" };
 const STAT_ICON = Object.fromEntries(statMeta.map((stat) => [stat.key, stat.icon]));
 
+const GROUP_LABELS = ["Track", "Distance", "Style"]; // matches aptitudeRows order
+
 // highest aptitude of each group; ties keep the first in group order
-const bestAptitudes = (player) => aptitudeRows.map((row) => {
+const bestAptitudes = (player) => aptitudeRows.map((row, i) => {
   const best = row.items.reduce((a, item) => (player[item.key] > player[a.key] ? item : a), row.items[0]);
-  return { group: row.title, label: best.label, value: player[best.key] };
+  return { group: GROUP_LABELS[i], label: best.label, value: player[best.key] };
 });
 
 const Grade = ({ value }) => <img className={c("grade")} src={getGradeImage(statLetter(value))} alt={statLetter(value)} />;

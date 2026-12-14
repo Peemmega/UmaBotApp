@@ -4,6 +4,8 @@ import postcss from 'postcss'
 import { fileURLToPath } from 'node:url'
 
 const DESKTOP_MIN_WIDTH = 1024
+// The Team page keeps the compact type scale of its approved prototype.
+const FONT_FLOOR_EXEMPT = /[\\/]styles[\\/]teamPage(Extra)?\.css$/
 
 function mayBeBelowDesktopFontFloor(value) {
   if (/\bvar\(/i.test(value)) return true
@@ -47,6 +49,8 @@ function desktopFontFloor() {
   return {
     postcssPlugin: 'uma-desktop-font-floor',
     OnceExit(root) {
+      // Exempt files still need !important so they beat the global floor on small/button/input.
+      const exempt = FONT_FLOOR_EXEMPT.test(root.source?.input?.file || '')
       const rules = []
 
       root.walkRules((rule) => {
@@ -60,7 +64,7 @@ function desktopFontFloor() {
           const value = declaration.value.trim()
           return !/^(?:inherit|initial|unset|revert|revert-layer|medium|large|larger)$/i.test(value)
             && !/^0(?:\.0+)?(?:px|pt|em|rem|vw|vh|vmin|vmax|%)?$/i.test(value)
-            && mayBeBelowDesktopFontFloor(value)
+            && (exempt || mayBeBelowDesktopFontFloor(value))
         })
         if (!adjustableFontSizes.length) return
 
@@ -72,13 +76,15 @@ function desktopFontFloor() {
       const desktopMedia = postcss.atRule({ name: 'media', params: `(min-width: ${DESKTOP_MIN_WIDTH}px)` })
       root.append(desktopMedia)
 
-      const inheritedTextFloor = postcss.rule({ selector: 'small, button, input, select, textarea' })
-      inheritedTextFloor.append(postcss.decl({
-        prop: 'font-size',
-        value: 'max(14px, 1em)',
-        important: true,
-      }))
-      desktopMedia.append(inheritedTextFloor)
+      if (!exempt) {
+        const inheritedTextFloor = postcss.rule({ selector: 'small, button, input, select, textarea' })
+        inheritedTextFloor.append(postcss.decl({
+          prop: 'font-size',
+          value: 'max(14px, 1em)',
+          important: true,
+        }))
+        desktopMedia.append(inheritedTextFloor)
+      }
 
       for (const { rule, ancestors, fontSizes } of rules) {
         let parent = desktopMedia
@@ -97,7 +103,7 @@ function desktopFontFloor() {
         const override = rule.clone({ nodes: [] })
         for (const declaration of fontSizes) {
           override.append(declaration.clone({
-            value: `max(14px, ${declaration.value})`,
+            value: exempt ? declaration.value : `max(14px, ${declaration.value})`,
             important: true,
           }))
         }

@@ -49,3 +49,8 @@ body.modal-scroll-locked .team-layout *, body.modal-scroll-locked .team-layout *
 .team-page .tm-sheet-card { border-radius: var(--uma-radius-lg, 20px); box-shadow: var(--uma-shadow-card); overflow: hidden; }
 .team-page .tm-hero { border-color: color-mix(in srgb, var(--uma-primary) 26%, #fff); }
 .team-page .tm-sheet-body { background: #fff; }
+
+/* text baseline of the prototype; the app centres #root and uses a larger body size */
+.team-page.team-layout { font-size: 14px; line-height: 1.5; text-align: left; }
+:where(.team-page.team-layout) small { font-size: smaller; }
+.team-page.ui-dialog { text-align: left; }
