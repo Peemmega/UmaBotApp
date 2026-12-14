@@ -19,15 +19,6 @@ const bestAptitudes = (player) => aptitudeRows.map((row, i) => {
 
 const Grade = ({ value }) => <img className={c("grade")} src={getGradeImage(statLetter(value))} alt={statLetter(value)} />;
 
-function downloadCsv(rows) {
-  const csv = rows.map((row) => row.map((cell) => `"${String(cell ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv" }));
-  link.download = "team.csv";
-  link.click();
-  URL.revokeObjectURL(link.href);
-}
-
 /* `members` come in join order. Details (`player`) are only passed to the team's trainer. */
 export default function TeamRoster({ members, onOpenMember, onInvite }) {
   const [search, setSearch] = useState("");
@@ -43,11 +34,6 @@ export default function TeamRoster({ members, onOpenMember, onInvite }) {
     if (sort === "fans") list.sort((a, b) => Number(b.fans || 0) - Number(a.fans || 0));
     return list;
   }, [members, search, sort]);
-
-  const exportCsv = () => {
-    const header = ["username", "fans", ...(detailed ? [...mainStats.map((s) => s.key), "best_surface", "best_distance", "best_style"] : [])];
-    downloadCsv([header, ...visible.map((m) => [m.username, m.fans, ...(detailed && m.player ? [...mainStats.map((s) => m.player[s.key]), ...bestAptitudes(m.player).map((a) => a.label)] : [])])]);
-  };
 
   const name = (member) => (
     <>
@@ -69,7 +55,6 @@ export default function TeamRoster({ members, onOpenMember, onInvite }) {
         <span className={c("badge")}>{members.length} คน</span>
         <span className={c("spacer")} />
         {detailed ? <button type="button" onClick={() => setView(view === "cards" ? "table" : "cards")}>{view === "cards" ? "สลับเป็นตาราง" : "สลับเป็นรายการ"}</button> : null}
-        {detailed ? <button type="button" onClick={exportCsv}>Export CSV</button> : null}
         {onInvite ? <button type="button" className={c("primary")} onClick={onInvite}>+ เชิญเข้าทีม</button> : null}
       </div>
       <div className={c("sheet-body")}>

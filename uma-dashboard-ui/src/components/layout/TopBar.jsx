@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Bell, LogOut, Menu, X } from "lucide-react";
-import discordIcon from "../../assets/icons/discord_icon.webp";
 import mailIcon from "../../assets/icons/mail_icon.webp";
 import { playSound } from "../../utils/soundManager";
 import AudioControl from "../AudioControl";
@@ -69,19 +68,6 @@ export default function TopBar({
           )}
 
           <AudioControl />
-
-          <a
-            className="discord-btn"
-            href="https://discord.gg/cwvNJm6R8A"
-            target="_blank"
-            rel="noreferrer"
-            aria-label="เปิด Discord ในแท็บใหม่"
-            title="Discord"
-            onClick={() => playSound("click")}
-          >
-            <img src={discordIcon} className="discord-btn-icon" alt="" />
-            <span className="topbar-action-label">Discord</span>
-          </a>
 
           <button
             className="mail-btn"
