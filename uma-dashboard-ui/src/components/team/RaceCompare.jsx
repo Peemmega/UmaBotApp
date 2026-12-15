@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { mainStats } from "../../data/dashboardConfig";
 import { c, fmt, MAX_RANK, raceCourse, raceDate, signed, typeLabel } from "./shared";
 
 // four lines on one plot: score gained (left axis, solid) and position (right axis, dashed, 1 on top)
@@ -72,6 +73,11 @@ function TurnChart({ a, b }) {
 
 const better = (va, vb, lower) => (va === vb ? ["", ""] : (lower ? va < vb : va > vb) ? [c("better"), ""] : ["", c("better")]);
 
+const hasStat = (run, key) => run.baseStats[key] !== null && run.baseStats[key] !== undefined;
+const skillList = (list, showCount) => (list.length
+  ? <ul className={c("cmp-skills")} style={{ margin: 0, paddingLeft: 16 }}>{list.map((s) => <li key={s.id}>{s.name}{showCount && s.count > 1 ? ` ×${s.count}` : ""}</li>)}</ul>
+  : "-");
+
 function Row({ label, a, b, marks = ["", ""] }) {
   return <tr><th>{label}</th><td className={marks[0]}>{a}</td><td className={marks[1]}>{b}</td></tr>;
 }
@@ -99,6 +105,11 @@ export default function RaceCompare({ a, b }) {
             <Row label="คะแนน" a={fmt(a.final_score)} b={fmt(b.final_score)} marks={sameLength ? better(a.final_score, b.final_score) : undefined} />
             <Row label="Stamina เหลือ" a={stamina(a)} b={stamina(b)} marks={pct(a) === null || pct(b) === null ? undefined : better(pct(a), pct(b))} />
             <Row label="สกิลที่ใช้" a={a.skillsUsed} b={b.skillsUsed} />
+            {mainStats.map((stat) => <Row key={stat.key} label={stat.label}
+              a={hasStat(a, stat.key) ? fmt(a.baseStats[stat.key]) : "-"} b={hasStat(b, stat.key) ? fmt(b.baseStats[stat.key]) : "-"}
+              marks={hasStat(a, stat.key) && hasStat(b, stat.key) ? better(Number(a.baseStats[stat.key]), Number(b.baseStats[stat.key])) : undefined} />)}
+            <Row label="สกิลที่ติดตั้ง" a={skillList(a.equippedSkills)} b={skillList(b.equippedSkills)} />
+            <Row label="สกิลที่ใช้จริง" a={skillList(a.usedSkills, true)} b={skillList(b.usedSkills, true)} />
             <Row label="Zone ใช้ตอนเทิร์น" a={a.zoneTurn ?? "-"} b={b.zoneTurn ?? "-"} />
           </tbody>
         </table>
