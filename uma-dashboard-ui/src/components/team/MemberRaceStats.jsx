@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
+import RaceHistoryDetailModal from "../RaceHistoryDetailModal";
 import { readAllHistory, readHistory } from "../../api/teamApi";
 import RaceCompare from "./RaceCompare";
 import raceRun from "./raceRun";
@@ -55,6 +57,7 @@ export default function MemberRaceStats({ userId }) {
   const [filter, setFilter] = useState("all");
   const [picks, setPicks] = useState(null); // null = not chosen yet: compare the two latest
   const [details, setDetails] = useState({});
+  const [openRace, setOpenRace] = useState(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -122,7 +125,7 @@ export default function MemberRaceStats({ userId }) {
         <h3>ประวัติการแข่ง <small>{latest.length} รายการล่าสุด · ติ๊กเลือก 2 รายการเพื่อเปรียบเทียบ</small></h3>
         <div className={c("race-list")}>
           {latest.length
-            ? <div className={c("rrow head")}><span /><span>ชื่อ</span><span>วันที่</span><span className={c("rank")}>ลำดับ</span><span className={c("score")}>คะแนน</span></div>
+            ? <div className={c("rrow head")}><span /><span>ชื่อ</span><span>วันที่</span><span className={c("rank")}>ลำดับ</span><span className={c("score")}>คะแนน</span><span /></div>
             : <div className={c("empty")}>ยังไม่มีประวัติการแข่งขัน</div>}
           {latest.map((race) => (
             <label key={race.race_id} className={c("rrow", chosen.includes(race.race_id) && "picked")}>
@@ -131,6 +134,7 @@ export default function MemberRaceStats({ userId }) {
               <span className={c("date")}>{raceDate(race)}</span>
               <span className={c("place rank", race.final_rank <= 3 && `p${race.final_rank}`)}>{race.final_rank}</span>
               <span className={c("score")}>{fmt(race.final_score)}</span>
+              <button type="button" className={c("rrow-open")} onClick={(event) => { event.preventDefault(); event.stopPropagation(); setOpenRace(race); }}>รายละเอียด</button>
             </label>
           ))}
         </div>
@@ -142,6 +146,7 @@ export default function MemberRaceStats({ userId }) {
           : pa && pb ? <RaceCompare a={raceRun(pa, userId)} b={raceRun(pb, userId)} />
             : <div className={c("empty")}>{pa === null || pb === null ? "โหลดรายละเอียดการแข่งไม่สำเร็จ" : "กำลังโหลด..."}</div>}
       </section>
+      {openRace && createPortal(<RaceHistoryDetailModal raceId={openRace.race_id} fallback={openRace} onClose={() => setOpenRace(null)} />, document.body)}
     </>
   );
 }

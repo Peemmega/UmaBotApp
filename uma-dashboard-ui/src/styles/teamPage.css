@@ -95,8 +95,10 @@
   .team-page .tm-dist-row { display:grid; grid-template-columns:54px 1fr 30px; gap:8px; align-items:center; margin:6px 0; font-size:13px; }
   .team-page .tm-dist-row .tm-bar { height:12px; }
   .team-page .tm-race-list { display:grid; gap:6px; }
-  .team-page .tm-rrow { display:grid; grid-template-columns:22px minmax(0,1fr) 90px 44px 70px; gap:10px; align-items:center; padding:6px 10px; border:1px solid var(--line); border-radius:10px; cursor:pointer; }
+  .team-page .tm-rrow { display:grid; grid-template-columns:22px minmax(0,1fr) 90px 44px 70px auto; gap:10px; align-items:center; padding:6px 10px; border:1px solid var(--line); border-radius:10px; cursor:pointer; }
   .team-page .tm-rrow.tm-head { padding-block:0; border-color:transparent; cursor:default; color:var(--muted); font-size:12px; }
+  .team-page .tm-rrow .tm-rrow-open { padding:4px 10px; border:1px solid var(--uma-primary); border-radius:8px; background:#fff; color:var(--uma-primary-dark); font-size:12px; font-weight:700; cursor:pointer; }
+  .team-page .tm-rrow .tm-rrow-open:hover { background:var(--soft); }
   .team-page .tm-rrow .tm-date { font-size:13px; font-variant-numeric:tabular-nums; }
   .team-page .tm-rrow .tm-rank { justify-self:center; }
   .team-page .tm-rrow .tm-score { text-align:right; font-weight:700; font-variant-numeric:tabular-nums; }
