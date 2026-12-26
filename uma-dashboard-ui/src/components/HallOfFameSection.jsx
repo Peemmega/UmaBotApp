@@ -15,19 +15,16 @@ const formatDate = (value) => {
   return Number.isNaN(date.getTime()) ? "-" : new Intl.DateTimeFormat("th-TH", { year: "numeric", month: "short", day: "numeric" }).format(date);
 };
 
-/* One entry per Uma that won an official race: most wins first, then most fans, then the latest win.
+/* One entry per Uma that won an official race: most fans first, then the latest win.
    `races` is newest first. */
 function rankWinners(races, fans) {
   const winners = new Map();
   races.forEach((race) => {
     const id = String(race.winner_id || "");
     if (!id || id.startsWith("mob_")) return;
-    const entry = winners.get(id);
-    if (entry) entry.wins += 1;
-    else winners.set(id, { id, name: race.winner_name || id, trainer: race.winner_trainer_name, wins: 1, latest: race });
+    if (!winners.has(id)) winners.set(id, { id, name: race.winner_name || id, trainer: race.winner_trainer_name, fans: Number(fans[id] || 0), latest: race });
   });
-  const fansOf = (entry) => Number(fans[entry.id] || 0);
-  return [...winners.values()].sort((a, b) => b.wins - a.wins || fansOf(b) - fansOf(a) || String(b.latest.finished_at).localeCompare(String(a.latest.finished_at)));
+  return [...winners.values()].sort((a, b) => b.fans - a.fans || String(b.latest.finished_at).localeCompare(String(a.latest.finished_at)));
 }
 
 async function getJson(path, signal) {
@@ -71,7 +68,7 @@ export default function HallOfFameSection() {
       <Reveal as="header" className="hall-heading">
         <h2 id="hall-of-fame-title"><span className="home-title-gem" aria-hidden="true">✦</span> HALL OF FAME <span className="home-title-gem" aria-hidden="true">✦</span></h2>
         <p>หอเกียรติยศ</p>
-        <small>สาวม้าที่ชนะรายการทางการ{total > HISTORY_LIMIT ? ` (นับจาก ${HISTORY_LIMIT} รายการล่าสุด)` : ""}</small>
+        <small>สาวม้าที่ชนะรายการทางการ เรียงตาม Fan point{total > HISTORY_LIMIT ? ` (นับจาก ${HISTORY_LIMIT} รายการล่าสุด)` : ""}</small>
       </Reveal>
 
       {message ? <p className="hall-message" role="status"><Trophy size={22} />{message}</p> : (
@@ -89,7 +86,7 @@ export default function HallOfFameSection() {
               </div>
               <h3>{winner.name}</h3>
               {winner.trainer ? <p className="hall-trainer">เทรนเนอร์ {winner.trainer}</p> : null}
-              <p className="hall-wins"><Trophy size={15} aria-hidden="true" /> ชนะ {winner.wins} รายการ</p>
+              <p className="hall-wins"><Trophy size={15} aria-hidden="true" /> {winner.fans.toLocaleString()} Fans</p>
               <div className="hall-latest">
                 <img src={getRaceImage({ id: winner.latest.stage_key, name: winner.latest.stage_name })} alt="" loading="lazy" />
                 <span><strong>{winner.latest.stage_name}</strong><small>{formatDate(winner.latest.finished_at)}</small></span>
