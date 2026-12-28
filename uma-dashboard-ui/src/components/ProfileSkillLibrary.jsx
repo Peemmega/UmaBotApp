@@ -1,19 +1,16 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { BOT_API_BASE } from "../api/playerApi";
-import { getSkillIcon } from "../utils/getSkillIcon";
-import { describeRaceEffect } from "../utils/raceEffects";
+import SkillFilters from "./SkillFilters";
+import SkillCardContent from "./SkillCardContent";
+import { DEFAULT_SKILL_CATEGORIES, EMPTY_SKILL_FILTERS, getSkillRarity, hasSkillFilters, matchesSkillFilters } from "../utils/skillFilters";
+import "../styles/skillsPage.css";
 
-function getSkillRarity(skill) {
-  const icon = String(skill?.icon || "");
-  if (icon.startsWith("Unique")) return "unique";
-  if (icon.endsWith("_rare")) return "rare";
-  return "common";
-}
-
-function getSkillEffects(skill) {
-  return Array.isArray(skill?.effects) ? skill.effects : [];
-}
+const VIEW_STORAGE_KEY = "uma:profile-skill-view";
+const VIEW_OPTIONS = [
+  { value: "full", label: "แสดงผลสกิล" },
+  { value: "name", label: "แค่ชื่อ" },
+];
 
 export default function ProfileSkillLibrary({ userId, username, readOnly = false }) {
   const [skills, setSkills] = useState([]);
@@ -22,6 +19,9 @@ export default function ProfileSkillLibrary({ userId, username, readOnly = false
   const [canUseAllSkills, setCanUseAllSkills] = useState(false);
   const [selectedSkill, setSelectedSkill] = useState(null);
   const [search, setSearch] = useState("");
+  const [filters, setFilters] = useState(EMPTY_SKILL_FILTERS);
+  const [view, setView] = useState(() => (localStorage.getItem(VIEW_STORAGE_KEY) === "name" ? "name" : "full"));
+  const [skillCategories, setSkillCategories] = useState(DEFAULT_SKILL_CATEGORIES);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [equipError, setEquipError] = useState("");
@@ -68,6 +68,15 @@ export default function ProfileSkillLibrary({ userId, username, readOnly = false
   }, [userId]);
 
   useEffect(() => {
+    const controller = new AbortController();
+    fetch(`${BOT_API_BASE}/skills/categories`, { signal: controller.signal })
+      .then((response) => (response.ok ? response.json() : DEFAULT_SKILL_CATEGORIES))
+      .then(setSkillCategories)
+      .catch((loadError) => { if (!controller.signal.aborted) console.error(loadError); });
+    return () => controller.abort();
+  }, []);
+
+  useEffect(() => {
     if (!selectedSkill) return undefined;
     const closeOnEscape = (event) => {
       if (event.key === "Escape") setSelectedSkill(null);
@@ -85,10 +94,11 @@ export default function ProfileSkillLibrary({ userId, username, readOnly = false
   const filteredSkills = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
     return skills
-      .filter((skill) => canUseAllSkills || getSkillRarity(skill) === "common" || ownedSkillIds.has(String(skill.id || "").trim().toLowerCase()))
+      .filter((skill) => canUseAllSkills || getSkillRarity(skill.icon) === "common" || ownedSkillIds.has(String(skill.id || "").trim().toLowerCase()))
+      .filter((skill) => matchesSkillFilters(skill, filters))
       .filter((skill) => !query || `${skill.name || ""} ${skill.id || ""} ${(skill.tags || []).join(" ")}`.toLocaleLowerCase().includes(query))
       .sort((left, right) => String(left.name || left.id).localeCompare(String(right.name || right.id), undefined, { numeric: true, sensitivity: "base" }));
-  }, [canUseAllSkills, ownedSkillIds, search, skills]);
+  }, [canUseAllSkills, filters, ownedSkillIds, search, skills]);
 
   const equipSkill = async (slot) => {
     if (!selectedSkill) return;
@@ -126,41 +136,60 @@ export default function ProfileSkillLibrary({ userId, username, readOnly = false
         <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="ค้นหาจากชื่อหรือรหัสสกิล" />
       </label>
 
+      <div className="profile-skill-filters">
+        <SkillFilters categories={skillCategories} filters={filters} onChange={setFilters} />
+        {search.trim() || hasSkillFilters(filters) ? (
+          <button type="button" className="profile-skill-filter-clear" onClick={() => { setSearch(""); setFilters(EMPTY_SKILL_FILTERS); }}>ล้างตัวกรอง</button>
+        ) : null}
+      </div>
+
+      <div className="profile-skill-view" role="group" aria-label="รูปแบบการแสดงสกิล">
+        {VIEW_OPTIONS.map((option) => (
+          <button
+            type="button"
+            key={option.value}
+            className={view === option.value ? "is-active" : ""}
+            aria-pressed={view === option.value}
+            onClick={() => { setView(option.value); localStorage.setItem(VIEW_STORAGE_KEY, option.value); }}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+
       {loading ? <p className="profile-page-status">กำลังโหลดรายการสกิล...</p> : error ? <p className="profile-page-status is-error">{error}</p> : filteredSkills.length ? (
         <div className="profile-skill-grid">
           {filteredSkills.map((skill) => {
-            const rarity = getSkillRarity(skill);
-            const canEquip = canUseAllSkills || rarity === "common" || ownedSkillIds.has(String(skill.id || "").trim().toLowerCase());
-            const equippedSlot = Object.entries(equippedSkills || {}).find(([, value]) => String(value?.id || "") === String(skill.id))?.[0];
+            const open = () => { setEquipError(""); setSelectedSkill(skill); };
             return (
-              <button type="button" className={`profile-skill-card rarity-${rarity}`} key={skill.id} onClick={() => { setEquipError(""); setSelectedSkill(skill); }}>
-                <span className="profile-skill-icon">{getSkillIcon(skill.icon)}</span>
-                <span className="profile-skill-copy">
-                  <strong>{skill.name || skill.id}</strong>
-                  <small>{skill.id}</small>
-                </span>
-                <span className={`profile-skill-state${equippedSlot ? " is-equipped" : canEquip ? " is-available" : " is-locked"}`}>
-                  {equippedSlot ? `ช่อง ${equippedSlot.replace("slot_", "")}` : readOnly && canEquip ? "ยังไม่ติดตั้ง" : canEquip ? "สีขาว" : "ยังใช้ไม่ได้"}
-                </span>
-              </button>
+              <article
+                className="ui-game-card skill-card"
+                key={skill.id}
+                role="button"
+                tabIndex={0}
+                aria-label={`ดูรายละเอียดสกิล ${skill.name || skill.id}`}
+                onClick={open}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    open();
+                  }
+                }}
+              >
+                <SkillCardContent skill={skill} nameOnly={view === "name"} />
+              </article>
             );
           })}
         </div>
-      ) : <p className="profile-page-status">ไม่พบสกิลที่ตรงกับคำค้นหา</p>}
+      ) : <p className="profile-page-status">ไม่พบสกิลที่ตรงกับคำค้นหาหรือตัวกรอง</p>}
 
       {selectedSkill && createPortal(
         <div className="profile-skill-detail-backdrop" onMouseDown={() => setSelectedSkill(null)}>
           <section className="profile-skill-detail" role="dialog" aria-modal="true" aria-labelledby="profile-skill-detail-title" onMouseDown={(event) => event.stopPropagation()}>
             <button type="button" className="profile-skill-detail-close" onClick={() => setSelectedSkill(null)} aria-label="ปิดรายละเอียด">×</button>
-            <div className="profile-skill-detail-heading">
-              <span className={`profile-skill-icon rarity-${getSkillRarity(selectedSkill)}`}>{getSkillIcon(selectedSkill.icon)}</span>
-              <div><small>{selectedSkill.id}</small><h3 id="profile-skill-detail-title">{selectedSkill.name}</h3></div>
-            </div>
-            <div className="profile-skill-detail-meta"><span>CD {selectedSkill.cooldown ?? 0}</span><span>Cost {selectedSkill.cost ?? 0}</span><span>{getSkillRarity(selectedSkill) === "common" ? "สกิลสีขาว" : getSkillRarity(selectedSkill) === "rare" ? "สกิลหายาก" : "สกิล Unique"}</span></div>
-            {selectedSkill.target ? <p><strong>เป้าหมาย:</strong> {selectedSkill.target}</p> : null}
-            {selectedSkill.trigger ? <p><strong>เงื่อนไข:</strong> {selectedSkill.trigger}</p> : null}
-            {getSkillEffects(selectedSkill).length ? <div className="profile-skill-effects"><strong>ผลของสกิล</strong><ul>{getSkillEffects(selectedSkill).map((effect, index) => <li key={`${selectedSkill.id}-${index}`}>{describeRaceEffect(effect)}</li>)}</ul></div> : null}
-            {canUseAllSkills || getSkillRarity(selectedSkill) === "common" || ownedSkillIds.has(String(selectedSkill.id || "").trim().toLowerCase()) ? (
+            <SkillCardContent skill={selectedSkill} titleId="profile-skill-detail-title" />
+            <div className="profile-skill-detail-footer">
+            {canUseAllSkills || getSkillRarity(selectedSkill?.icon) === "common" || ownedSkillIds.has(String(selectedSkill.id || "").trim().toLowerCase()) ? (
               <div className="profile-skill-equip-slots">
                 <strong>{readOnly ? "สถานะการติดตั้ง" : "ติดตั้งในช่อง"}</strong>
                 {Object.entries(equippedSkills || {}).some(([, value]) => String(value?.id || "") === String(selectedSkill.id)) ? (
@@ -169,6 +198,7 @@ export default function ProfileSkillLibrary({ userId, username, readOnly = false
               </div>
             ) : <p className="profile-skill-lock-note">ต้องได้รับสกิลนี้ก่อนจึงจะติดตั้งได้</p>}
             {equipError ? <p className="profile-page-status is-error">{equipError}</p> : null}
+            </div>
           </section>
         </div>,
         document.body

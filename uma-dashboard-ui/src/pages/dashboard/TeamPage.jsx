@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import RaceHistoryDetailModal from "../../components/RaceHistoryDetailModal";
 import Toast from "../../components/Toast";
 import Reveal from "../../components/ui/Reveal";
 import TeamHero from "../../components/team/TeamHero";
@@ -31,6 +33,7 @@ export default function TeamPage({ userId, role, access, onOpenTraineeProfile })
   const [wins, setWins] = useState({ status: "loading", rows: [] });
   const [winsPage, setWinsPage] = useState(readWinsPage);
   const [dialog, setDialog] = useState(null); // "rank" | "rename" | "invite" | member
+  const [openRace, setOpenRace] = useState(null);
   const [toast, setToast] = useState("");
   const [tab, setTab] = useState(TABS[0][0]);
   const nav = useRef(null);
@@ -103,6 +106,7 @@ export default function TeamPage({ userId, role, access, onOpenTraineeProfile })
           page={winsPage}
           onPage={(page) => { window.location.hash = `#wins/${page}`; }}
           onBack={() => { window.location.hash = ""; }}
+          onOpenRace={setOpenRace}
         />
       ) : (
         <>
@@ -133,7 +137,7 @@ export default function TeamPage({ userId, role, access, onOpenTraineeProfile })
           </Reveal>
 
           <TeamRoster members={team.members} onOpenMember={isOwner ? setDialog : null} onInvite={isOwner ? () => setDialog("invite") : null} />
-          <WinsCarousel wins={wins.rows} status={wins.status} memberOf={memberOf} onOpenHistory={openWins} />
+          <WinsCarousel wins={wins.rows} status={wins.status} memberOf={memberOf} onOpenHistory={openWins} onOpenRace={setOpenRace} />
         </>
       )}
 
@@ -141,6 +145,12 @@ export default function TeamPage({ userId, role, access, onOpenTraineeProfile })
       {dialog === "rename" ? <RenameDialog trainerId={trainerId} name={team.name} theme={role} onClose={close} onSaved={(name) => { setTeam((current) => ({ ...current, name })); close(); }} /> : null}
       {dialog === "invite" ? <InviteDialog trainerId={trainerId} theme={role} onClose={close} onInvited={(trainee) => { close(); setToast(`ส่งคำเชิญให้ ${trainee.username} แล้ว`); }} /> : null}
       {dialog?.user_id ? <MemberDialog member={dialog} theme={role} onClose={close} onOpenProfile={(member) => { close(); onOpenTraineeProfile(member); }} /> : null}
+      {openRace ? createPortal(
+        <div className={`profile-theme-${role} profile-theme-portal`}>
+          <RaceHistoryDetailModal raceId={openRace.race_id} fallback={openRace} onClose={() => setOpenRace(null)} />
+        </div>,
+        document.body
+      ) : null}
       {toast ? <Toast message={toast} onClose={() => setToast("")} /> : null}
     </div>
   );

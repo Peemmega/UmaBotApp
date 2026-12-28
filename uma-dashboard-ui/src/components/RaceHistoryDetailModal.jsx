@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Play } from "lucide-react";
 import { Badge, Button } from "./ui";
 import { BOT_API_BASE } from "../api/playerApi";
-import { fetchRaceHistory } from "../api/raceHistoryApi";
+import { readHistory } from "../api/teamApi";
 import { mainStats, aptitudeRows } from "../data/dashboardConfig";
 import StatCell from "./StatCell";
 import AptitudeItem from "./AptitudeItem";
@@ -113,8 +113,7 @@ export default function RaceHistoryDetailModal({ raceId, fallback, onClose, onOp
     const controller = new AbortController();
     setLoading(true);
     setError("");
-    fetchRaceHistory(`/race-history/${encodeURIComponent(raceId)}`, { signal: controller.signal })
-      .then((res) => res.ok ? res.json() : Promise.reject(new Error("Could not load race detail")))
+    readHistory(`/race-history/${encodeURIComponent(raceId)}`, controller.signal)
       .then((data) => setDetail(data))
       .catch((requestError) => {
         if (requestError.name !== "AbortError") setError("ไม่สามารถโหลดรายละเอียดการแข่งขันได้");

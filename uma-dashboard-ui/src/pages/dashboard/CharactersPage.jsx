@@ -7,7 +7,7 @@ import { Badge, FilterTabs, GameCard, SearchInput, SectionHeader } from "../../c
 import { StaggerContainer, StaggerItem } from "../../components/AnimatedStagger";
 import { DEFAULT_AVATAR_URL, toAbsoluteBotUrl } from "../../utils/avatar";
 import { BOT_API_BASE } from "../../api/playerApi";
-import { fetchRaceHistory } from "../../api/raceHistoryApi";
+import { readHistory } from "../../api/teamApi";
 import { APP_BASE_URL } from "../../api/appConfig";
 import { PROFILE_TYPES } from "../../data/profilePresets";
 import { aptitudeRows } from "../../data/dashboardConfig";
@@ -374,7 +374,7 @@ export default function CharactersPage({ userId, player, profiles, activeProfile
               ? readOptionalDetail(`${BOT_API_BASE}/trainee/${encodeURIComponent(characterId)}/trainer`)
               : null,
           basicProfileType === "trainee"
-            ? fetchRaceHistory(`/player/${encodeURIComponent(characterId)}/race-history`).then((res) => res.ok ? res.json() : null)
+            ? readHistory(`/player/${encodeURIComponent(characterId)}/race-history`).catch(() => null)
             : null,
         ]);
         if (!cancelled) {

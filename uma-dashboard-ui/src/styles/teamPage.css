@@ -223,6 +223,8 @@
   .team-page .tm-history-grid .tm-race-card { flex:none; }
   .team-page .tm-race-card { border-radius:var(--uma-radius-md); box-shadow:var(--uma-shadow-soft); }
   .team-page .tm-race-card:hover { box-shadow:var(--uma-shadow-card); }
+  .team-page .tm-race-card { cursor:pointer; }
+  .team-page .tm-race-card:focus-visible { outline:3px solid var(--uma-primary-dark); outline-offset:2px; }
   .team-page .tm-race-grade { background:var(--uma-gradient-primary); }
   .team-page .tm-carousel-btn { min-height:0; }
   .team-page .tm-history-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; align-items:stretch; }

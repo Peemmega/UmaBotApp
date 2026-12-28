@@ -1,19 +1,51 @@
-/** Fans needed to enter and the reward for every finishing position. */
-export default function RaceFanRewards({ required, rewards }) {
+import { useState } from "react";
+import { FANS_ICON } from "../api/teamApi";
+import { Dialog } from "./ui";
+
+/** Fans needed to enter and the winner's reward; every other position is in a modal. */
+export default function RaceFanRewards({ required, rewards, profileType }) {
+  const [showAll, setShowAll] = useState(false);
   if (!required && !rewards.length) return null;
+  const first = rewards.find(({ rank }) => rank === 1);
   return (
-    <section className="race-detail-panel race-detail-fans" aria-labelledby="race-fans-title">
-      <h2 id="race-fans-title">รางวัล Fans</h2>
-      <p className="race-detail-note">{required ? `ต้องมี ${required.toLocaleString()} Fans จึงลงแข่งได้` : "ลงแข่งได้โดยไม่กำหนด Fans ขั้นต่ำ"}</p>
-      {rewards.length > 0 && (
-        <ol>
-          {rewards.map(({ rank, fans }) => (
-            <li key={rank} className={rank <= 3 ? `is-place-${rank}` : undefined}>
-              <span>อันดับ {rank}</span>
-              <strong>+{fans.toLocaleString()}</strong>
-            </li>
-          ))}
-        </ol>
+    <section className="race-detail-panel race-detail-fans" aria-label="Fans">
+      <dl className="race-detail-fans-summary">
+        <dt>Fans ที่ต้องมีอย่างต่ำเพื่อลงสมัคร</dt>
+        <dd>{required ? required.toLocaleString() : "ไม่กำหนดขั้นต่ำ"}</dd>
+        {rewards.length > 0 && (
+          <>
+            <dt>Fans ที่จะได้รับ</dt>
+            <dd>
+              {first && <span>{first.fans.toLocaleString()} สำหรับอันดับ 1</span>}
+              <button type="button" aria-haspopup="dialog" onClick={() => setShowAll(true)}>ดูทั้งหมด</button>
+            </dd>
+          </>
+        )}
+      </dl>
+      {showAll && (
+        <Dialog title="รางวัล Fans ทุกอันดับ" className="race-fans-modal race-detail-fans" profileType={profileType} onClose={() => setShowAll(false)}>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">อันดับ</th>
+                <th scope="col">Fans ที่ได้รับ</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rewards.map(({ rank, fans }) => (
+                <tr key={rank} className={rank <= 3 ? `is-place-${rank}` : undefined}>
+                  <th scope="row">อันดับ {rank}</th>
+                  <td>
+                    <span className="race-detail-fans-value">
+                      <img src={FANS_ICON} alt="" width="20" height="20" />
+                      +{fans.toLocaleString()}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Dialog>
       )}
     </section>
   );

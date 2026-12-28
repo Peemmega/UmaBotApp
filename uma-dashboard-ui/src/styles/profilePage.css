@@ -265,21 +265,13 @@
 .profile-redesign .profile-skill-search { display: grid; gap: 6px; margin: 19px 0; color: color-mix(in srgb, var(--uma-primary) 81%, #000); font-size: 12px; font-weight: 700; }
 .profile-redesign .profile-skill-search input { width: 100%; min-height: 43px; padding: 0 13px; border: 1px solid color-mix(in srgb, var(--uma-primary) 27%, #fff); border-radius: 11px; background: color-mix(in srgb, var(--uma-primary) 3%, #fff); color: var(--profile-ink); font: inherit; }
 .profile-redesign .profile-skill-search input:focus { border-color: color-mix(in srgb, var(--uma-primary) 95%, #fff); outline: 3px solid color-mix(in srgb, color-mix(in srgb, var(--uma-primary) 95%, #fff) 16%, transparent); }
-.profile-redesign .profile-skill-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
-.profile-redesign .profile-skill-card { display: grid; grid-template-columns: 42px minmax(0,1fr) auto; align-items: center; gap: 10px; min-width: 0; min-height: 70px; padding: 10px; border: 1px solid color-mix(in srgb, var(--uma-primary) 24%, #fff); border-radius: 13px; background: linear-gradient(130deg,#fff,color-mix(in srgb, var(--uma-primary) 7%, #fff)); color: var(--profile-ink); font: inherit; text-align: left; cursor: pointer; transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease; }
-.profile-redesign .profile-skill-card:hover, .profile-redesign .profile-skill-card:focus-visible { transform: translateY(-2px); border-color: color-mix(in srgb, var(--uma-primary) 79%, #fff); outline: none; box-shadow: 0 6px 16px color-mix(in srgb, color-mix(in srgb, var(--uma-primary-dark) 94%, #000) 12%, transparent); }
-.profile-redesign .profile-skill-card.rarity-rare { border-color: #dfd6ed; background: linear-gradient(130deg,#fff,#faf7ff); }
-.profile-redesign .profile-skill-card.rarity-unique { border-color: #e8ddbb; background: linear-gradient(130deg,#fff,#fffaf0); }
-.profile-redesign .profile-skill-icon { display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid color-mix(in srgb, var(--uma-primary) 21%, #fff); border-radius: 11px; background: #fff; }
-.profile-redesign .profile-skill-icon img { width: 34px; height: 34px; object-fit: contain; }
-.profile-redesign .profile-skill-copy { min-width: 0; }
-.profile-redesign .profile-skill-copy strong, .profile-redesign .profile-skill-copy small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.profile-redesign .profile-skill-copy strong { color: color-mix(in srgb, var(--uma-primary-dark) 68%, #000); font-size: 13px; }
-.profile-redesign .profile-skill-copy small { margin-top: 3px; color: #7c9481; font-size: 10px; font-weight: 600; }
-.profile-redesign .profile-skill-state { padding: 5px 7px; border-radius: 999px; font-size: 10px; font-weight: 700; white-space: nowrap; }
-.profile-redesign .profile-skill-state.is-available { background: color-mix(in srgb, var(--uma-primary) 14%, #fff); color: var(--uma-primary-dark); }
-.profile-redesign .profile-skill-state.is-equipped { background: #fff1cd; color: #835b18; }
-.profile-redesign .profile-skill-state.is-locked { background: #f0eef3; color: #797183; }
+.profile-redesign .profile-skill-filters { display: grid; gap: 10px; margin-bottom: 14px; text-align: left; }
+.profile-redesign .profile-skill-filter-clear { justify-self: end; border: 0; background: transparent; color: var(--uma-primary-dark); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.profile-redesign .profile-skill-view { display: flex; justify-content: flex-end; gap: 6px; margin-bottom: 10px; }
+.profile-redesign .profile-skill-view button { padding: 6px 14px; border: 1px solid color-mix(in srgb, var(--uma-primary) 33%, #fff); border-radius: 999px; background: #fff; color: var(--uma-primary-dark); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.profile-redesign .profile-skill-view button.is-active { border-color: var(--uma-primary); background: var(--uma-primary); color: #fff; }
+.profile-redesign .profile-skill-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+@media (max-width: 1100px) { .profile-redesign .profile-skill-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .profile-redesign .profile-page-status { margin: 18px 0 0; padding: 15px; border-radius: 12px; background: color-mix(in srgb, var(--uma-primary) 7%, #fff); color: color-mix(in srgb, var(--uma-primary) 84%, #000); font-weight: 600; }
 .profile-redesign .profile-page-status.is-error { background: #fff1ef; color: #a9433d; }
 
@@ -315,19 +307,12 @@
 .profile-redesign .profile-race-stats .ui-pagination { margin-top: 14px; }
 
 .profile-skill-detail-backdrop { position: fixed; inset: 0; z-index: 5600; display: grid; place-items: center; overflow-y: auto; padding: 16px; background: color-mix(in srgb, color-mix(in srgb, var(--uma-primary-dark) 40%, #000) 58%, transparent); backdrop-filter: blur(8px); }
-.profile-skill-detail { position: relative; width: min(640px,100%); max-height: min(88dvh,820px); overflow-y: auto; padding: clamp(20px,4vw,32px); border: 1px solid color-mix(in srgb, var(--uma-primary) 25%, #fff); border-radius: 20px; background: #fff; color: color-mix(in srgb, var(--uma-primary-dark) 81%, #000); box-shadow: 0 24px 70px color-mix(in srgb, color-mix(in srgb, var(--uma-primary-dark) 37%, #000) 28%, transparent); }
-.profile-skill-detail-close { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--uma-primary) 12%, #fff); color: color-mix(in srgb, var(--uma-primary-dark) 85%, #000); font-size: 23px; cursor: pointer; }
-.profile-skill-detail-heading { display: flex; align-items: center; gap: 13px; padding-right: 34px; }
-.profile-skill-detail-heading .profile-skill-icon { flex: none; width: 52px; height: 52px; border: 1px solid color-mix(in srgb, var(--uma-primary) 21%, #fff); border-radius: 12px; background: #fff; }
-.profile-skill-detail-heading .profile-skill-icon img { width: 42px; height: 42px; object-fit: contain; }
-.profile-skill-detail-heading small { color: #718a75; font-size: 11px; font-weight: 700; }
-.profile-skill-detail-heading h3 { margin: 3px 0 0; color: color-mix(in srgb, var(--uma-primary-dark) 78%, #000); font-size: 22px; }
-.profile-skill-detail-meta { display: flex; flex-wrap: wrap; gap: 7px; margin: 16px 0; }
-.profile-skill-detail-meta span { padding: 5px 9px; border-radius: 999px; background: color-mix(in srgb, var(--uma-primary) 11%, #fff); color: color-mix(in srgb, var(--uma-primary) 77%, #000); font-size: 11px; font-weight: 700; }
-.profile-skill-detail > p { color: #5d7462; font-size: 13px; line-height: 1.55; }
-.profile-skill-effects { margin-top: 14px; }
-.profile-skill-effects > strong, .profile-skill-equip-slots > strong { color: color-mix(in srgb, var(--uma-primary-dark) 83%, #000); font-size: 13px; }
-.profile-skill-effects ul { margin: 7px 0 0; padding-left: 20px; color: color-mix(in srgb, var(--uma-primary) 78%, #000); font-size: 13px; line-height: 1.55; }
+.profile-skill-detail { position: relative; width: min(640px,100%); max-height: min(88dvh,820px); overflow-y: auto; padding: 0; border: 1px solid color-mix(in srgb, var(--uma-primary) 25%, #fff); border-radius: 20px; background: #fff; color: color-mix(in srgb, var(--uma-primary-dark) 81%, #000); box-shadow: 0 24px 70px color-mix(in srgb, color-mix(in srgb, var(--uma-primary-dark) 37%, #000) 28%, transparent); }
+.profile-skill-detail-close { position: absolute; z-index: 1; top: 12px; right: 12px; width: 34px; height: 34px; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--uma-primary) 12%, #fff); color: color-mix(in srgb, var(--uma-primary-dark) 85%, #000); font-size: 23px; cursor: pointer; }
+.profile-skill-detail .skill-top-row.skill-top-row { padding: 18px 58px 18px 20px; }
+.profile-skill-detail .skill-main-row { padding: 16px 20px 0; }
+.profile-skill-detail-footer { padding: 0 20px 20px; }
+.profile-skill-equip-slots > strong { color: color-mix(in srgb, var(--uma-primary-dark) 83%, #000); font-size: 13px; }
 .profile-skill-equip-slots { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 19px; padding-top: 15px; border-top: 1px solid color-mix(in srgb, var(--uma-primary) 21%, #fff); }
 .profile-skill-equip-slots > strong { flex: 0 0 100%; }
 .profile-skill-equip-slots button { min-width: 74px; min-height: 36px; border: 1px solid color-mix(in srgb, var(--uma-primary) 33%, #fff); border-radius: 10px; background: color-mix(in srgb, var(--uma-primary) 11%, #fff); color: color-mix(in srgb, var(--uma-primary-dark) 90%, #000); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
@@ -813,9 +798,6 @@
   .profile-redesign .profile-skill-search { margin: 14px 0; }
   .profile-redesign .profile-skill-search input { min-height: 38px; }
   .profile-redesign .profile-skill-grid { gap: 7px; }
-  .profile-redesign .profile-skill-card { grid-template-columns: 36px minmax(0,1fr) auto; min-height: 60px; gap: 8px; padding: 8px; }
-  .profile-redesign .profile-skill-icon { width: 36px; height: 36px; }
-  .profile-redesign .profile-skill-icon img { width: 29px; height: 29px; }
   .profile-redesign .profile-race-summary { gap: 8px; }
   .profile-redesign .profile-race-summary > div { min-height: 72px; padding: 9px 12px; }
   .profile-redesign .profile-race-summary strong { font-size: 27px; }

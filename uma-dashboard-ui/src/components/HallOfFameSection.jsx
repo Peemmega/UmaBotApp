@@ -22,7 +22,8 @@ function rankWinners(races, fans) {
   races.forEach((race) => {
     const id = String(race.winner_id || "");
     if (!id || id.startsWith("mob_")) return;
-    if (!winners.has(id)) winners.set(id, { id, name: race.winner_name || id, trainer: race.winner_trainer_name, fans: Number(fans[id] || 0), latest: race });
+    if (!winners.has(id)) winners.set(id, { id, name: race.winner_name || id, trainer: race.winner_trainer_name, fans: Number(fans[id] || 0), wins: 0, latest: race });
+    winners.get(id).wins += 1;
   });
   return [...winners.values()].sort((a, b) => b.fans - a.fans || String(b.latest.finished_at).localeCompare(String(a.latest.finished_at)));
 }
@@ -33,7 +34,7 @@ async function getJson(path, signal) {
   return response.json();
 }
 
-export default function HallOfFameSection() {
+export default function HallOfFameSection({ onOpenProfile }) {
   const ref = useRef(null);
   const near = useInView(ref, { once: true, margin: "400px 0px" }); // load only when scrolled close
   const [state, setState] = useState({ status: "loading", winners: [], images: {}, total: 0 });
@@ -75,6 +76,12 @@ export default function HallOfFameSection() {
         <ol className="hall-grid">
           {winners.slice(0, SHOWN).map((winner, index) => (
             <Reveal as="li" key={winner.id} delay={(index % 4) * 0.04} className={`hall-card${index < 3 ? ` is-top is-place-${index + 1}` : ""}`}>
+              <button
+                type="button"
+                className="hall-open"
+                aria-label={`เปิดโปรไฟล์ ${winner.name}`}
+                onClick={() => onOpenProfile({ id: winner.id, userId: winner.id, name: winner.name, image_url: images[winner.id] || "", type: "Umamusume" })}
+              />
               <span className="hall-place">{index + 1}</span>
               <div className="hall-portrait">
                 <img
@@ -86,7 +93,7 @@ export default function HallOfFameSection() {
               </div>
               <h3>{winner.name}</h3>
               {winner.trainer ? <p className="hall-trainer">เทรนเนอร์ {winner.trainer}</p> : null}
-              <p className="hall-wins"><Trophy size={15} aria-hidden="true" /> {winner.fans.toLocaleString()} Fans</p>
+              <p className="hall-wins"><Trophy size={15} aria-hidden="true" /> {winner.fans.toLocaleString()} Fans · {winner.wins.toLocaleString()} Win{winner.wins > 1 ? "s" : ""}</p>
               <div className="hall-latest">
                 <img src={getRaceImage({ id: winner.latest.stage_key, name: winner.latest.stage_name })} alt="" loading="lazy" />
                 <span><strong>{winner.latest.stage_name}</strong><small>{formatDate(winner.latest.finished_at)}</small></span>

@@ -1,7 +1,7 @@
 import { avatarUrl, c, onAvatarError, raceCourse, raceDate, raceGrade, raceImage, raceTitle } from "./shared";
 
 /* One official win. The name shown is the one recorded in the race. */
-export default function RaceCard({ race, member }) {
+export default function RaceCard({ race, member, onOpen }) {
   const onMove = (event) => {
     if (event.pointerType === "touch") return;
     const card = event.currentTarget;
@@ -17,8 +17,14 @@ export default function RaceCard({ race, member }) {
     event.currentTarget.style.removeProperty("--ry");
   };
 
+  const onKeyDown = (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    onOpen(race);
+  };
+
   return (
-    <article className={c("race-card")} onPointerMove={onMove} onPointerLeave={onLeave}>
+    <article className={c("race-card")} onPointerMove={onMove} onPointerLeave={onLeave} role="button" tabIndex={0} aria-haspopup="dialog" onClick={() => onOpen(race)} onKeyDown={onKeyDown}>
       <div className={c("race-art")}>
         <img src={raceImage(race)} alt={race.stage_name} loading="lazy" />
         {raceGrade(race) ? <span className={c("race-grade")}>{raceGrade(race)}</span> : null}

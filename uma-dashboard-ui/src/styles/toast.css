@@ -1,0 +1,105 @@
+body .toast {
+  --toast-accent: #2fae66;
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(380px, calc(100vw - 24px));
+  padding: 14px 12px 16px 14px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--uma-primary) 16%, #fff);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 12px 32px rgba(70, 35, 90, 0.18), 0 2px 6px rgba(70, 35, 90, 0.08);
+  color: var(--uma-ink);
+  text-align: left;
+}
+
+body .toast.error {
+  --toast-accent: #e0475b;
+}
+
+body .toast .toast-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--toast-accent) 14%, #fff);
+  color: var(--toast-accent);
+}
+
+body .toast .toast-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+body .toast .toast-body {
+  flex: 1;
+  min-width: 0;
+}
+
+body .toast strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+body .toast p {
+  margin: 1px 0 0;
+  color: var(--uma-muted);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+body .toast .toast-close {
+  flex: none;
+  align-self: flex-start;
+  width: 26px;
+  height: 26px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--uma-muted);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+body .toast .toast-close:hover,
+body .toast .toast-close:focus-visible {
+  background: color-mix(in srgb, var(--uma-primary) 10%, #fff);
+}
+
+body .toast .toast-progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: var(--toast-accent);
+  transform-origin: left;
+  animation: toast-countdown var(--toast-duration) linear forwards;
+}
+
+@keyframes toast-countdown {
+  to { transform: scaleX(0); }
+}
+
+@media (max-width: 540px) {
+  body .toast { right: 12px; bottom: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body .toast .toast-progress { display: none; }
+}

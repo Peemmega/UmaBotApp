@@ -267,7 +267,10 @@ export default function RaceReplayPage({ raceId, onBack }) {
       const useCurrentTrainerProfile = profile.profile_type === "trainer" && snapshot.profile_role !== "trainer";
       return {
         ...participant,
-        display_name: useCurrentTrainerProfile
+        // uma_id rows carry the current account username from the history API
+        display_name: participant.uma_id
+          ? participant.uma_name
+          : useCurrentTrainerProfile
           ? profile.name || participant.uma_name
           : snapshot.display_name || participant.display_name || participant.uma_name,
       };

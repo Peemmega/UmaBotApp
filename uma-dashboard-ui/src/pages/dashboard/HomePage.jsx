@@ -105,7 +105,7 @@ function SectionDots() {
 
 const NEWS_FILTERS = [["all", "ข่าวทั้งหมด"], ["event", "กิจกรรม"], ["race", "การแข่ง"], ["patch", "แพตช์โน้ต"]];
 
-export default function HomePage({ username, onNavigate, onOpenNews }) {
+export default function HomePage({ username, onNavigate, onOpenNews, onOpenCharacter }) {
   useEffect(() => {
     if (window.location.hash !== "#race-system") return;
     const frame = requestAnimationFrame(() => document.getElementById("race-system")?.scrollIntoView({ block: "start" }));
@@ -312,7 +312,7 @@ export default function HomePage({ username, onNavigate, onOpenNews }) {
       </section>
 
       <CommuSystemSection onNavigate={onNavigate} />
-      <HallOfFameSection />
+      <HallOfFameSection onOpenProfile={onOpenCharacter} />
     </main>
   );
 }

@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ArrowLeft, MoveRight, RotateCcw, RotateCw } from "lucide-react";
 import { IS_MAIN_WEB } from "../../api/appConfig";
@@ -6,6 +6,7 @@ import RaceChampions from "../../components/RaceChampions";
 import RaceCourseWeather from "../../components/RaceCourseWeather";
 import RaceFanRewards from "../../components/RaceFanRewards";
 import RaceHistoryDetailModal from "../../components/RaceHistoryDetailModal";
+import RacePathModal from "../../components/RacePathModal";
 import { RaceGrade, RaceWeather } from "../../components/RaceRecordParts";
 import Toast from "../../components/Toast";
 import { Button, Pagination } from "../../components/ui";
@@ -43,6 +44,18 @@ function getRacePhaseRows(race) {
     });
     return { label, phase: phaseIndex + 1, turns };
   });
+}
+
+const getRacePath = (pathId) => RACE_PATHS[pathId] || { label: `เส้นทาง ${pathId}`, color: "straight" };
+
+/** "ทางตรง 6" for every path type the course actually has, in path id order. */
+function getRouteSummary(phaseRows) {
+  const counts = new Map();
+  phaseRows.flatMap(({ turns }) => turns).sort((a, b) => a.pathId - b.pathId).forEach(({ pathId }) => {
+    const { label } = getRacePath(pathId);
+    counts.set(label, (counts.get(label) || 0) + 1);
+  });
+  return [...counts].map(([label, count]) => `${label} ${count}`);
 }
 
 /** The course the way a racecard states it: Nakayama · Turf 2500m (Long) · วนขวา */
@@ -106,6 +119,7 @@ export default function RaceDetailsPage({
   onCloseToast,
 }) {
   const historyTitleRef = useRef(null);
+  const [openTurn, setOpenTurn] = useState(null);
   const phaseRows = getRacePhaseRows(race);
   const course = describeCourse(race);
   const facts = [
@@ -149,28 +163,34 @@ export default function RaceDetailsPage({
         <RaceCourseWeather race={race} />
       </div>
 
-      <RaceFanRewards required={course.fansRequired} rewards={course.fansRewards} />
-
       <section className="race-detail-panel" aria-labelledby="race-route-title">
         <h2 id="race-route-title">เส้นทางการแข่งขัน</h2>
-        <p className="race-detail-note">{course.turns ? `${course.turns} เทิร์น · ` : ""}แบ่งตาม 4 Phase</p>
+        <p className="race-detail-note">{[course.turns && `${course.turns} เทิร์น`, ...getRouteSummary(phaseRows)].filter(Boolean).join(" · ")}{phaseRows.length > 0 && " · กดที่เทิร์นเพื่อดูผลของเส้นทาง"}</p>
         {phaseRows.length ? <div className="race-detail-phase-list">
           {phaseRows.map(({ phase, label, turns }) => <div className={`race-detail-phase phase-${phase}`} key={phase}>
-            <div className="race-detail-phase-label"><span>PHASE {phase}</span><strong>{label}</strong></div>
-            <div className="race-detail-turn-grid" style={{ "--turn-count": turns.length }}>
+            <div className="race-detail-phase-label" id={`race-phase-${phase}`}><span>PHASE {phase}</span>{" "}<strong>{label}</strong></div>
+            {turns.length ? <div className="race-detail-turn-grid" role="group" aria-labelledby={`race-phase-${phase}`} style={{ "--turn-count": turns.length }}>
               {turns.map(({ pathId, turn }) => {
-                const path = RACE_PATHS[pathId] || { label: `เส้นทาง ${pathId}`, color: "straight" };
-                return <div className={`race-detail-turn is-${path.color}`} key={`${phase}-${turn}`}>
-                  <span>TURN {String(turn).padStart(2, "0")}</span>
+                const path = getRacePath(pathId);
+                return <button type="button" className={`race-detail-turn is-${path.color}`} style={{ "--turn-order": turn }} onClick={() => setOpenTurn({ pathId, turn, phase, phaseLabel: label })} aria-haspopup="dialog" key={turn}>
+                  <span><span className="race-sr">เทิร์น </span>{turn}</span>
                   <img src={RACE_PATH_ICONS[pathId] || RACE_PATH_ICONS[1]} alt="" />
                   <strong>{path.label}</strong>
-                </div>;
+                </button>;
               })}
-              {!turns.length && <p className="race-detail-turn-empty">ไม่มีเทิร์นใน Phase นี้</p>}
-            </div>
+            </div> : <p className="race-detail-turn-empty">ไม่มีเทิร์นใน Phase นี้</p>}
           </div>)}
         </div> : <p className="race-detail-empty-route">สนามนี้ยังไม่มีข้อมูลเส้นทาง</p>}
       </section>
+
+      {openTurn && <RacePathModal
+        {...openTurn}
+        lastCorner={openTurn.pathId === 2 && openTurn.turn === race.path.lastIndexOf(2) + 1}
+        profileType={profileType}
+        onClose={() => setOpenTurn(null)}
+      />}
+
+      <RaceFanRewards required={course.fansRequired} rewards={course.fansRewards} profileType={profileType} />
 
       <section className="race-detail-panel" aria-labelledby="race-history-title">
         <div className="race-detail-history-heading">

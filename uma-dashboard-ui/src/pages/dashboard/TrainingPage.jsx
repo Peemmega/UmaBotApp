@@ -169,9 +169,8 @@ function SkillPick({ pick, picked, onPick, reveal, locked, solved }) {
   </div>;
 }
 
-function Quiz({ quiz, passed, onPass }) {
-  const [picked, setPicked] = useState(null);
-  const [checked, setChecked] = useState(false);
+/* The check / retry button lives in the player footer, so the answer state is owned by LessonStep. */
+function Quiz({ quiz, passed, picked, checked, onPick: setPicked }) {
   const isCorrect = checked && picked === quiz.answer;
   const isWrong = checked && picked !== quiz.answer;
   const solved = passed || isCorrect;
@@ -180,12 +179,6 @@ function Quiz({ quiz, passed, onPass }) {
   const outcomeIndex = checked ? picked : passed ? quiz.answer : null;
   const outcomeLabel = outcomeIndex === null ? null : quiz.options[outcomeIndex];
   const outcomeAction = outcomeLabel === null ? null : outcomeLabel === "Rush" ? "rush" : outcomeLabel === "Delay" ? "delay" : "none";
-  const check = () => {
-    if (picked === null) return;
-    setChecked(true);
-    if (picked === quiz.answer) onPass(quiz.id);
-  };
-  const retry = () => { setPicked(null); setChecked(false); };
   return <div className={`training-quiz${solved ? " is-solved" : ""}${isWrong ? " is-wrong" : ""}`}>
     <div className="training-quiz-tag"><BookOpenCheck size={18} aria-hidden="true" /> Quiz</div>
     <h3>{quiz.prompt}</h3>
@@ -204,11 +197,7 @@ function Quiz({ quiz, passed, onPass }) {
       })}
     </div>}
     <div className="training-quiz-feedback" aria-live="polite">
-      {!solved && !isWrong && <button type="button" className="training-primary-btn" disabled={picked === null} onClick={check}>ตรวจคำตอบ</button>}
-      {isWrong && <>
-        <p className="training-feedback-wrong"><strong>ยังไม่ถูก ลองอีกครั้ง</strong> {quiz.skillPick && !quiz.skillPick.cardsOnly ? "ดูเหตุผลใต้สกิลแต่ละใบ" : quiz.explain}</p>
-        <button type="button" className="training-primary-btn" onClick={retry}><RotateCcw size={16} aria-hidden="true" /> ลองอีกครั้ง</button>
-      </>}
+      {isWrong && <p className="training-feedback-wrong"><strong>ยังไม่ถูก ลองอีกครั้ง</strong> {quiz.skillPick && !quiz.skillPick.cardsOnly ? "ดูเหตุผลใต้สกิลแต่ละใบ" : quiz.explain}</p>}
       {solved && <p className="training-feedback-right"><CheckCircle2 size={18} aria-hidden="true" /> <span><strong>ถูกต้อง</strong> {quiz.skillPick && !quiz.skillPick.cardsOnly ? "ดูเหตุผลใต้สกิลแต่ละใบว่าทำไมใบอื่นใช้ไม่ได้" : quiz.explain}</span></p>}
     </div>
   </div>;
@@ -355,6 +344,11 @@ function LessonStep({ collapsed, onCollapse, step, steps, stepIndex, stepCount, 
   const isLast = stepIndex === stepCount - 1;
   const { parts, finished, skip } = useTypewriter(step.lines);
   const reduceMotion = useReducedMotion();
+  const [picked, setPicked] = useState(null);
+  const [checked, setChecked] = useState(false);
+  // While the quiz is unanswered, the footer's "next" slot checks the answer (or retries after a wrong one).
+  const quizWrong = Boolean(step.quiz) && !quizPassed && checked;
+  const quizCheck = Boolean(step.quiz) && !quizPassed && !checked && (finished || picked !== null);
   const hasReveal = Boolean(step.facts?.length || Lab || step.quiz);
   // A step is reachable up to the first quiz the learner has not passed yet.
   const firstLocked = steps.findIndex((item) => (item.quiz && !passed.has(item.quiz.id)) || (item.quest && !passed.has(item.quest)));
@@ -363,6 +357,13 @@ function LessonStep({ collapsed, onCollapse, step, steps, stepIndex, stepCount, 
 
   const next = () => {
     primeTypingSound();
+    if (quizWrong) { setPicked(null); setChecked(false); return; }
+    if (quizCheck) {
+      skip();
+      setChecked(true);
+      if (picked === step.quiz.answer) onPass(step.quiz.id);
+      return;
+    }
     if (!finished) { skip(); return; }
     if (gated) { window.dispatchEvent(new Event("tf-start-race")); return; }
     if (isLast) onFinish();
@@ -379,7 +380,7 @@ function LessonStep({ collapsed, onCollapse, step, steps, stepIndex, stepCount, 
           {step.facts?.length > 0 && !step.factsAfterLab && <FactCards facts={step.facts} />}
           {Lab && <motion.div variants={REVEAL_ITEM}><Lab config={config} maxStat={maxStat} onFinish={onFinish} /></motion.div>}
           {step.facts?.length > 0 && step.factsAfterLab && <FactCards facts={step.facts} />}
-          {step.quiz && <motion.div variants={REVEAL_ITEM}><Quiz quiz={step.quiz} passed={quizPassed} onPass={onPass} /></motion.div>}
+          {step.quiz && <motion.div variants={REVEAL_ITEM}><Quiz quiz={step.quiz} passed={quizPassed} picked={picked} checked={checked} onPick={setPicked} /></motion.div>}
         </motion.div>}
       </div>
     </div>
@@ -407,10 +408,15 @@ function LessonStep({ collapsed, onCollapse, step, steps, stepIndex, stepCount, 
           </nav>
           {finished && !quizPassed && <p className="training-nav-lock"><Lock size={16} aria-hidden="true" /> {questId ? "ทำภารกิจด้านบนให้ครบก่อนจึงไปต่อได้" : "ตอบ Quiz ให้ถูกต้องก่อนจึงไปต่อได้"}</p>}
         </div>
-        <button type="button" className="training-primary-btn" onClick={next} disabled={finished && (!quizPassed || startLocked)} title={finished && startLocked ? "จัด Stats สกิล และ Zone ให้ครบก่อน" : undefined} aria-label={!finished ? "ข้ามข้อความ" : gated ? "เริ่มแข่ง Pre-Race" : isLast ? "จบบทเรียน" : "ถัดไป"}>
+        {quizWrong || quizCheck
+          ? <button type="button" className="training-primary-btn" onClick={next} disabled={quizCheck && picked === null} aria-label={quizWrong ? "ลองอีกครั้ง" : "ตรวจคำตอบ"}>
+            {quizWrong ? <RotateCcw size={18} aria-hidden="true" /> : <ClipboardCheck size={18} aria-hidden="true" />}
+            <span className="tf-btn-label">{quizWrong ? "ลองอีกครั้ง" : "ตรวจคำตอบ"}</span>
+          </button>
+          : <button type="button" className="training-primary-btn" onClick={next} disabled={finished && (!quizPassed || startLocked)} title={finished && startLocked ? "จัด Stats สกิล และ Zone ให้ครบก่อน" : undefined} aria-label={!finished ? "ข้ามข้อความ" : gated ? "เริ่มแข่ง Pre-Race" : isLast ? "จบบทเรียน" : "ถัดไป"}>
           <span className="tf-btn-label">{!finished ? "ข้ามข้อความ" : gated ? "เริ่มแข่ง Pre-Race" : isLast ? "จบบทเรียน" : "ถัดไป"}</span>
           {finished && gated ? <Flag size={18} aria-hidden="true" /> : finished && isLast ? <CheckCircle2 size={18} aria-hidden="true" /> : <ArrowRight size={18} aria-hidden="true" />}
-        </button>
+        </button>}
       </footer>
     </div>
   </>;

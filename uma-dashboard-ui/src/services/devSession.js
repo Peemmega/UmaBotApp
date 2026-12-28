@@ -30,16 +30,26 @@ function readRole() {
   return ROLES.includes(stored) ? stored : null;
 }
 
-export const DEV_LOGIN_ROLE = readRole();
-
 const IS_LOCAL_BACKEND = /^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(BOT_API_BASE);
+
+// Optional: act as a user cloned into the local DB, set in .env.development.local
+// (VITE_DEV_USER_ID / VITE_DEV_USERNAME / VITE_DEV_USER_ROLE). Ignored against a remote backend.
+const overrideId = import.meta.env.DEV && IS_LOCAL_BACKEND ? import.meta.env.VITE_DEV_USER_ID : "";
+// The app syncs the login role into the DB, so a cloned account keeps its own role
+// whatever ?dev_login= says.
+const overrideRole = overrideId && ROLES.includes(import.meta.env.VITE_DEV_USER_ROLE) ? import.meta.env.VITE_DEV_USER_ROLE : null;
+
+const requestedRole = readRole();
+export const DEV_LOGIN_ROLE = requestedRole && (overrideRole || requestedRole);
 
 /** True when the fake session must not touch the backend at all (mock player + read-only). */
 export const DEV_USE_MOCK = Boolean(DEV_LOGIN_ROLE) && !IS_LOCAL_BACKEND;
 /** True when the dev role should be applied through the normal (local) backend flow. */
 export const DEV_USE_LOCAL_BACKEND = Boolean(DEV_LOGIN_ROLE) && IS_LOCAL_BACKEND;
 
-export const DEV_USER = { id: "999000000000000001", username: "Dev Tester" };
+export const DEV_USER = overrideId
+  ? { id: overrideId, username: import.meta.env.VITE_DEV_USERNAME || "Dev Tester" }
+  : { id: "999000000000000001", username: "Dev Tester" };
 
 export function clearDevLogin() {
   if (import.meta.env.DEV) sessionStorage.removeItem(STORAGE_KEY);

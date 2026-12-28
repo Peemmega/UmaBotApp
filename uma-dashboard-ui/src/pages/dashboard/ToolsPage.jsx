@@ -1,7 +1,8 @@
-import { useMemo, useState } from "react";
-import { Calculator, Gauge, MoveHorizontal, Route, Sparkles } from "lucide-react";
-import { GameCard, Reveal, SectionHeader } from "../../components/ui";
-import { getWitValue } from "../../utils/witMana";
+import { useState } from "react";
+import { Route, Sparkles } from "lucide-react";
+import { Reveal } from "../../components/ui";
+import { getWitValue, roundLikePython } from "../../utils/witMana";
+import witIcon from "../../assets/icons/Wit.webp";
 import "../../styles/toolsPage.css";
 
 const APTITUDES = [
@@ -20,68 +21,103 @@ const DISTANCES = [
   { key: "medium", label: "Medium", turns: 12 },
   { key: "long", label: "Long", turns: 16 },
 ];
-const WISDOM_VALUES = Array.from({ length: 8 }, (_, index) => index + 1);
+const MAX_WIT = 99;
+const PHASES = [1, 2, 3, 4];
+
+const bonusPercent = (modifier) => Math.round((modifier - 1) * 100);
 
 export default function ToolsPage() {
   const [aptitude, setAptitude] = useState("G");
   const [distance, setDistance] = useState("medium");
-  const selectedAptitude = APTITUDES.find((item) => item.rank === aptitude) || APTITUDES[0];
-  const aptitudeBonus = Math.round((selectedAptitude.modifier - 1) * 100);
+  // Kept as text so the box can be cleared while typing.
+  const [witText, setWitText] = useState("1");
+  const wit = Math.min(Math.max(Number.parseInt(witText, 10) || 1, 1), MAX_WIT);
+
+  const { modifier } = APTITUDES.find((item) => item.rank === aptitude) || APTITUDES[0];
   const selectedDistance = DISTANCES.find((item) => item.key === distance) || DISTANCES[2];
-  const turns = useMemo(
-    () => Array.from({ length: selectedDistance.turns }, (_, index) => index + 1),
-    [selectedDistance.turns]
-  );
+  const turns = Array.from({ length: selectedDistance.turns }, (_, index) => index + 1);
+  const turnsPerPhase = selectedDistance.turns / PHASES.length;
+  const phaseOf = (value) => Math.ceil(value / turnsPerPhase);
+
+  const valueAt = (at) => getWitValue({ wisdom: wit, turn: at, styleModifier: modifier });
+  const startValue = valueAt(1);
+  const regen = valueAt(2) - startValue;
+  // Same as the bot (race_aptitude.py): a Wit reroll is allowed while the base roll is below this.
+  const rerollCap = roundLikePython(wit * 25 * modifier);
+  // Regeneration only adds, so the last turn holds the most Wit.
+  const maxValue = valueAt(selectedDistance.turns);
 
   return (
     <section className="tools-page" aria-labelledby="tools-title">
-      <GameCard className="tools-page-header-card">
-        <SectionHeader
-          level={1}
-          titleId="tools-title"
-          kicker="เครื่องมือคำนวณ"
-          title="เครื่องคิดเลข Wit"
-          titleClassName="tools-title"
-          action={<span className="tools-page-icon" aria-hidden="true"><Calculator size={25} /></span>}
-        />
-        <p className="tools-page-description">คำนวณค่า Wisdom ตามระดับ Aptitude และ Turn ของสนาม</p>
-      </GameCard>
+      <Reveal as="section" className="wit-calculator" aria-labelledby="tools-title">
+        <div className="wit-top">
+          <header className="wit-heading">
+            <div>
+              <span className="wit-heading-kicker">เครื่องมือคำนวณ</span>
+              <h1 id="tools-title">เครื่องคิดเลข Wit</h1>
+              <p>คำนวณค่า Wisdom ตามระดับ Aptitude และ Turn ของสนาม</p>
+            </div>
+          </header>
 
-      <Reveal as="section" className="wit-calculator" aria-label="เครื่องคิดเลข Wit">
-        <div className="wit-controls">
-          <label className="wit-control">
-            <span><Sparkles size={16} /> ความถนัดสายวิ่ง</span>
-            <select value={aptitude} onChange={(event) => setAptitude(event.target.value)}>
-              {APTITUDES.map((item) => <option key={item.rank} value={item.rank}>{item.rank} (+{Math.round((item.modifier - 1) * 100)}%)</option>)}
-            </select>
-          </label>
-          <label className="wit-control">
-            <span><Route size={16} /> สนาม</span>
-            <select value={distance} onChange={(event) => setDistance(event.target.value)}>
-              {DISTANCES.map((item) => <option key={item.key} value={item.key}>{item.label}</option>)}
-            </select>
-          </label>
-          <div className="wit-rate-card">
-            <span><Gauge size={16} /> โบนัสฟื้น Wit</span>
-            <strong>+{aptitudeBonus}%</strong>
+          <div className="wit-result" aria-live="polite">
+            <span className="wit-result-caption">Wit สูงสุด · Turn {selectedDistance.turns}</span>
+            <strong><img src={witIcon} alt="" />{maxValue}</strong>
+            <dl>
+              <div><dt>เริ่มต้น</dt><dd>{startValue}</dd></div>
+              <div><dt>ฟื้นฟูต่อ turn</dt><dd>+{regen}</dd></div>
+              <div><dt>เงื่อนไข Wit Reroll</dt><dd>≤ {rerollCap}</dd></div>
+            </dl>
+          </div>
+
+          <div className="wit-inputs">
+              <ChoiceGroup
+                label="ความถนัดสายวิ่ง"
+                icon={<Sparkles size={16} />}
+                value={aptitude}
+                onChange={setAptitude}
+                options={APTITUDES.map((item) => ({ value: item.rank, label: item.rank, hint: `+${bonusPercent(item.modifier)}%` }))}
+              />
+              <ChoiceGroup
+                label="สนาม"
+                icon={<Route size={16} />}
+                value={distance}
+                onChange={setDistance}
+                options={DISTANCES.map((item) => ({ value: item.key, label: item.label, hint: `${item.turns} Turn` }))}
+              />
+              <div className="wit-choice">
+                <label className="wit-choice-label" htmlFor="wit-value"><img src={witIcon} alt="" />ค่า Wit</label>
+                <div className="wit-stepper">
+                  <button type="button" aria-label="ลดค่า Wit" disabled={wit <= 1} onClick={() => setWitText(String(wit - 1))}>−</button>
+                  <input
+                    id="wit-value"
+                    type="number"
+                    inputMode="numeric"
+                    min="1"
+                    max={MAX_WIT}
+                    value={witText}
+                    onChange={(event) => setWitText(event.target.value.slice(0, 2))}
+                    onFocus={(event) => event.target.select()}
+                    onBlur={() => setWitText(String(wit))}
+                  />
+                  <button type="button" aria-label="เพิ่มค่า Wit" disabled={wit >= MAX_WIT} onClick={() => setWitText(String(wit + 1))}>+</button>
+                </div>
+              </div>
           </div>
         </div>
 
-        <p className="wit-table-scroll-hint"><MoveHorizontal size={16} /> เลื่อนตารางด้านข้างเพื่อดูทุก Turn</p>
-        <div className="wit-table-scroll" tabIndex="0" aria-label="ตารางผลลัพธ์ Wit เลื่อนแนวนอนเพื่อดูทุกเทิร์น">
+        <h2 className="wit-table-title">ค่า Wit {wit} ในแต่ละ Turn</h2>
+        <div className="wit-table-wrap">
           <table className="wit-table">
-            <thead>
-              <tr>
-                <th className="wit-label-cell" rowSpan="2">Wit</th>
-                <th className="wit-turn-heading" colSpan={turns.length}>Turn · {selectedDistance.label}</th>
-              </tr>
-              <tr>{turns.map((turn) => <th key={turn}>{turn}</th>)}</tr>
-            </thead>
             <tbody>
-              {WISDOM_VALUES.map((wisdom) => (
-                <tr key={wisdom}>
-                  <th scope="row">{wisdom}</th>
-                  {turns.map((turn) => <td key={turn}>{getWitValue({ wisdom, turn, styleModifier: selectedAptitude.modifier })}</td>)}
+              {PHASES.map((phase) => (
+                <tr key={phase}>
+                  <th scope="row" className={`wit-phase phase-${phase}`}>Phase {phase}</th>
+                  {turns.filter((value) => phaseOf(value) === phase).map((value) => (
+                    <td key={value}>
+                      <small>Turn {value}</small>
+                      <b>{valueAt(value)}</b>
+                    </td>
+                  ))}
                 </tr>
               ))}
             </tbody>
@@ -89,5 +125,27 @@ export default function ToolsPage() {
         </div>
       </Reveal>
     </section>
+  );
+}
+
+function ChoiceGroup({ label, icon, value, options, onChange }) {
+  return (
+    <div className="wit-choice">
+      <span className="wit-choice-label">{icon}{label}</span>
+      <div className="wit-choice-options" role="group" aria-label={label}>
+        {options.map((option) => (
+          <button
+            key={option.value}
+            type="button"
+            className={option.value === value ? "is-active" : ""}
+            aria-pressed={option.value === value}
+            onClick={() => onChange(option.value)}
+          >
+            <b>{option.label}</b>
+            {option.hint ? <small>{option.hint}</small> : null}
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }

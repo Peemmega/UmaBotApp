@@ -401,7 +401,6 @@ button:disabled { cursor: not-allowed; }
 .role-selection-intro { color: var(--uma-muted); font-size: 16px; line-height: 1.8; }
 .role-choice { border-radius: 16px; box-shadow: none; }
 .role-confirm-modal { --confirm-primary: var(--uma-primary); --confirm-surface: var(--uma-bg-soft); }
-.wit-rate-card { background: var(--uma-bg-soft); color: var(--uma-primary-dark); border-color: var(--uma-border); }
 .race-game-page, .tcg-page { color: var(--uma-ink); }
 :is(.race-hero, .race-room-card, .race-create-panel, .race-score-panel, .race-command-panel, .race-runner-panel, .race-log-panel) {
   background: #fff;

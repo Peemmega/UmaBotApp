@@ -1,95 +1,28 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
+import { Check, Plus, X } from "lucide-react";
 import "../../styles/skillsPage.css";
 import Toast from "../../components/Toast";
 import { BOT_API_BASE } from "../../api/playerApi";
 
 import { playSound } from "../../utils/soundManager";
 
-import witIcon from "../../assets/icons/Wit.webp";
-import staminaIcon from "../../assets/icons/Stamina.webp";
 import { getSkillIcon } from "../../utils/getSkillIcon";
+import SkillFilters from "../../components/SkillFilters";
+import SkillCardContent from "../../components/SkillCardContent";
+import { DEFAULT_SKILL_CATEGORIES, EMPTY_SKILL_FILTERS, getSkillRarity, hasSkillFilters, matchesSkillFilters } from "../../utils/skillFilters";
 import { describeRaceEffect } from "../../utils/raceEffects";
+import { renderTextWithIcons } from "../../utils/renderTextWithIcons";
 import { Badge, Button, GameCard, SearchInput, SectionHeader } from "../../components/ui";
 import { StaggerContainer, StaggerItem } from "../../components/AnimatedStagger";
 
-const STAMINA_EMOJI_PATTERN = /(<a?:Stamina:\d+>)/g;
-
-const SKILL_RARITY_OPTIONS = [
-  { value: "all", label: "ทุกความหายาก" },
-  { value: "common", label: "ทั่วไป" },
-  { value: "rare", label: "หายาก" },
-  { value: "unique", label: "ยูนีค" },
-];
-
-const SKILL_ICON_FILTERS = [
-  { value: "concentration", label: "Concentration", icon: "Concentration_rare" },
-  { value: "acceleration", label: "Acceleration", icon: "acceleration" },
-  { value: "velocity", label: "Velocity", icon: "velocity" },
-  { value: "recovery", label: "Recovery", icon: "stamina" },
-  { value: "decreaseVelocity", label: "Decrease Velocity", icon: "DecreaseVelocity_rare" },
-  { value: "reduceSta", label: "Reduce Stamina", icon: "ReduceSTA_rare" },
-  { value: "lookup", label: "Look Up", icon: "lookup" },
-  { value: "blind", label: "Blind", icon: "Blind_rare" },
-  { value: "navigation", label: "Navigation", icon: "navigation" },
-  { value: "uniqueVelocity", label: "Unique Velocity", icon: "UniqueVelocity" },
-  { value: "uniqueAcceleration", label: "Unique Acceleration", icon: "UniqueAcceleration" },
-  { value: "uniqueRecovery", label: "Unique Recovery", icon: "UniqueRecovery" },
-  { value: "passive", label: "Passive", icon: "passive" },
-];
-
-const SKILL_ICON_VARIANTS = {
-  concentration: ["Concentration", "Concentration_rare"],
-  acceleration: ["Acceleration", "Acceleration_rare", "acceleration"],
-  velocity: ["Velocity", "Velocity_rare", "velocity"],
-  recovery: ["Recovery", "Recovery_rare", "stamina"],
-  decreaseVelocity: ["DecreaseVelocity", "DecreaseVelocity_rare"],
-  reduceSta: ["ReduceSTA", "ReduceSTA_rare"],
-  lookup: ["LookUp", "LookUp_rare", "lookup"],
-  blind: ["Blind", "Blind_rare"],
-  navigation: ["Navigation", "Navigation_rare", "navigation"],
-  uniqueVelocity: ["UniqueVelocity"],
-  uniqueAcceleration: ["UniqueAcceleration"],
-  uniqueRecovery: ["UniqueRecovery"],
-  passive: ["Passive", "Passive_rare", "passive"],
-};
-
-function getSkillRarity(icon) {
-  const iconKey = String(icon || "");
-  if (iconKey.startsWith("Unique")) return "unique";
-  if (iconKey.endsWith("_rare")) return "rare";
-  return "common";
-}
-
-function renderTextWithIcons(text) {
-  if (!text) return null;
-
-  return String(text).split(STAMINA_EMOJI_PATTERN).map((part, index) => {
-    if (/^<a?:Stamina:\d+>$/.test(part)) {
-      return (
-        <img
-          key={index}
-          src={staminaIcon}
-          alt="Stamina"
-          className="inline-icon"
-        />
-      );
-    }
-
-    return part;
-  });
-}
+const SKILL_SLOTS = [1, 2, 3, 4];
+const normalizeSkillId = (id) => String(id || "").trim().toLowerCase();
 
 export default function SkillsPage({ userId, username, onSkillEquipped }) {
   const [skills, setSkills] = useState([]);
-  const [skillCategories, setSkillCategories] = useState({
-    aptitude: [{ value: "all", label: "ทุกความถนัด" }],
-    detail: [{ value: "all", label: "ทุกหมวดย่อย" }],
-  });
-  const [activeAptitude, setActiveAptitude] = useState("all");
-  const [activeDetail, setActiveDetail] = useState("all");
-  const [activeRarity, setActiveRarity] = useState("all");
-  const [activeIcons, setActiveIcons] = useState([]);
+  const [skillCategories, setSkillCategories] = useState(DEFAULT_SKILL_CATEGORIES);
+  const [filters, setFilters] = useState(EMPTY_SKILL_FILTERS);
   const [search, setSearch] = useState("");
   const [selectedSkill, setSelectedSkill] = useState(null);
   const [toast, setToast] = useState(null);
@@ -119,21 +52,12 @@ export default function SkillsPage({ userId, username, onSkillEquipped }) {
     }, 3000);
   };
 
-  const hasActiveFilters = Boolean(
-    search.trim() ||
-    activeAptitude !== "all" ||
-    activeDetail !== "all" ||
-    activeRarity !== "all" ||
-    activeIcons.length
-  );
+  const hasActiveFilters = Boolean(search.trim()) || hasSkillFilters(filters);
 
   const resetFilters = () => {
     playSound("click");
     setSearch("");
-    setActiveAptitude("all");
-    setActiveDetail("all");
-    setActiveRarity("all");
-    setActiveIcons([]);
+    setFilters(EMPTY_SKILL_FILTERS);
   };
 
   useEffect(() => {
@@ -195,17 +119,7 @@ export default function SkillsPage({ userId, username, onSkillEquipped }) {
         skill.id.toLowerCase().includes(q) ||
         skill.tags?.some((tag) => tag.toLowerCase().includes(q))
 
-      const matchAptitude =
-        activeAptitude === "all" || skill.aptitude_categories?.includes(activeAptitude);
-      const matchDetail =
-        activeDetail === "all" || skill.detail_categories?.includes(activeDetail);
-      const matchRarity =
-        activeRarity === "all" || getSkillRarity(skill.icon) === activeRarity;
-      const matchIcon = activeIcons.length === 0 || activeIcons.some((filter) =>
-        SKILL_ICON_VARIANTS[filter]?.includes(skill.icon)
-      );
-
-      return matchSearch && matchAptitude && matchDetail && matchRarity && matchIcon;
+      return matchSearch && matchesSkillFilters(skill, filters);
     }).sort((left, right) => (
       String(left.name || left.id || "").localeCompare(
         String(right.name || right.id || ""),
@@ -213,12 +127,17 @@ export default function SkillsPage({ userId, username, onSkillEquipped }) {
         { numeric: true, sensitivity: "base" }
       )
     ));
-  }, [skills, search, activeAptitude, activeDetail, activeRarity, activeIcons]);
+  }, [skills, search, filters]);
 
   const skillDetailsById = useMemo(
     () => new Map(skills.map((skill) => [String(skill.id), skill])),
     [skills]
   );
+
+  // The server rejects a skill that is already in any slot.
+  const equippedSlot = selectedSkill
+    ? SKILL_SLOTS.find((slot) => normalizeSkillId(equippedSkills[`slot_${slot}`]?.id) === normalizeSkillId(selectedSkill.id))
+    : undefined;
 
   return (
     <section className="skills-page">
@@ -247,94 +166,7 @@ export default function SkillsPage({ userId, username, onSkillEquipped }) {
             </Button>
           </div>
 
-          <div className="skill-category-filter-grid">
-            <label className="skill-filter-select">
-              <span>ความถนัดสกิล</span>
-              <select
-                value={activeAptitude}
-                onChange={(event) => {
-                  playSound("click");
-                  setActiveAptitude(event.target.value);
-                }}
-              >
-                {(skillCategories.aptitude || []).map((category) => (
-                  <option key={category.value} value={category.value}>{category.label}</option>
-                ))}
-              </select>
-            </label>
-
-            <label className="skill-filter-select">
-              <span>หมวดย่อย</span>
-              <select
-                value={activeDetail}
-                onChange={(event) => {
-                  playSound("click");
-                  setActiveDetail(event.target.value);
-                }}
-              >
-                {(skillCategories.detail || []).map((category) => (
-                  <option key={category.value} value={category.value}>{category.label}</option>
-                ))}
-              </select>
-            </label>
-
-            <label className="skill-filter-select">
-              <span>ความหายาก</span>
-              <select
-                value={activeRarity}
-                onChange={(event) => {
-                  playSound("click");
-                  setActiveRarity(event.target.value);
-                }}
-              >
-                {SKILL_RARITY_OPTIONS.map((rarity) => (
-                  <option key={rarity.value} value={rarity.value}>{rarity.label}</option>
-                ))}
-              </select>
-            </label>
-          </div>
-
-          <div className="skill-icon-filter" aria-label="กรองสกิลตามไอคอน">
-            <span className="skill-icon-filter-label">ประเภทสกิล</span>
-            <div className="skill-icon-filter-options">
-              {SKILL_ICON_FILTERS.map(({ value, label, icon }) => {
-                const isActive = activeIcons.includes(value);
-
-                return (
-                  <button
-                    key={value}
-                    type="button"
-                    className={`skill-icon-filter-button${isActive ? " is-active" : ""}`}
-                    aria-label={label}
-                    aria-pressed={isActive}
-                    title={label}
-                    onClick={() => {
-                      playSound("click");
-                      setActiveIcons((current) => (
-                        current.includes(value)
-                          ? current.filter((icon) => icon !== value)
-                          : [...current, value]
-                      ));
-                    }}
-                  >
-                    {getSkillIcon(icon)}
-                  </button>
-                );
-              })}
-              {activeIcons.length > 0 && (
-                <button
-                  type="button"
-                  className="skill-icon-filter-reset"
-                  onClick={() => {
-                    playSound("click");
-                    setActiveIcons([]);
-                  }}
-                >
-                  ล้างไอคอน
-                </button>
-              )}
-            </div>
-          </div>
+          <SkillFilters categories={skillCategories} filters={filters} onChange={setFilters} />
         </div>
       </GameCard>
       
@@ -349,7 +181,7 @@ export default function SkillsPage({ userId, username, onSkillEquipped }) {
           </StaggerItem>
         </StaggerContainer>
       ) : (
-        <StaggerContainer className="skills-grid" key={`${activeAptitude}-${activeDetail}-${activeRarity}-${search}-${activeIcons.join("-")}`}>
+        <StaggerContainer className="skills-grid" key={`${JSON.stringify(filters)}-${search}`}>
           {filteredSkills.map((skill) => (
           <StaggerItem
             as="article"
@@ -370,45 +202,7 @@ export default function SkillsPage({ userId, username, onSkillEquipped }) {
               setSelectedSkill(skill);
             }}
           >
-            <div className={`skill-top-row rarity-${getSkillRarity(skill.icon)}`}>
-              <div className="skill-icon-box">
-                {getSkillIcon(skill.icon)}
-              </div>
-              <div className="skill-title-block">
-                <h3>{skill.name}</h3>
-                <div className="content-meta-row">
-                  <span>CD&nbsp; {skill.cooldown}</span>
-                  <span className="skill-cost">
-                    <img src={witIcon} alt="ค่าใช้จ่าย" />
-                    {skill.cost}
-                  </span>
-                  <span>{skill.target}</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="skill-main-row">
-              <div className="skill-content">
-                <div className="skill-trigger">
-                  <strong>เงื่อนไข:</strong> {skill.trigger}
-                </div>
-
-                <div className="skill-effects">
-                  <strong>ผลของสกิล</strong>
-                  <ul>
-                    {skill.effects.map((effect, index) => (
-                      <li key={index}>{renderTextWithIcons(describeRaceEffect(effect))}</li>
-                    ))}
-                  </ul>
-                </div>
-
-                {/* <div className="skill-tags">
-                  {skill.tags.map((tag) => (
-                    <span key={tag}>{tag}</span>
-                  ))}
-                </div> */}
-              </div>
-            </div>
+            <SkillCardContent skill={skill} />
           </StaggerItem>
           ))}
         </StaggerContainer>
@@ -416,59 +210,56 @@ export default function SkillsPage({ userId, username, onSkillEquipped }) {
 
       {selectedSkill && createPortal(
         <div className="skill-equip-backdrop" onClick={() => setSelectedSkill(null)}>
-          <div className="skill-equip-modal" onClick={(e) => e.stopPropagation()}>
-            <Button
-              variant="danger"
-              size="sm"
+          <div
+            className="skill-equip-modal skill-equip-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="skill-equip-dialog-title"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
               className="skill-equip-close"
+              aria-label="ปิดหน้าต่างติดตั้งสกิล"
               onClick={() => {
                 playSound("close");
                 setSelectedSkill(null);
               }}
             >
-              ×
-            </Button>
+              <X size={18} aria-hidden="true" />
+            </button>
 
-            <div className="skill-equip-title">
-              <span>{selectedSkill.id}</span>
-              <h3>{selectedSkill.name}</h3>
-            </div>
+            <div className="skill-equip-scroll">
+              <SkillCardContent skill={selectedSkill} titleId="skill-equip-dialog-title" />
 
-            <p className="skill-equip-desc">
-              เลือกช่องที่ต้องการติดตั้งสกิลนี้
-            </p>
+              <div className="skill-equip-picker">
+                {equippedSlot ? (
+                  <p className="skill-equip-hint is-equipped">
+                    <Check size={16} aria-hidden="true" />
+                    <span>สกิลนี้ติดตั้งอยู่ในช่อง {equippedSlot} แล้ว ติดตั้งซ้ำในช่องอื่นไม่ได้</span>
+                  </p>
+                ) : (
+                  <p className="skill-equip-hint">เลือกช่องที่ต้องการติดตั้งสกิลนี้</p>
+                )}
 
-            <SkillDetail skill={selectedSkill} className="skill-equip-selected-detail" />
-
-            <div className="skill-equip-buttons">
-              {[1, 2, 3, 4].map((slot) => {
-                const currentSkill = equippedSkills[`slot_${slot}`];
-                const currentSkillDetails = currentSkill
-                  ? skillDetailsById.get(String(currentSkill.id)) || currentSkill
-                  : null;
-                return (
-                <div className="skill-equip-slot-option" key={slot}>
-                  <div className="skill-equip-slot-summary">
-                    <strong>Slot {slot}</strong>
-                    <div className="skill-equip-slot-skill">
-                      {currentSkill ? <div className="skill-icon-box">{getSkillIcon(currentSkill.icon)}</div> : null}
-                      <span>{currentSkill ? currentSkill.name : "ช่องว่าง"}</span>
-                    </div>
-                  </div>
-                  {currentSkillDetails && <SkillDetail skill={currentSkillDetails} className="skill-equip-current-detail" />}
-                <Button
-                  type="button"
-                  className="skill-equip-slot-button"
-                  onClick={() => {
-                    playSound("open");
-                    equipSkill(slot);
-                  }}
-                >
-                  ใส่ในช่อง {slot}
-                </Button>
+                <div className="skill-equip-slots">
+                  {SKILL_SLOTS.map((slot) => {
+                    const currentSkill = equippedSkills[`slot_${slot}`];
+                    return (
+                      <EquipSlotCard
+                        key={slot}
+                        slot={slot}
+                        skill={currentSkill ? skillDetailsById.get(String(currentSkill.id)) || currentSkill : null}
+                        isSelected={slot === equippedSlot}
+                        onEquip={equippedSlot ? null : () => {
+                          playSound("open");
+                          equipSkill(slot);
+                        }}
+                      />
+                    );
+                  })}
                 </div>
-                );
-              })}
+              </div>
             </div>
           </div>
         </div>,
@@ -487,16 +278,47 @@ export default function SkillsPage({ userId, username, onSkillEquipped }) {
   );
 }
 
-function SkillDetail({ skill, className = "" }) {
-  const effects = Array.isArray(skill?.effects) ? skill.effects : [];
-  const description = skill?.description || skill?.effect_text;
-  if (!skill) return null;
+// One of the four loadout slots: the skill it holds (or an empty state) and the action for it.
+function EquipSlotCard({ slot, skill, isSelected, onEquip }) {
+  const state = isSelected ? "is-selected" : skill ? "is-filled" : "is-empty";
 
   return (
-    <div className={`skill-detail-summary ${className}`}>
-      {description ? <p>{renderTextWithIcons(description)}</p> : null}
-      {skill.trigger ? <span><b>เงื่อนไข:</b> {renderTextWithIcons(skill.trigger)}</span> : null}
-      {effects.length ? <ul>{effects.map((effect, index) => <li key={`${skill.id || skill.name}-${index}`}>{renderTextWithIcons(describeRaceEffect(effect))}</li>)}</ul> : null}
+    <div className={`skill-equip-card ${state}`}>
+      <div className={`skill-equip-card-head${skill ? ` rarity-${getSkillRarity(skill.icon)}` : ""}`}>
+        <div className="skill-icon-box">
+          {skill ? getSkillIcon(skill.icon) : <Plus size={18} aria-hidden="true" />}
+        </div>
+        <div className="skill-equip-card-title">
+          <span>ช่อง {slot}</span>
+          <strong>{skill ? skill.name || skill.id : "ว่าง"}</strong>
+        </div>
+      </div>
+
+      {skill ? <SkillDetail skill={skill} /> : null}
+
+      {isSelected ? (
+        <p className="skill-equip-card-status"><Check size={16} aria-hidden="true" /> ติดตั้งอยู่</p>
+      ) : onEquip ? (
+        <Button
+          variant={skill ? "secondary" : "primary"}
+          className="skill-equip-card-action"
+          onClick={onEquip}
+        >
+          {skill ? `แทนที่สกิลในช่อง ${slot}` : `ใส่ในช่อง ${slot}`}
+        </Button>
+      ) : null}
+    </div>
+  );
+}
+
+function SkillDetail({ skill }) {
+  const effects = Array.isArray(skill.effects) ? skill.effects : [];
+  if (!skill.trigger && !effects.length) return null;
+
+  return (
+    <div className="skill-equip-card-detail">
+      {skill.trigger ? <p><b>เงื่อนไข:</b> {renderTextWithIcons(skill.trigger)}</p> : null}
+      {effects.length ? <ul>{effects.map((effect, index) => <li key={index}>{renderTextWithIcons(describeRaceEffect(effect))}</li>)}</ul> : null}
     </div>
   );
 }

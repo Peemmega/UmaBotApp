@@ -330,7 +330,7 @@ export default function DashboardPage({
           window.history.replaceState({}, "", "/dashboard/home#race-system");
         }} />;
       case "home":
-        return <HomePage username={activeProfileName} onNavigate={changePage} onOpenNews={openNewsDetail} />;
+        return <HomePage username={activeProfileName} onNavigate={changePage} onOpenNews={openNewsDetail} onOpenCharacter={openCharacterDetail} />;
 
       case "team":
         return <TeamPage userId={userId} role={activeProfileType} access={teamAccess} onOpenTraineeProfile={openTraineeProfile} />;

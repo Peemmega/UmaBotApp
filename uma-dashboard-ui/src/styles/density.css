@@ -208,8 +208,6 @@ body .basic-profile-editor-actions button { font-size: 14px; }
 
 /* Wit calculator table: compact so all 12 rows fit */
 body :is(.wit-label-cell, .wit-turn-heading, .wit-table th, .wit-table td) { font-size: 15px; font-weight: 600; }
-body .wit-table :is(th, td) { padding-block: 9px; }
-body .wit-rate-card strong { font-size: 22px; }
 
 /* ---- Basic profile editor: 3 short fields per row, tighter controls ---- */
 body .basic-profile-editor { padding: 18px 22px 20px; border-radius: 18px; }
