@@ -11,7 +11,6 @@ import hashlib
 from fastapi import FastAPI, Request
 from fastapi.responses import RedirectResponse, JSONResponse, FileResponse, Response
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 from dotenv import load_dotenv
 import uvicorn
@@ -22,10 +21,18 @@ from psycopg2 import OperationalError
 from urllib.parse import urlencode
 from services.trainer_profile_sync import update_own_trainer_values
 from services.title_proxy import set_own_active_title
+from services.static_delivery import (
+    HASHED_ASSETS,
+    MUSIC,
+    PUBLIC_FILES,
+    CachedStaticFiles,
+    TextGZipMiddleware,
+)
 
 load_dotenv()
 
 app = FastAPI()
+app.add_middleware(TextGZipMiddleware)
 
 # --- 1. การตั้งค่า CORS ---
 # เพิ่ม URL ของ Railway ของคุณลงใน list นี้เมื่อ deploy แล้ว
@@ -675,49 +682,49 @@ FRONTEND_DIST = (
 if os.path.exists(FRONTEND_DIST):
     app.mount(
         "/assets",
-        StaticFiles(directory=os.path.join(FRONTEND_DIST, "assets")),
+        CachedStaticFiles(directory=os.path.join(FRONTEND_DIST, "assets"), cache_control=HASHED_ASSETS),
         name="assets",
     )
     if os.path.exists(os.path.join(FRONTEND_DIST, "tcg")):
         app.mount(
             "/tcg",
-            StaticFiles(directory=os.path.join(FRONTEND_DIST, "tcg")),
+            CachedStaticFiles(directory=os.path.join(FRONTEND_DIST, "tcg"), cache_control=PUBLIC_FILES),
             name="tcg-assets",
         )
     if os.path.exists(os.path.join(FRONTEND_DIST, "mobs")):
         app.mount(
             "/mobs",
-            StaticFiles(directory=os.path.join(FRONTEND_DIST, "mobs")),
+            CachedStaticFiles(directory=os.path.join(FRONTEND_DIST, "mobs"), cache_control=PUBLIC_FILES),
             name="mob-assets",
         )
     if os.path.exists(os.path.join(FRONTEND_DIST, "race_bg")):
         app.mount(
             "/race_bg",
-            StaticFiles(directory=os.path.join(FRONTEND_DIST, "race_bg")),
+            CachedStaticFiles(directory=os.path.join(FRONTEND_DIST, "race_bg"), cache_control=PUBLIC_FILES),
             name="race-bg-assets",
         )
     if os.path.exists(os.path.join(FRONTEND_DIST, "race_ranking")):
         app.mount(
             "/race_ranking",
-            StaticFiles(directory=os.path.join(FRONTEND_DIST, "race_ranking")),
+            CachedStaticFiles(directory=os.path.join(FRONTEND_DIST, "race_ranking"), cache_control=PUBLIC_FILES),
             name="race-ranking-assets",
         )
     if os.path.exists(os.path.join(FRONTEND_DIST, "role_selection_banner")):
         app.mount(
             "/role_selection_banner",
-            StaticFiles(directory=os.path.join(FRONTEND_DIST, "role_selection_banner")),
+            CachedStaticFiles(directory=os.path.join(FRONTEND_DIST, "role_selection_banner"), cache_control=PUBLIC_FILES),
             name="role-selection-banners",
         )
     if os.path.exists(os.path.join(FRONTEND_DIST, "eventBanners")):
         app.mount(
             "/eventBanners",
-            StaticFiles(directory=os.path.join(FRONTEND_DIST, "eventBanners")),
+            CachedStaticFiles(directory=os.path.join(FRONTEND_DIST, "eventBanners"), cache_control=PUBLIC_FILES),
             name="event-banners",
         )
     if os.path.exists(os.path.join(FRONTEND_DIST, "music")):
         app.mount(
             "/music",
-            StaticFiles(directory=os.path.join(FRONTEND_DIST, "music")),
+            CachedStaticFiles(directory=os.path.join(FRONTEND_DIST, "music"), cache_control=MUSIC),
             name="music-assets",
         )
 

@@ -8,33 +8,57 @@ export const MAIN_TRACK = Object.freeze({
 });
 
 let audio = null;
+let trackUrl = null;
 let mounted = false;
 
 function ensureAudio() {
   if (audio || typeof Audio === "undefined") return audio;
   audio = new Audio();
-  audio.src = MAIN_TRACK.src;
   audio.loop = true;
-  audio.preload = "none"; // nothing is downloaded until playback is allowed and wanted
   return audio;
+}
+
+// Download the track once and play it from memory. Streaming it re-requests the
+// rest of the file after pauses and tab switches, which is billed every time.
+// Nothing is downloaded until music is wanted.
+function loadTrack() {
+  trackUrl ||= fetch(MAIN_TRACK.src)
+    .then((response) => {
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return response.blob();
+    })
+    .then((blob) => URL.createObjectURL(blob))
+    .catch((error) => {
+      trackUrl = null; // try again on the next gesture
+      throw error;
+    });
+  return trackUrl;
 }
 
 function applyVolume() {
   if (audio) audio.volume = getAudioSettings().musicVolume;
 }
 
+function wanted() {
+  return mounted && getAudioSettings().musicEnabled && !document.hidden;
+}
+
 function tryPlay() {
-  const { musicEnabled } = getAudioSettings();
-  if (!mounted || !musicEnabled || document.hidden) return Promise.resolve(false);
+  if (!wanted()) return Promise.resolve(false);
   const element = ensureAudio();
   if (!element) return Promise.resolve(false);
-  applyVolume();
-  return element.play().then(() => true, () => false);
+  return loadTrack().then((url) => {
+    // The download takes a while: the player may have muted or left meanwhile.
+    if (!wanted()) return false;
+    if (!element.src) element.src = url;
+    applyVolume();
+    return element.play().then(() => true, () => false);
+  }, () => false);
 }
 
 function sync() {
   applyVolume();
-  if (mounted && getAudioSettings().musicEnabled && !document.hidden) {
+  if (wanted()) {
     if (!audio || audio.paused) tryPlay();
   } else if (audio) {
     audio.pause();
@@ -70,11 +94,6 @@ export function mountBackgroundMusic() {
     unsubscribe();
     removeGestureListeners();
     document.removeEventListener("visibilitychange", onVisibility);
-    if (audio) {
-      audio.pause();
-      audio.removeAttribute("src");
-      audio.load();
-      audio = null;
-    }
+    audio?.pause(); // keep the element and the downloaded track for the next visit
   };
 }
