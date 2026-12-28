@@ -112,6 +112,7 @@ export default function RaceDetailsPage({
     { label: "ช่วงที่จัด", value: course.when.join(" · ") },
     { label: "เวลาแข่ง", value: course.timeOfDay?.label },
     { label: "จำนวนเทิร์น", value: course.turns && `${course.turns} เทิร์น` },
+    { label: "Gate สูงสุด", value: course.maxGates && `${course.maxGates} Gate` },
   ].filter(({ value }) => value);
 
   const showAllWinners = () => {

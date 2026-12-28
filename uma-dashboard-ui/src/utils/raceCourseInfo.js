@@ -73,5 +73,6 @@ export function describeCourse(race) {
     fansRequired,
     fansFirst,
     fansRewards,
+    maxGates: positiveNumber(race?.max_gates),
   };
 }
