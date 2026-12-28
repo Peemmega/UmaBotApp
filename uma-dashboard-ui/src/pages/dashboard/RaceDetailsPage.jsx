@@ -4,6 +4,7 @@ import { ArrowLeft, MoveRight, RotateCcw, RotateCw } from "lucide-react";
 import { IS_MAIN_WEB } from "../../api/appConfig";
 import RaceChampions from "../../components/RaceChampions";
 import RaceCourseWeather from "../../components/RaceCourseWeather";
+import RaceFanRewards from "../../components/RaceFanRewards";
 import RaceHistoryDetailModal from "../../components/RaceHistoryDetailModal";
 import { RaceGrade, RaceWeather } from "../../components/RaceRecordParts";
 import Toast from "../../components/Toast";
@@ -111,8 +112,6 @@ export default function RaceDetailsPage({
     { label: "ช่วงที่จัด", value: course.when.join(" · ") },
     { label: "เวลาแข่ง", value: course.timeOfDay?.label },
     { label: "จำนวนเทิร์น", value: course.turns && `${course.turns} เทิร์น` },
-    { label: "Fans ที่ต้องมี", value: course.fansRequired?.toLocaleString() },
-    { label: "Fans สำหรับอันดับ 1", value: course.fansFirst && `+${course.fansFirst.toLocaleString()}` },
   ].filter(({ value }) => value);
 
   const showAllWinners = () => {
@@ -148,6 +147,8 @@ export default function RaceDetailsPage({
         <RaceChampions key={race.id} stageKey={race.id} onOpen={onSelectHistory} onShowAll={showAllWinners} />
         <RaceCourseWeather race={race} />
       </div>
+
+      <RaceFanRewards required={course.fansRequired} rewards={course.fansRewards} />
 
       <section className="race-detail-panel" aria-labelledby="race-route-title">
         <h2 id="race-route-title">เส้นทางการแข่งขัน</h2>

@@ -47,6 +47,15 @@
 .race-detail-odds { grid-column: 1 / -1; height: 8px; overflow: hidden; border-radius: 4px; background: #e9eeea; }
 .race-detail-odds i { display: block; height: 100%; border-radius: 4px; background: var(--weather); }
 
+/* Fan rewards */
+.race-detail-fans ol { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.race-detail-fans li { display: grid; gap: 2px; min-width: 0; padding: 10px 12px; border: 1px solid var(--race-line); border-radius: 8px; background: var(--uma-surface); text-align: center; }
+.race-detail-fans li span { color: #55645a; font-size: 13px; font-weight: 600; }
+.race-detail-fans li strong { font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.race-detail-fans li.is-place-1 { background: #ffee80; border-color: #e6cf3f; }
+.race-detail-fans li.is-place-2 { background: #cbdcff; border-color: #9db8ee; }
+.race-detail-fans li.is-place-3 { background: #eec6a0; border-color: #d29d6c; }
+
 /* Winners */
 .race-champions-empty { display: grid; place-items: center; align-content: center; gap: 8px; min-height: 130px; margin: 0; padding: 16px; border-radius: 12px; background: var(--uma-bg-soft); color: #55645a; font-weight: 600; text-align: center; }
 .race-champion, .race-champions-earlier button { display: flex; align-items: center; box-sizing: border-box; width: 100%; color: inherit; font: inherit; text-align: left; }
@@ -129,6 +138,9 @@
   .race-detail-facts > div:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
   .race-detail-facts dd { font-size: 15px; }
   .race-detail-panel { padding: 18px 16px; }
+  .race-detail-fans ol { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .race-detail-fans li { padding: 8px 6px; }
+  .race-detail-fans li strong { font-size: 16px; }
   .race-detail-panel h2 { font-size: 19px; }
   .race-detail-note { margin-bottom: 14px; }
   .race-champion { gap: 12px; padding: 12px; }

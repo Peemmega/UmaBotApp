@@ -9,6 +9,7 @@ import { Badge, Button, FilterTabs, GameCard, SearchInput, SectionHeader } from 
 import RaceDetailsPage from "./RaceDetailsPage";
 import { StaggerContainer, StaggerItem } from "../../components/AnimatedStagger";
 import { BOT_API_BASE } from "../../api/playerApi";
+import { loadRaces } from "../../data/loadRaces";
 import { fetchRaceHistory } from "../../api/raceHistoryApi";
 import { IS_MAIN_WEB } from "../../api/appConfig";
 
@@ -76,17 +77,12 @@ export default function RacesPage({ userId, profileType = "trainee", raceId, onO
   }, []);
 
   useEffect(() => {
-    const controller = new AbortController();
-    fetch(`${BOT_API_BASE}/races`, { signal: controller.signal })
-      .then((res) => res.ok ? res.json() : Promise.reject(new Error("Could not load races")))
-      .then((data) => setRaces(Array.isArray(data) ? data : []))
-      .catch((error) => {
-        if (error.name !== "AbortError") setRacesError("ไม่สามารถโหลดข้อมูลสนามได้ กรุณาลองใหม่อีกครั้ง");
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setRacesLoading(false);
-      });
-    return () => controller.abort();
+    let cancelled = false;
+    loadRaces()
+      .then((data) => { if (!cancelled) setRaces(data); })
+      .catch(() => { if (!cancelled) setRacesError("ไม่สามารถโหลดข้อมูลสนามได้ กรุณาลองใหม่อีกครั้ง"); })
+      .finally(() => { if (!cancelled) setRacesLoading(false); });
+    return () => { cancelled = true; };
   }, []);
 
   useEffect(() => {

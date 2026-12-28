@@ -6,6 +6,9 @@ import FebruaryStakes from "../assets/race_thumnail/FebruaryStakes.webp";
 import HanshinJuvenileFillies from "../assets/race_thumnail/HanshinJuvenileFillies.webp";
 import HopefulStakes from "../assets/race_thumnail/HopefulStakes.webp";
 import JapanCup from "../assets/race_thumnail/JapanCup.webp";
+import JBCClassic from "../assets/race_thumnail/JBCClassic.webp";
+import JBCLadiesClassic from "../assets/race_thumnail/JBCLadiesClassic.webp";
+import JBCSprint from "../assets/race_thumnail/JBCSprint.webp";
 import JapanDirtDerby from "../assets/race_thumnail/JapanDirtDerby.webp";
 import JapaneseDerby from "../assets/race_thumnail/JapaneseDerby.webp";
 import JapaneseOaks from "../assets/race_thumnail/JapaneseOaks.webp";
@@ -45,6 +48,9 @@ export const raceImageMap = {
   "HanshinJuvenileFillies": HanshinJuvenileFillies,
   "HopefulStakes": HopefulStakes,
   "JapanCup": JapanCup,
+  "JBCClassic": JBCClassic,
+  "JBCLadiesClassic": JBCLadiesClassic,
+  "JBCSprint": JBCSprint,
   "JapanDirtDerby": JapanDirtDerby,
   "JapaneseDerby": JapaneseDerby,
   "JapaneseOaks": JapaneseOaks,

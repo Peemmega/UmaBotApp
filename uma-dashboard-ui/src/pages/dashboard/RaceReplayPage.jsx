@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight, Flag, Focus, ListChecks, Pause, Play, RotateCcw, X } from "lucide-react";
 import { BOT_API_BASE } from "../../api/playerApi";
+import { loadRaces } from "../../data/loadRaces";
 import { fetchRaceHistory } from "../../api/raceHistoryApi";
 import staminaIcon from "../../assets/icons/Stamina.webp";
 import speedIcon from "../../assets/icons/Speed.webp";
@@ -163,16 +164,11 @@ export default function RaceReplayPage({ raceId, onBack }) {
   const runnerListRef = useRef(null);
 
   useEffect(() => {
-    const controller = new AbortController();
-    fetch(`${BOT_API_BASE}/races`, { signal: controller.signal })
-      .then((response) => response.ok ? response.json() : Promise.reject(new Error("Could not load race paths")))
-      .then((races) => {
-        if (!controller.signal.aborted) setRaceCatalog(Array.isArray(races) ? races : EMPTY_LIST);
-      })
-      .catch((error) => {
-        if (error.name !== "AbortError") setRaceCatalog(EMPTY_LIST);
-      });
-    return () => controller.abort();
+    let cancelled = false;
+    loadRaces()
+      .then((races) => { if (!cancelled) setRaceCatalog(races); })
+      .catch(() => { if (!cancelled) setRaceCatalog(EMPTY_LIST); });
+    return () => { cancelled = true; };
   }, []);
 
   useEffect(() => {

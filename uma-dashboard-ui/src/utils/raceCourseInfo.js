@@ -51,6 +51,11 @@ export function describeCourse(race) {
   const story = String(race?.description || "").trim();
   const fansRequired = positiveNumber(race?.fans_required);
   const fansFirst = positiveNumber(race?.fans_reward_first);
+  let fansRewards = Object.entries(race?.fans_rewards || {})
+    .map(([rank, fans]) => ({ rank: positiveNumber(rank), fans: positiveNumber(fans) }))
+    .filter(({ rank, fans }) => rank && fans)
+    .sort((a, b) => a.rank - b.rank);
+  if (!fansRewards.length && fansFirst) fansRewards = [{ rank: 1, fans: fansFirst }];
   return {
     title,
     grade,
@@ -67,5 +72,6 @@ export function describeCourse(race) {
     timeOfDay: TIMES_OF_DAY[race?.time_of_day] ? { key: race.time_of_day, label: TIMES_OF_DAY[race.time_of_day] } : null,
     fansRequired,
     fansFirst,
+    fansRewards,
   };
 }
