@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, Pencil, Save, X } from "lucide-react";
 import "../../styles/charactersPage.css";
-import { Badge, FilterTabs, GameCard, Pagination, SearchInput, SectionHeader } from "../../components/ui";
+import { Badge, FilterTabs, GameCard, SearchInput, SectionHeader } from "../../components/ui";
 import { StaggerContainer, StaggerItem } from "../../components/AnimatedStagger";
 import { DEFAULT_AVATAR_URL, toAbsoluteBotUrl } from "../../utils/avatar";
 import { BOT_API_BASE } from "../../api/playerApi";
@@ -14,11 +14,11 @@ import { aptitudeRows } from "../../data/dashboardConfig";
 import AptitudeItem from "../../components/AptitudeItem";
 import horseshoeIcon from "../../assets/icons/horseshoe.webp";
 import RaceHistoryDetailModal from "../../components/RaceHistoryDetailModal";
-import RaceFormList from "../../components/RaceFormList";
+import RaceHistoryView from "../../components/RaceHistoryView";
+import RaceRecordSummary from "../../components/RaceRecordSummary";
 import { playSound } from "../../utils/soundManager";
 
 const APP_API_BASE = APP_BASE_URL;
-const RACE_HISTORY_PAGE_SIZE = 6;
 const aptitudeIcons = {
   turf: "🌿",
   dirt: "🟤",
@@ -598,7 +598,6 @@ export default function CharactersPage({ userId, player, profiles, activeProfile
 function CharacterProfilePage({ character, userId, detail, loading, error, onClose, onOpenCharacter, onOpenRace, onBasicProfileUpdated }) {
   const prefersReducedMotion = useReducedMotion();
   const [historyRecordType, setHistoryRecordType] = useState("all");
-  const [historyPage, setHistoryPage] = useState(1);
   const isTrainer = character.type === "Trainer";
   const profileTheme = character.type === "Trainer"
     ? "trainer"
@@ -620,25 +619,9 @@ function CharacterProfilePage({ character, userId, detail, loading, error, onClo
     )),
     [detail?.history, historyRecordType]
   );
-  const racePlacements = useMemo(() => filteredRaceHistory.reduce((counts, record) => {
-    const place = Number(record?.final_rank ?? record?.placement ?? record?.rank ?? record?.position ?? record?.place);
-    if (place === 1) counts.first += 1;
-    if (place === 2) counts.second += 1;
-    if (place === 3) counts.third += 1;
-    return counts;
-  }, { first: 0, second: 0, third: 0 }), [filteredRaceHistory]);
-  const historyPageCount = Math.max(
-    1,
-    Math.ceil(filteredRaceHistory.length / RACE_HISTORY_PAGE_SIZE)
-  );
-  const paginatedRaceHistory = useMemo(() => {
-    const firstRecord = (historyPage - 1) * RACE_HISTORY_PAGE_SIZE;
-    return filteredRaceHistory.slice(firstRecord, firstRecord + RACE_HISTORY_PAGE_SIZE);
-  }, [filteredRaceHistory, historyPage]);
 
   useEffect(() => {
     setHistoryRecordType("all");
-    setHistoryPage(1);
   }, [character.id]);
   const members = detail?.related?.members || [];
   const fans = isTrainer ? (detail?.related?.fans ?? 0) : profile.fans;
@@ -747,7 +730,6 @@ function CharacterProfilePage({ character, userId, detail, loading, error, onClo
                     onChange={(event) => {
                       playSound("click");
                       setHistoryRecordType(event.target.value);
-                      setHistoryPage(1);
                     }}
                   >
                     <option value="all">ทั้งหมด</option>
@@ -756,21 +738,10 @@ function CharacterProfilePage({ character, userId, detail, loading, error, onClo
                   </select>
                 </label>
               </div>
-              <div className="character-race-summary" aria-label="สรุปผลการแข่งขัน">
-                <div><span>จำนวนการแข่ง</span><strong>{filteredRaceHistory.length.toLocaleString()}</strong></div>
-                <div><span>ที่ 1</span><strong>{racePlacements.first.toLocaleString()}</strong></div>
-                <div><span>ที่ 2</span><strong>{racePlacements.second.toLocaleString()}</strong></div>
-                <div><span>ที่ 3</span><strong>{racePlacements.third.toLocaleString()}</strong></div>
-              </div>
-              {detail?.history?.length ? (filteredRaceHistory.length ? <div className="character-race-list character-race-list--cards">
-                <RaceFormList records={paginatedRaceHistory} onOpen={onOpenRace} />
-                <Pagination
-                  page={historyPage}
-                  pageCount={historyPageCount}
-                  onPageChange={setHistoryPage}
-                  label="ประวัติการแข่งขัน"
-                />
-              </div> : <p className="character-profile-empty">ไม่พบประวัติการแข่งขันตามประเภทที่เลือก</p>) : <p className="character-profile-empty">ยังไม่มีประวัติการแข่งขัน</p>}
+              <RaceRecordSummary records={filteredRaceHistory} />
+              {filteredRaceHistory.length
+                ? <RaceHistoryView key={`${character.id}-${historyRecordType}`} records={filteredRaceHistory} onOpen={onOpenRace} />
+                : <p className="character-profile-empty">{detail?.history?.length ? "ไม่พบประวัติการแข่งขันตามประเภทที่เลือก" : "ยังไม่มีประวัติการแข่งขัน"}</p>}
             </section>
         )}
       </motion.section>

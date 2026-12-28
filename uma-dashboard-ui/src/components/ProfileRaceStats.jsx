@@ -2,26 +2,18 @@ import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { fetchRaceHistory } from "../api/raceHistoryApi";
 import RaceHistoryDetailModal from "./RaceHistoryDetailModal";
-import RaceFormList from "./RaceFormList";
-import { Pagination } from "./ui";
+import RaceHistoryView from "./RaceHistoryView";
+import RaceRecordSummary from "./RaceRecordSummary";
 
-const PAGE_SIZE = 6;
 const RECORD_FILTERS = [
   { value: "all", label: "ทั้งหมด" },
   { value: "official", label: "ทางการ" },
   { value: "practice", label: "ซ้อม" },
 ];
 
-function getPlacement(record) {
-  const value = Number(record?.final_rank ?? record?.placement ?? record?.rank ?? record?.position ?? record?.place);
-  return Number.isFinite(value) ? value : null;
-}
-
-
 export default function ProfileRaceStats({ userId }) {
   const [races, setRaces] = useState([]);
   const [recordType, setRecordType] = useState("all");
-  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [selectedRace, setSelectedRace] = useState(null);
@@ -66,15 +58,6 @@ export default function ProfileRaceStats({ userId }) {
   }, []);
 
   const filteredRaces = useMemo(() => races.filter((race) => recordType === "all" || race.record_type === recordType), [races, recordType]);
-  const pageCount = Math.max(1, Math.ceil(filteredRaces.length / PAGE_SIZE));
-  const pageRaces = filteredRaces.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-  const placements = filteredRaces.reduce((counts, race) => {
-    const place = getPlacement(race);
-    if (place === 1) counts.first += 1;
-    if (place === 2) counts.second += 1;
-    if (place === 3) counts.third += 1;
-    return counts;
-  }, { first: 0, second: 0, third: 0 });
 
   return (
     <section className="profile-race-stats" aria-labelledby="profile-race-title">
@@ -82,7 +65,7 @@ export default function ProfileRaceStats({ userId }) {
         <div><span>บันทึกการแข่ง</span><h2 id="profile-race-title">สถิติการแข่ง</h2></div>
         <label className="profile-race-filter">
           <span>ประเภทการแข่ง</span>
-          <select value={recordType} onChange={(event) => { setRecordType(event.target.value); setPage(1); }}>
+          <select value={recordType} onChange={(event) => setRecordType(event.target.value)}>
             {RECORD_FILTERS.map((filter) => <option key={filter.value} value={filter.value}>{filter.label}</option>)}
           </select>
         </label>
@@ -90,22 +73,10 @@ export default function ProfileRaceStats({ userId }) {
 
       {loading ? <p className="profile-page-status">กำลังโหลดประวัติการแข่ง...</p> : error ? <p className="profile-page-status is-error">{error}</p> : (
         <>
-          <div className="profile-race-summary" aria-label="สรุปผลการแข่งขัน">
-            <div><span>จำนวนการแข่ง</span><strong>{filteredRaces.length.toLocaleString()}</strong></div>
-            <div><span>ที่ 1</span><strong>{placements.first.toLocaleString()}</strong></div>
-            <div><span>ที่ 2</span><strong>{placements.second.toLocaleString()}</strong></div>
-            <div><span>ที่ 3</span><strong>{placements.third.toLocaleString()}</strong></div>
-          </div>
-
-          <section className="profile-race-list-section" aria-labelledby="profile-race-list-title">
-            <div className="profile-race-list-heading"><h3 id="profile-race-list-title">ประวัติการแข่งทั้งหมด</h3><span>{filteredRaces.length.toLocaleString()} รายการ</span></div>
-            {pageRaces.length ? (
-              <>
-                <RaceFormList records={pageRaces} onOpen={setSelectedRace} />
-                <Pagination page={page} pageCount={pageCount} onPageChange={setPage} label="ประวัติการแข่ง" />
-              </>
-            ) : <p className="profile-page-status">ยังไม่มีประวัติการแข่งในประเภทนี้</p>}
-          </section>
+          <RaceRecordSummary records={filteredRaces} />
+          {filteredRaces.length
+            ? <RaceHistoryView key={recordType} records={filteredRaces} onOpen={setSelectedRace} title="ประวัติการแข่งทั้งหมด" />
+            : <p className="profile-page-status">ยังไม่มีประวัติการแข่งในประเภทนี้</p>}
         </>
       )}
 
