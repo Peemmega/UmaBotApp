@@ -7,8 +7,8 @@ export const RACE_WEATHER = {
   none: { Icon: Cloud, label: "ไม่มีสภาพอากาศ" },
 };
 
-const GRADES = { GI: "G1", GII: "G2", GIII: "G3" };
-const GRADE_SUFFIX = /\s*\((GI{1,3})\)\s*$/;
+const GRADES = { GI: "G1", GII: "G2", GIII: "G3", OP: "OP", "Pre-OP": "Pre-OP" };
+const GRADE_SUFFIX = /\s*\((GI{1,3}|OP|Pre-OP)\)\s*$/;
 const SURFACES = { turf: { short: "T", label: "Turf" }, dirt: { short: "D", label: "Dirt" } };
 
 const capitalize = (value) => String(value || "").replace(/^./, (letter) => letter.toUpperCase());

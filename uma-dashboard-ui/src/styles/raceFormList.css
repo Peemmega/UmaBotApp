@@ -110,3 +110,5 @@
   .race-summary dt { font-size: 12px; }
   .race-summary dd { padding: 7px 4px 8px; font-size: 21px; }
 }
+.race-grade.is-op { background: #b07818; }
+.race-grade.is-pre-op { background: #6f7d8a; }
