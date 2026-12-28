@@ -36,6 +36,8 @@ import YasudaKinen from "../assets/race_thumnail/YasudaKinen.webp";
 import ZenNipponJuniorYushun from "../assets/race_thumnail/ZenNipponJuniorYushun.webp";
 import G2Race from "../assets/race_thumnail/G2_race.webp";
 import G3Race from "../assets/race_thumnail/G3_race.webp";
+import OpRace from "../assets/race_thumnail/OP_race.webp";
+import PreOpRace from "../assets/race_thumnail/PreOP_race.webp";
 
 export const fallbackRaceImg = Debut;
 
@@ -85,10 +87,12 @@ export function normalizeRaceImageKey(value = "") {
 export function getRaceImage(race) {
   const raceName = String(race?.name || "");
 
-  // Grade art is intentionally shared: it makes every GII/GIII race readable
+  // Grade art is intentionally shared: it makes every GII/GIII/OP/Pre-OP race readable
   // in the directory even when that race does not have bespoke local artwork.
   if (/\(GII\)/i.test(raceName)) return G2Race;
   if (/\(GIII\)/i.test(raceName)) return G3Race;
+  if (/\(OP\)/i.test(raceName)) return OpRace;
+  if (/\(Pre-OP\)/i.test(raceName)) return PreOpRace;
 
   const idKey = normalizeRaceImageKey(race?.id);
   const nameKey = normalizeRaceImageKey(raceName.replace(/\d+m?$/i, ""));

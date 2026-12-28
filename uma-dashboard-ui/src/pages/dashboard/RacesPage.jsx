@@ -28,6 +28,15 @@ const TRACK_FILTERS = [
   { value: "dirt", label: "Dirt" },
 ];
 
+const GRADE_FILTERS = [
+  { value: "all", label: "ทุกเกรด" },
+  { value: "GI", label: "G1" },
+  { value: "GII", label: "G2" },
+  { value: "GIII", label: "G3" },
+  { value: "OP", label: "OP" },
+  { value: "Pre-OP", label: "Pre-OP" },
+];
+
 const RACE_HISTORY_PAGE_SIZE = 8;
 
 function getRaceGradeOrder(race) {
@@ -54,6 +63,7 @@ export default function RacesPage({ userId, profileType = "trainee", raceId, onO
   const [activeDistance, setActiveDistance] = useState("all");
   const [activeTrack, setActiveTrack] = useState("all");
   const [activeVenue, setActiveVenue] = useState("all");
+  const [activeGrade, setActiveGrade] = useState("all");
   const [search, setSearch] = useState("");
   const selectedRace = useMemo(() => races.find((race) => String(race.id) === raceId) || null, [races, raceId]);
   const [raceHistory, setRaceHistory] = useState([]);
@@ -159,12 +169,14 @@ export default function RacesPage({ userId, profileType = "trainee", raceId, onO
       const matchVenue =
         activeVenue === "all" || String(race.venue || "Other") === activeVenue;
 
-      return matchSearch && matchDistance && matchTrack && matchVenue;
+      const matchGrade = activeGrade === "all" || race.grade === activeGrade;
+
+      return matchSearch && matchDistance && matchTrack && matchVenue && matchGrade;
     }).sort((left, right) => (
       getRaceGradeOrder(left) - getRaceGradeOrder(right) ||
       compareNames(left.name || left.id, right.name || right.id)
     ));
-  }, [races, search, activeDistance, activeTrack, activeVenue]);
+  }, [races, search, activeDistance, activeTrack, activeVenue, activeGrade]);
 
   const venueOptions = useMemo(
     () => Array.from(new Set(races.map((race) => race.venue || "Other"))).sort((a, b) => a.localeCompare(b)),
@@ -176,9 +188,10 @@ export default function RacesPage({ userId, profileType = "trainee", raceId, onO
     setActiveDistance("all");
     setActiveTrack("all");
     setActiveVenue("all");
+    setActiveGrade("all");
   };
 
-  const hasActiveFilters = search || activeDistance !== "all" || activeTrack !== "all" || activeVenue !== "all";
+  const hasActiveFilters = search || activeDistance !== "all" || activeTrack !== "all" || activeVenue !== "all" || activeGrade !== "all";
 
   const createRaceRoom = async () => {
     if (IS_MAIN_WEB || !selectedRace) return;
@@ -302,6 +315,19 @@ export default function RacesPage({ userId, profileType = "trainee", raceId, onO
             className="skills-filter-row"
           />
           </div>
+
+          <div className="race-directory-filter-group">
+            <span className="race-directory-filter-label">เกรด</span>
+            <FilterTabs
+              items={GRADE_FILTERS}
+              value={activeGrade}
+              onChange={(value) => {
+                playSound("click");
+                setActiveGrade(value);
+              }}
+              className="skills-filter-row"
+            />
+          </div>
         </div>
       </GameCard>
       
@@ -317,7 +343,7 @@ export default function RacesPage({ userId, profileType = "trainee", raceId, onO
       ) : (
         <StaggerContainer
           className="skills-grid race-grid race-directory-grid"
-          key={`${activeDistance}-${activeTrack}-${activeVenue}-${search}`}
+          key={`${activeDistance}-${activeTrack}-${activeVenue}-${activeGrade}-${search}`}
         >
           {filteredRaces.map((race) => {
           const raceImg = getRaceImage(race);

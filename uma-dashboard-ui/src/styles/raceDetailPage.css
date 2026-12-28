@@ -54,8 +54,8 @@
 .race-detail-fans-summary dd:last-child { margin-bottom: 0; }
 body .race-detail-fans-summary button { min-height: 0; padding: 0; border: 0; background: none; color: var(--uma-primary-dark); font: inherit; font-weight: 700; cursor: pointer; }
 body .race-detail-fans-summary button:hover { text-decoration: underline; }
-body .ui-dialog.race-fans-modal { --race-line: color-mix(in srgb, var(--uma-primary) 24%, #dfe5df); width: min(100%, 460px); max-height: calc(100dvh - 28px); overflow-y: auto; }
-.race-fans-modal table { margin: 16px; width: calc(100% - 32px); }
+body .ui-dialog.race-fans-modal { --race-line: color-mix(in srgb, var(--uma-primary) 24%, #dfe5df); width: min(100%, 460px); max-height: calc(100dvh - 28px); overflow-x: hidden; overflow-y: auto; }
+.race-fans-modal.race-detail-fans table { margin: 16px; width: calc(100% - 32px); }
 .race-detail-fans table { width: 100%; overflow: hidden; border: 1px solid var(--race-line); border-radius: 10px; border-spacing: 0; font-variant-numeric: tabular-nums; }
 .race-detail-fans :is(th, td) { padding: 9px 20px; text-align: left; }
 .race-detail-fans :is(th, td):last-child { text-align: right; }
@@ -114,13 +114,12 @@ body .ui-dialog.race-fans-modal { --race-line: color-mix(in srgb, var(--uma-prim
 .race-detail-turn:focus-visible { outline: 3px solid var(--uma-ink); outline-offset: 2px; }
 .race-detail-turn > span { color: var(--uma-ink); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
 .race-detail-turn > img { width: 26px; height: 26px; object-fit: contain; }
-.race-detail-turn:hover > img, .race-detail-turn:focus-visible > img { animation: race-path-wiggle .5s ease; }
 .race-detail-turn > strong { color: var(--uma-ink); font-size: 14px; line-height: 1.5; white-space: nowrap; }
 
 /* Path effect dialog */
 .race-path-modal { box-sizing: border-box; width: min(440px, calc(100vw - 28px)); max-height: calc(100dvh - 28px); overflow-y: auto; border: 2px solid var(--path-color); border-radius: 18px; background: var(--uma-surface); color: var(--uma-ink); animation: race-path-pop .32s cubic-bezier(.34, 1.56, .64, 1); }
 .race-path-head { display: flex; align-items: center; gap: 16px; padding: 22px 56px 18px 20px; background: color-mix(in srgb, var(--path-color) 22%, white); }
-.race-path-head img { width: 64px; height: 64px; object-fit: contain; animation: race-path-wiggle .7s ease .15s; }
+.race-path-head img { width: 64px; height: 64px; object-fit: contain; }
 .race-path-head p { margin: 0; font-size: 13px; font-weight: 700; }
 .race-path-head h2 { margin: 0; font-size: 26px; line-height: 1.35; }
 .race-path-effects { display: grid; gap: 8px; margin: 0; padding: 16px 20px 20px; }
@@ -130,11 +129,10 @@ body .ui-dialog.race-fans-modal { --race-line: color-mix(in srgb, var(--uma-prim
 .race-path-effects dd { margin: 0; font-size: 15px; line-height: 1.6; }
 .race-path-corner { margin: -10px 20px 20px; padding: 10px 14px; border-radius: 10px; background: #ffee80; color: #3d3200; font-size: 14px; font-weight: 700; }
 @keyframes race-path-pop { from { opacity: 0; transform: translateY(14px) scale(.9); } }
-@keyframes race-path-wiggle { 30% { transform: scale(1.22) rotate(-10deg); } 65% { transform: scale(1.08) rotate(7deg); } }
 @media (prefers-reduced-motion: reduce) {
   .race-detail-turn { transition: none; }
   .race-detail-turn:hover, .race-detail-turn:active { transform: none; }
-  .race-detail-turn:hover > img, .race-detail-turn:focus-visible > img, .race-path-modal, .race-path-head img { animation: none; }
+  .race-path-modal { animation: none; }
 }
 .race-detail-turn-empty, .race-detail-empty-route { margin: 0; padding: 10px 12px; border-radius: 8px; background: var(--uma-bg-soft); color: var(--uma-ink); font-size: 14px; text-align: center; }
 @container (max-width: 719px) {
