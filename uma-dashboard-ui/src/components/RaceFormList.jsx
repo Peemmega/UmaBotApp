@@ -1,5 +1,13 @@
+import { Cloud, CloudRain, CloudSun, Sun } from "lucide-react";
 import { getRaceImage } from "../utils/raceSchedule.js";
 import "../styles/raceFormList.css";
+
+const WEATHER = {
+  sunny: { Icon: Sun, label: "แดดจัด" },
+  warm: { Icon: CloudSun, label: "อบอุ่น" },
+  rainy: { Icon: CloudRain, label: "ฝนตก" },
+  none: { Icon: Cloud, label: "ไม่มีสภาพอากาศ" },
+};
 
 function placement(record) {
   const value = Number(record?.final_rank ?? record?.placement ?? record?.rank ?? record?.position ?? record?.place);
@@ -29,6 +37,7 @@ export default function RaceFormList({ records, onOpen, getKey, label = "ปร�
         const official = record?.record_type === "official";
         const meta = [formatDate(record?.finished_at || record?.date), record?.track, record?.distance ? (/^\d+$/.test(String(record.distance)) ? `${record.distance}m` : String(record.distance)) : null]
           .filter((part) => part && part !== "-").join(" · ");
+        const weather = WEATHER[record?.weather];
         const sub = [
           Number.isFinite(score) ? `${score.toLocaleString()} คะแนน` : null,
           record?.trainer_name || null,
@@ -42,7 +51,17 @@ export default function RaceFormList({ records, onOpen, getKey, label = "ปร�
                   <strong className="race-form-title">{title}</strong>
                   <span className={`race-form-type is-${official ? "official" : "practice"}`}>{official ? "ทางการ" : "ซ้อม"}</span>
                 </span>
-                <span className="race-form-meta">{meta || "-"}</span>
+                <span className="race-form-meta">
+                  {meta || "-"}
+                  {weather && (
+                    <>
+                      {" · "}
+                      <span className={`race-form-weather is-${record.weather}`}>
+                        <weather.Icon size={16} aria-hidden="true" />{weather.label}
+                      </span>
+                    </>
+                  )}
+                </span>
                 <span className="race-form-result">
                   <b className={`race-form-rank${place && place <= 3 ? ` place-${place}` : ""}`}>{place ?? "-"}</b>
                   {sub && <span className="race-form-sub">{sub}</span>}
