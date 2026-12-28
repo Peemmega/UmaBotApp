@@ -15,9 +15,9 @@ import witIcon from "../../assets/icons/Wit.webp";
 import "../../styles/roomBookingPage.css";
 
 const TYPE_LABELS = { practice: "ห้องฝึกซ้อม", legend: "Legend Race", debut: "Debut" };
-const WEATHER_LABELS = { none: "ไม่มี", random: "สุ่ม", sunny: "แดดจัด", rainy: "ฝนตก", warm: "อบอุ่น" };
+const WEATHER_LABELS = { none: "ไม่มี", random: "สุ่ม", sunny: "แดดจัด", rainy: "ฝนตก", warm: "อบอุ่น", snowy: "หิมะตก" };
 // Trainers may only pick these; "warm" is admin-only.
-const TRAINER_WEATHERS = ["none", "random", "sunny", "rainy"];
+const TRAINER_WEATHERS = ["none", "random", "sunny", "rainy", "snowy"];
 const LEGEND_STAT_LABELS = { speed: "ความเร็ว", stamina: "ความอึด", power: "พลัง", gut: "ความมุ่งมั่น", wit: "ไหวพริบ" };
 const LEGEND_STAT_ICONS = { speed: speedIcon, stamina: staminaIcon, power: powerIcon, gut: gutIcon, wit: witIcon };
 const APTITUDE_LABELS = { turf: "สนามหญ้า", dirt: "สนามดิน", sprint: "Sprint", mile: "Mile", medium: "Medium", long: "Long", front: "Front", pace: "Pace", late: "Late", end_style: "End" };

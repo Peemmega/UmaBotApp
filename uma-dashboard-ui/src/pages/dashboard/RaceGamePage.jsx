@@ -1986,7 +1986,8 @@ function getRunnerGoldRangeValue(player) {
     player?.pending_bonus?.enemy_gold_range_penalty,
     player?.buffs?.enemy_gold_range_penalty
   ) ?? 0);
-  return Math.max(1, 20 + bonus - penalty);
+  const weatherPenalty = firstFiniteNumber(player?.weather_gold_range_penalty) ?? 0;
+  return Math.max(1, 20 + bonus - penalty - weatherPenalty);
 }
 
 function getRunnerGoldLaneTolerance(player) {

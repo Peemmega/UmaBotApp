@@ -134,7 +134,7 @@ export function RacesGuide() {
       <LabEmbed title="คำนวณ Stamina ที่ต้องใช้" hint="ยังไม่รวม Draft แดดจัด และโบนัส Guts"><RouteLab maxStat={maxStat} /></LabEmbed>
     </GuideSection>
     <GuideSection id="weather" title="อากาศและกติกาห้อง">
-      <div className="system-guide-two-col"><div><h3>แดดและฝน</h3><p>แดดจัดเพิ่มการใช้ Stamina +{rules.sunnyCost} ต่อ Run ก่อนลดด้วย Draft ส่วนฝนจะสุ่ม 2 เลนเปียกสำหรับเทิร์นถัดไป เลนเปียกลดความเร่งของเทิร์นนั้น 50% โดยไม่ลดผลคะแนนที่วิ่งไปแล้ว</p></div><div><h3>อ่านกติกาก่อนเข้าร่วม</h3><p>ห้องอาจปิด Skill / Zone, ห้าม Debuff หรือเปิด Dream Mode ซึ่งทำให้ Aptitude ทุกด้านเป็น S เฉพาะการแข่งนั้น โดย Stats หลักไม่เปลี่ยน</p></div></div>
+      <div className="system-guide-two-col"><div><h3>แดด ฝน และหิมะ</h3><p>แดดจัดเพิ่มการใช้ Stamina +{rules.sunnyCost} ต่อ Run ก่อนลดด้วย Draft ส่วนฝนจะสุ่ม 2 เลนเปียกสำหรับเทิร์นถัดไป เลนเปียกลดความเร่งของเทิร์นนั้น 50% โดยไม่ลดผลคะแนนที่วิ่งไปแล้ว ส่วนหิมะตกลดระยะ Score ของ In Pack จาก {rules.packRange} เหลือ {rules.packRange - 5}</p></div><div><h3>อ่านกติกาก่อนเข้าร่วม</h3><p>ห้องอาจปิด Skill / Zone, ห้าม Debuff หรือเปิด Dream Mode ซึ่งทำให้ Aptitude ทุกด้านเป็น S เฉพาะการแข่งนั้น โดย Stats หลักไม่เปลี่ยน</p></div></div>
     </GuideSection>
   </>;
 }

@@ -1,9 +1,10 @@
-import { Cloud, CloudRain, CloudSun, Sun } from "lucide-react";
+import { Cloud, CloudRain, CloudSun, Sun, CloudSnow } from "lucide-react";
 
 export const RACE_WEATHER = {
   sunny: { Icon: Sun, label: "แดดจัด" },
   warm: { Icon: CloudSun, label: "อบอุ่น" },
   rainy: { Icon: CloudRain, label: "ฝนตก" },
+  snowy: { Icon: CloudSnow, label: "หิมะตก" },
   none: { Icon: Cloud, label: "ไม่มีสภาพอากาศ" },
 };
 
