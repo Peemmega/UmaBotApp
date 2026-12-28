@@ -12,10 +12,13 @@
 .race-form-type.is-practice { background: #7d8b97; }
 .race-form-meta { color: #6b7a70; font-size: 13px; font-weight: 600; }
 .race-form-result { display: flex; align-items: center; gap: 9px; min-width: 0; font-size: 13px; color: #4b5a50; }
-.race-form-rank { flex: none; min-width: 34px; padding: 3px 10px; border: 1px solid #c9d3cc; border-radius: 4px; background: #f1f4f2; text-align: center; font-size: 18px; font-weight: 800; color: #26332b; }
-.race-form-rank.place-1 { background: #fff3cf; border-color: #e5b951; color: #8a5f0a; }
-.race-form-rank.place-2 { background: #eef2f6; border-color: #a8b8c7; color: #556574; }
-.race-form-rank.place-3 { background: #f8e8dc; border-color: #c98f62; color: #85502d; }
+.race-form-rank { flex: none; min-width: 34px; margin: 0 7px; padding: 3px 10px; border: 1px solid #c9d3cc; border-radius: 4px; background: #f1f4f2; text-align: center; font-size: 18px; font-weight: 800; color: #26332b; }
+/* Podium places render as medals: metal gradient, rim, inner ring and a gloss highlight. */
+.race-form-rank.place-1, .race-form-rank.place-2, .race-form-rank.place-3 { position: relative; isolation: isolate; overflow: hidden; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; min-width: 42px; padding: 0; border: 2px solid var(--medal-rim); border-radius: 50%; background: linear-gradient(145deg, var(--medal-light) 0%, var(--medal-mid) 52%, var(--medal-deep) 100%); box-shadow: inset 0 0 0 2px rgba(255,255,255,.65), 0 0 0 3px var(--medal-halo), 0 4px 10px var(--medal-shadow); margin: 3px; font-size: 22px; font-weight: 900; line-height: 1; color: var(--medal-ink); text-shadow: 0 1px 0 rgba(255,255,255,.65); }
+.race-form-rank.place-1::after, .race-form-rank.place-2::after, .race-form-rank.place-3::after { content: ""; position: absolute; z-index: -1; top: -35%; left: -20%; width: 90%; height: 80%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,255,255,.85), rgba(255,255,255,0)); pointer-events: none; }
+.race-form-rank.place-1 { --medal-light: #fff6b8; --medal-mid: #ffd33d; --medal-deep: #e59a00; --medal-rim: #c98600; --medal-ink: #6b3f00; --medal-halo: rgba(255,200,40,.28); --medal-shadow: rgba(201,134,0,.45); }
+.race-form-rank.place-2 { --medal-light: #ffffff; --medal-mid: #d3dee9; --medal-deep: #94a8bd; --medal-rim: #7d93a9; --medal-ink: #2c3e50; --medal-halo: rgba(125,147,169,.22); --medal-shadow: rgba(90,115,140,.38); }
+.race-form-rank.place-3 { --medal-light: #ffe0c2; --medal-mid: #e8a06a; --medal-deep: #b8672f; --medal-rim: #9c5424; --medal-ink: #4e2206; --medal-halo: rgba(196,118,62,.22); --medal-shadow: rgba(156,84,36,.4); }
 .race-form-sub { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 @media (max-width: 640px) {
   .race-form-card { flex-direction: column; gap: 8px; padding: 8px; }
@@ -25,6 +28,7 @@
   .race-form-meta, .race-form-result { font-size: 12px; }
   .race-form-result { flex-wrap: wrap; }
   .race-form-sub { white-space: normal; }
-  .race-form-rank { font-size: 16px; }
+  .race-form-rank { margin: 0 5px; font-size: 16px; }
+  .race-form-rank.place-1, .race-form-rank.place-2, .race-form-rank.place-3 { width: 38px; height: 38px; min-width: 38px; font-size: 20px; }
 }
 .character-race-list.character-race-list--cards, body .character-race-list.character-race-list--cards { border: 0; border-radius: 0; overflow: visible; }
